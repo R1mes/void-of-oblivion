@@ -37,14 +37,18 @@ static func apply_traces(unit: CombatUnit, bm: BattleManager) -> void:
 	var is_slot_1 := (bm.allies.size() > 0 and bm.allies[0] == unit)
 	if is_slot_1:
 		unit.set_meta("shoji_swan_stance", "virus")
-		bm.log_message("🦢 Талант Сёдзи: Позиция 1 в отряде — активировано постоянное состояние «Вирус» (Главный ДД Консоли)!")
+		unit.set_meta("shoji_swan_sprawl", -0.50)
+		bm.log_message("🦢 Талант Сёдзи: Позиция 1 в отряде — активировано постоянное состояние «Вирус» (Главный ДД Консоли) и статус «Разрастание» (-50%% Бинарного урона)!")
 	else:
 		unit.set_meta("shoji_swan_stance", "dance")
-		bm.log_message("🦢 Талант Сёдзи: Позиция саппорта — активировано постоянное состояние «Танец» (+16%% Скорости, +25%% не-Бинарного урона отряда)!")
+		unit.remove_meta("shoji_swan_sprawl")
+		bm.log_message("🦢 Талант Сёдзи: Позиция саппорта — активировано постоянное состояние «Танец» (+16%% Скорости не-Консольным союзникам, +25%% не-Бинарного урона отряда)!")
 		for ally in bm.allies:
 			if ally.is_alive():
-				ally.add_speed_modifier(0.16, 0.0)
-				ally.set_meta("shoji_swan_dance_ally_buff", true)
+				var is_other_console: bool = (ally != unit and FactionSystem.FACTIONS.has("console") and ally.id in FactionSystem.FACTIONS["console"].members)
+				if not is_other_console:
+					ally.add_speed_modifier(0.16, 0.0)
+					ally.set_meta("shoji_swan_dance_ally_buff", true)
 
 static func execute_basic_attack(attacker: CombatUnit, target: CombatUnit, bm: BattleManager) -> void:
 	var res := bm.calc_dmg(attacker, target, 0.95, 0.0, false, 0.0, 0.0, false, true, "Basic")
@@ -92,14 +96,14 @@ static func execute_skill_q(attacker: CombatUnit, target: CombatUnit, bm: Battle
 			# Кэшируем соседей до нанесения урона
 			var adj := bm.get_adjacent_enemies(target)
 
-			var res := bm.calc_dmg(attacker, target, 1.70, 0.0, false, 0.0, 0.0, false, true, "Binary")
+			var res := bm.calc_dmg(attacker, target, 1.45, 0.0, false, 0.0, 0.0, false, true, "Binary")
 			var dmg: float = float(res.get("damage", 0.0))
 			bm.deal_damage(target, dmg, attacker, CombatConstants.Element.WIND, bool(res.get("crit", false)), "Binary")
 			ToughnessSystem.apply_weakness_hit(attacker, target, bm, 2.0)
 
 			for e in adj:
 				if e.is_alive():
-					var adj_res := bm.calc_dmg(attacker, e, 0.55, 0.0, false, 0.0, 0.0, false, true, "Binary")
+					var adj_res := bm.calc_dmg(attacker, e, 0.50, 0.0, false, 0.0, 0.0, false, true, "Binary")
 					bm.deal_damage(e, float(adj_res.get("damage", 0.0)), attacker, CombatConstants.Element.WIND, bool(adj_res.get("crit", false)), "Binary")
 					ToughnessSystem.apply_weakness_hit(attacker, e, bm, 1.0)
 

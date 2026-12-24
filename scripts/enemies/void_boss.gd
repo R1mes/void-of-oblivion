@@ -64,7 +64,9 @@ static func execute_aoe_attack(attacker: CombatUnit, allies: Array, battle: Batt
 static func execute_basic_attack(attacker: CombatUnit, target: CombatUnit) -> Dictionary:
 	return DamageCalculator.calc_damage(attacker, target, 1.20)
 
-static func pick_skill(turn_count: int) -> String:
+static func pick_skill(turn_count: int, enemy: CombatUnit = null) -> String:
+	if enemy != null and enemy.consume_heavy_cc_or_delay():
+		return "aoe"
 	if turn_count > 0 and turn_count % AOE_INTERVAL == 0:
 		return "aoe"
 	if turn_count > 0 and turn_count % FREEZE_INTERVAL == 0:

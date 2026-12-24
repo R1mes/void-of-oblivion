@@ -127,6 +127,7 @@ static func execute_ultimate(attacker: CombatUnit, bm: BattleManager) -> void:
 	prep.id = "sanguinia_prep"
 	prep.display_name = "Готовьтесь..."
 	prep.is_ally = true
+	prep.element = CombatConstants.Element.FIRE
 	prep.stats.max_hp = 1.0
 	prep.stats.hp = 1.0
 	prep.stats.spd = 100.0
@@ -136,18 +137,19 @@ static func execute_ultimate(attacker: CombatUnit, bm: BattleManager) -> void:
 	prep.set_meta("sanguinia_owner", attacker)
 	bm.sanguinia_summons.append(prep)
 
-	# Создаем 3 сущности «Заселение!»
+	# Создаем 3 сущности «Заселение!» (на шкале действий отображаются все 3, каждая последовательно наносит по бонус-атаке)
 	for i in range(3):
 		var pop := CombatUnit.new()
 		pop.id = "sanguinia_settlement"
 		pop.display_name = "Заселение!"
 		pop.is_ally = true
+		pop.element = CombatConstants.Element.FIRE
 		pop.stats.max_hp = 1.0
 		pop.stats.hp = 1.0
 		pop.stats.spd = 100.0
 		pop._base_spd = 100.0
-		pop.action_value = 20.0
-		pop.base_action_value = 20.0
+		pop.action_value = 20.0 + float(i) * 0.01
+		pop.base_action_value = 20.0 + float(i) * 0.01
 		pop.set_meta("sanguinia_owner", attacker)
 		pop.set_meta("sanguinia_settlement_index", i + 1)
 		bm.sanguinia_summons.append(pop)
@@ -200,13 +202,22 @@ static func execute_settlement_turn(settlement: CombatUnit, bm: BattleManager) -
 
 	var tag: String = "sanguinia_true_fua" if is_e6 else "Бонус-атака"
 	var living := bm.get_living_enemies()
-	
+	if living.is_empty():
+		return
+		
+	var idx: int = int(settlement.get_meta("sanguinia_settlement_index", 1))
 	bm.advance_fua_sequence()
 	bm.start_attack_recording(sanguinia)
 	bm.start_attack_action()
 	bm.set_meta("current_attack_type", "fua")
+	if bm.has_meta("lenskaya_fua_triggered_this_action"):
+		bm.remove_meta("lenskaya_fua_triggered_this_action")
+	if bm.has_meta("lenskaya_fua_attacker_credited"):
+		bm.remove_meta("lenskaya_fua_attacker_credited")
 	
-	bm.log_message("🛎️ «Заселение!»: Групповая Бонус-атака по всем врагам (%d%% СА Сангинии)!" % int(mult * 100.0))
+	bm.log_message("🛎️ «Заселение!» [%d/3]: Бонус-атака по всем врагам (%d%% СА Сангинии)!" % [
+		idx, int(mult * 100.0)
+	])
 	
 	for enemy in living:
 		if enemy.is_alive():
@@ -234,7 +245,7 @@ static func execute_settlement_turn(settlement: CombatUnit, bm: BattleManager) -
 # Талант "Журчание волн"
 # Добавление стаков (до 47). За каждую бонус-атаку союзников или ульту союзника с наивысшей СА.
 # При 47: моментально продвигает действие союзника с самой высокой силой атаки на 100%,
-# повышает урон его следующей атаки на 100% и принудительно заставляет использовать Навык E
+# повышает урон его следующей атаки на 40% и принудительно заставляет использовать Навык E
 # на противнике с наивысшим ХП без траты ОН. Стаки сбрасываются только после применения Навыка E.
 # -------------------------------------------------------------------------
 static func add_waves_stacks(count: int, bm: BattleManager) -> void:
@@ -329,10 +340,10 @@ static func _trigger_talent_threshold(sanguinia: CombatUnit, bm: BattleManager) 
 	var ignore_self := sanguinia.eidolon >= 4
 	var target_ally := get_highest_atk_ally(bm, ignore_self)
 	if target_ally:
-		target_ally.set_meta("sanguinia_talent_dmg_boost", 1.00)
+		target_ally.set_meta("sanguinia_talent_dmg_boost", 0.40)
 		target_ally.set_meta("sanguinia_forced_skill_e", true)
 		target_ally.advance_action(100.0)
-		bm.log_message("🌊 ТАЛАНТ САНГИНИИ (47 стаков): Действие союзника %s с наивысшей СА моментально продвинуто на 100%%, а урон следующей атаки повышен на 100%%! В свой ход он применит Навык E." % target_ally.display_name)
+		bm.log_message("🌊 ТАЛАНТ САНГИНИИ (47 стаков): Действие союзника %s с наивысшей СА моментально продвинуто на 100%%, а урон следующей атаки повышен на 40%%! В свой ход он применит Навык E." % target_ally.display_name)
 		bm.unit_updated.emit(target_ally)
 		bm.action_order_changed.emit()
 

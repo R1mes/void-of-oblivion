@@ -11,14 +11,31 @@ signal download_progress(downloaded_bytes: int, total_bytes: int, percent: float
 signal update_installed(version: String)
 signal update_failed(error_message: String)
 
-var CURRENT_VERSION: String = "1.7.2"
-var current_version: String = "1.7.2"
+const BASE_BUILD_VERSION: String = "1.8.0"
+
+var CURRENT_VERSION: String = BASE_BUILD_VERSION
+var current_version: String = BASE_BUILD_VERSION
 var patches_dir: String = "user://patches/"
 var temp_patch_path: String = "user://patch_temp.pck"
 var installed_manifest_path: String = "user://installed_patches.json"
 
 var is_downloading: bool = false
 var latest_patch_info: Dictionary = {}
+
+static func compare_versions(v1: String, v2: String) -> int:
+	var clean_v1 := v1.trim_prefix("v").strip_edges()
+	var clean_v2 := v2.trim_prefix("v").strip_edges()
+	var p1 := clean_v1.split(".")
+	var p2 := clean_v2.split(".")
+	var count := maxi(p1.size(), p2.size())
+	for i in count:
+		var n1 := int(p1[i]) if i < p1.size() and p1[i].is_valid_int() else 0
+		var n2 := int(p2[i]) if i < p2.size() and p2[i].is_valid_int() else 0
+		if n1 > n2:
+			return 1
+		elif n1 < n2:
+			return -1
+	return 0
 
 func _ready() -> void:
 	# Проверяем доступность user:// для создания каталогов
@@ -36,10 +53,7 @@ func _ensure_patches_directory() -> void:
 		DirAccess.make_dir_recursive_absolute(patches_dir)
 
 ## Монтирование ранее скачанных и проверенных патчей при запуске игры
-func load_existing_patches() -> void:
-	if OS.has_feature("editor"):
-		print("[PatchManager] Skipping patch PCK mounting in editor/development mode.")
-		return
+func load_existing_patches(force: bool = false) -> void:
 	if not FileAccess.file_exists(installed_manifest_path):
 		return
 
@@ -51,29 +65,52 @@ func load_existing_patches() -> void:
 
 	var parsed = JSON.parse_string(text)
 	if parsed is Dictionary:
-		if parsed.has("installed_version"):
-			current_version = str(parsed["installed_version"])
-			CURRENT_VERSION = current_version
+		var patch_ver: String = str(parsed.get("installed_version", ""))
+		# Защита: если патч старее или равен базовой версии билда игры,
+		# он устарел и его монтирование уничтожит новые файлы билда!
+		if compare_versions(patch_ver, BASE_BUILD_VERSION) <= 0:
+			print("[PatchManager] Installed patch v%s is obsolete compared to base build v%s. Removing obsolete patch manifest." % [patch_ver, BASE_BUILD_VERSION])
+			if parsed.has("installed_pck"):
+				var old_pck: String = patches_dir + str(parsed["installed_pck"])
+				if FileAccess.file_exists(old_pck):
+					DirAccess.remove_absolute(old_pck)
+			DirAccess.remove_absolute(installed_manifest_path)
+			current_version = BASE_BUILD_VERSION
+			CURRENT_VERSION = BASE_BUILD_VERSION
+			return
+
+		if not force and OS.has_feature("editor"):
+			print("[PatchManager] Skipping patch PCK mounting in editor/development mode.")
+			return
+
 		if parsed.has("installed_pck"):
 			var pck_file: String = str(parsed["installed_pck"])
 			var full_path := patches_dir + pck_file
 			if FileAccess.file_exists(full_path):
-				# В Godot 4.6 load_resource_pack(path, replace_files)
 				var success := ProjectSettings.load_resource_pack(full_path, true)
-				print("[PatchManager] Mounted existing patch PCK: %s (Success: %s, CurrentVersion: %s)" % [full_path, success, current_version])
+				if success:
+					current_version = patch_ver
+					CURRENT_VERSION = patch_ver
+					print("[PatchManager] Mounted existing patch PCK: %s (Success: true, CurrentVersion: %s)" % [full_path, current_version])
+				else:
+					printerr("[PatchManager] Failed to mount patch PCK: %s" % full_path)
 
 func is_version_already_installed(ver: String) -> bool:
 	if ver.is_empty():
 		return false
-	if current_version == ver or CURRENT_VERSION == ver:
+	if compare_versions(ver, BASE_BUILD_VERSION) <= 0:
+		return true
+	if compare_versions(ver, current_version) <= 0:
 		return true
 	if FileAccess.file_exists(installed_manifest_path):
 		var f := FileAccess.open(installed_manifest_path, FileAccess.READ)
 		if f:
 			var parsed = JSON.parse_string(f.get_as_text())
 			f.close()
-			if parsed is Dictionary and str(parsed.get("installed_version", "")) == ver:
-				return true
+			if parsed is Dictionary:
+				var inst_v: String = str(parsed.get("installed_version", ""))
+				if compare_versions(ver, inst_v) <= 0:
+					return true
 	return false
 
 ## Проверка наличия новой версии по URL манифеста

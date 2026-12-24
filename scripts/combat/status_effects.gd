@@ -1,6 +1,7 @@
 class_name StatusEffects
 extends RefCounted
 
+var owner_ref: WeakRef = null
 var suppression_stacks: int = 0
 var suppression_turns: int = 0
 var suppression_is_dot: bool = false
@@ -62,7 +63,53 @@ func clear_break_phase() -> void:
 func has_debuffs() -> bool:
 	return not debuffs.is_empty() or suppression_stacks > 0 or break_status != ""
 
+func _get_owner_unit() -> Object:
+	return owner_ref.get_ref() if owner_ref != null else null
+
 func cleanse_one() -> bool:
+	var owner_u: Object = _get_owner_unit()
+	if owner_u != null:
+		if int(owner_u.get_meta("beel_starvation_turns", 0)) > 0:
+			owner_u.set_meta("beel_starvation_turns", 0)
+			return true
+		if skip_next_turn:
+			skip_next_turn = false
+			skip_next_turn_source = ""
+			return true
+		if int(owner_u.get_meta("tutorial_fail_mark_turns", 0)) > 0:
+			owner_u.set_meta("tutorial_fail_mark_turns", 0)
+			return true
+		if int(owner_u.get_meta("blot_stain_turns", 0)) > 0:
+			owner_u.set_meta("blot_stain_turns", 0)
+			return true
+		if int(owner_u.get_meta("jeff_burn_turns", 0)) > 0:
+			owner_u.set_meta("jeff_burn_turns", 0)
+			owner_u.set_meta("jeff_burn_stacks", 0)
+			return true
+		if int(owner_u.get_meta("jeff_slow_turns", 0)) > 0:
+			owner_u.set_meta("jeff_slow_turns", 0)
+			if bool(owner_u.get_meta("jeff_slow_active", false)):
+				if owner_u.has_method("remove_speed_modifier"):
+					owner_u.remove_speed_modifier(-0.20, 0.0)
+				owner_u.remove_meta("jeff_slow_active")
+			return true
+		if int(owner_u.get_meta("corrupted_slow_turns", 0)) > 0:
+			owner_u.set_meta("corrupted_slow_turns", 0)
+			if bool(owner_u.get_meta("corrupted_slow_active", false)):
+				if owner_u.has_method("remove_speed_modifier"):
+					owner_u.remove_speed_modifier(-0.15, 0.0)
+				owner_u.remove_meta("corrupted_slow_active")
+			return true
+		if int(owner_u.get_meta("silence_turns", 0)) > 0:
+			owner_u.set_meta("silence_turns", 0)
+			return true
+		if owner_u.has_meta("def_reductions"):
+			var defs: Variant = owner_u.get_meta("def_reductions")
+			if defs is Dictionary and not defs.is_empty():
+				var keys: Array = defs.keys()
+				defs.erase(keys[keys.size() - 1])
+				owner_u.set_meta("def_reductions", defs)
+				return true
 	if suppression_stacks > 0:
 		suppression_stacks -= 1
 		if suppression_stacks <= 0:
@@ -81,6 +128,35 @@ func cleanse_one() -> bool:
 	return false
 
 func cleanse_all() -> void:
+	var owner_u: Object = _get_owner_unit()
+	if owner_u != null:
+		if int(owner_u.get_meta("beel_starvation_turns", 0)) > 0:
+			owner_u.set_meta("beel_starvation_turns", 0)
+		if int(owner_u.get_meta("tutorial_fail_mark_turns", 0)) > 0:
+			owner_u.set_meta("tutorial_fail_mark_turns", 0)
+		if int(owner_u.get_meta("blot_stain_turns", 0)) > 0:
+			owner_u.set_meta("blot_stain_turns", 0)
+		if int(owner_u.get_meta("jeff_burn_turns", 0)) > 0:
+			owner_u.set_meta("jeff_burn_turns", 0)
+			owner_u.set_meta("jeff_burn_stacks", 0)
+		if int(owner_u.get_meta("jeff_slow_turns", 0)) > 0:
+			owner_u.set_meta("jeff_slow_turns", 0)
+			if bool(owner_u.get_meta("jeff_slow_active", false)):
+				if owner_u.has_method("remove_speed_modifier"):
+					owner_u.remove_speed_modifier(-0.20, 0.0)
+				owner_u.remove_meta("jeff_slow_active")
+		if int(owner_u.get_meta("corrupted_slow_turns", 0)) > 0:
+			owner_u.set_meta("corrupted_slow_turns", 0)
+			if bool(owner_u.get_meta("corrupted_slow_active", false)):
+				if owner_u.has_method("remove_speed_modifier"):
+					owner_u.remove_speed_modifier(-0.15, 0.0)
+				owner_u.remove_meta("corrupted_slow_active")
+		if int(owner_u.get_meta("silence_turns", 0)) > 0:
+			owner_u.set_meta("silence_turns", 0)
+		if owner_u.has_meta("def_reductions"):
+			owner_u.set_meta("def_reductions", {})
+	skip_next_turn = false
+	skip_next_turn_source = ""
 	suppression_stacks = 0
 	suppression_turns = 0
 	suppression_is_dot = false

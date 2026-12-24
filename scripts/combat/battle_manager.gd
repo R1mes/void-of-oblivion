@@ -1,6 +1,10 @@
 class_name BattleManager
 extends Node
 
+const StellarAssimilationManager = preload("res://scripts/combat/stellar_assimilation_manager.gd")
+const DailyQuestManager = preload("res://scripts/combat/daily_quest_manager.gd")
+const CandyPartyManager = preload("res://scripts/combat/candy_party_manager.gd")
+
 const ServerVirus = preload("res://scripts/enemies/server_virus.gd")
 const OrthoMutant = preload("res://scripts/enemies/ortho_mutant.gd")
 const Infected = preload("res://scripts/enemies/infected.gd")
@@ -12,6 +16,24 @@ const RimesFinalBoss = preload("res://scripts/enemies/rimes_final_boss.gd")
 const AntimatterSlave = preload("res://scripts/enemies/antimatter_slave.gd")
 const Insurgent = preload("res://scripts/enemies/insurgent.gd")
 const KyleRebelLeader = preload("res://scripts/enemies/kyle_rebel_leader.gd")
+const PhantomMnemoglyph = preload("res://scripts/enemies/phantom_mnemoglyph.gd")
+const EchoDevourer = preload("res://scripts/enemies/echo_devourer.gd")
+const CryptKeeperWraith = preload("res://scripts/enemies/crypt_keeper_wraith.gd")
+const ChronomasterBoss = preload("res://scripts/enemies/chronomaster_boss.gd")
+const BlotEnemy = preload("res://scripts/enemies/blot.gd")
+const DistortedMoleEnemy = preload("res://scripts/enemies/distorted_mole.gd")
+const HaetteTownBandit = preload("res://scripts/enemies/haette_town_bandit.gd")
+const DistortionBoss = preload("res://scripts/enemies/distortion_boss.gd")
+const LightThiefEnemy = preload("res://scripts/enemies/light_thief.gd")
+const EmpyreanMannequinEnemy = preload("res://scripts/enemies/empyrean_mannequin.gd")
+const TutorialEliteEnemy = preload("res://scripts/enemies/tutorial_elite.gd")
+const BeelzebubDevourerBoss = preload("res://scripts/enemies/beelzebub_devourer.gd")
+const EmpyreanSpiritDotsevaBoss = preload("res://scripts/enemies/empyrean_spirit_dotseva.gd")
+const JeffGreedBoss = preload("res://scripts/enemies/jeff_greed_boss.gd")
+const WrongSurvivorEnemy = preload("res://scripts/enemies/wrong_survivor.gd")
+const EmpyreanSoldierEnemy = preload("res://scripts/enemies/empyrean_soldier.gd")
+const MarcoEmpyreanBerserker = preload("res://scripts/enemies/marco_empyrean_berserker.gd")
+const CorruptedLightDevourerEnemy = preload("res://scripts/enemies/corrupted_light_devourer.gd")
 const YourMemories = preload("res://scripts/enemies/your_memories.gd")
 const VoidPaws = preload("res://scripts/enemies/void_paws.gd")
 const LenskayaAntimatterAbilities = preload("res://scripts/characters/lenskaya_antimatter.gd")
@@ -20,7 +42,26 @@ const MarinaSkyGuardianAbilities = preload("res://scripts/characters/marina_sky_
 const LenskayaSkyGuardianAbilities = preload("res://scripts/characters/lenskaya_sky_guardian.gd")
 const RimesAscensionAbilities = preload("res://scripts/characters/rimes_ascension.gd")
 const SanguiniaAbilities = preload("res://scripts/characters/sanguinia.gd")
+const KaoriSkyGuardianAbilities = preload("res://scripts/characters/kaori_sky_guardian.gd")
+const PusenkovSkyGuardianAbilities = preload("res://scripts/characters/pusenkov_sky_guardian.gd")
+const DyadAbilities = preload("res://scripts/characters/dyad.gd")
+const SicirAbilities = preload("res://scripts/characters/sicir.gd")
+const MikhailAbilities = preload("res://scripts/characters/mikhail.gd")
+const SaraHarbingerAbilities = preload("res://scripts/characters/sara_harbinger.gd")
+const SatomiAbilities = preload("res://scripts/characters/satomi.gd")
+const JeffLightDevourerAbilities = preload("res://scripts/characters/jeff_light_devourer.gd")
+const MusienkoLightDevourerAbilities = preload("res://scripts/characters/musienko_light_devourer.gd")
+const NaamaLightDevourerAbilities = preload("res://scripts/characters/naama_light_devourer.gd")
+const DanilLightDevourerAbilities = preload("res://scripts/characters/danil_light_devourer.gd")
+const DotsevaSkyGuardianAbilities = preload("res://scripts/characters/dotseva_sky_guardian.gd")
+const MatveySkyGuardianAbilities = preload("res://scripts/characters/matvey_sky_guardian.gd")
+const MatveyAdminAbilities = preload("res://scripts/characters/matvey_admin.gd")
+const LenskayaAdminAbilities = preload("res://scripts/characters/lenskaya_admin.gd")
+const RimesAdminAbilities = preload("res://scripts/characters/rimes_admin.gd")
+const SkinRegistry = preload("res://scripts/data/skin_registry.gd")
 const MemoryHallManager = preload("res://scripts/combat/memory_hall_manager.gd")
+const PureFictionManager = preload("res://scripts/combat/pure_fiction_manager.gd")
+const BattleRecorderScript = preload("res://scripts/combat/battle_recorder.gd")
 
 signal battle_started
 signal turn_started(unit: CombatUnit)
@@ -34,6 +75,7 @@ signal arya_changed(active: bool, remaining: float)
 signal combat_text_spawned(unit: CombatUnit, text: String, color: Color, tag: String, is_crit: bool)
 signal ult_targeting_requested(unit: CombatUnit)
 signal ultimate_started(unit: CombatUnit)
+signal ult_queue_finished
 signal enemies_reshuffled
 signal screen_impact_requested(color: Color, intensity: float)
 signal xaeroh_changed(current_xaeroh: int)
@@ -46,18 +88,41 @@ signal lenskaya_am_warrior_e_slash_requested(attacker: CombatUnit)
 signal lenskaya_am_inverted_exit_requested(attacker: CombatUnit)
 signal chorus_charges_changed(charges: int, unlocked: bool)
 signal chorus_activated(chosen_ally: CombatUnit)
+signal beel_satiety_changed(value: float, delta_change: float, active: bool)
+signal beel_satiety_zero_defeat()
+signal moon_prayer_charges_changed(charges: int, unlocked: bool)
+signal moon_prayer_activated()
+signal beel_sacrifice_requested(boss: CombatUnit, candidates: Array)
 signal moon_maiden_hits_changed(hits: int)
+signal jeff_chorus_triggered
 signal boss_phase_changed(boss_unit: CombatUnit, new_phase: int)
 signal memory_hall_wave_advanced(wave: int, total_waves: int)
 signal memory_hall_half1_cleared(spent_cycles: int, remaining_cycles: int)
+signal memory_hall_turbulence_charges_changed(charges: int)
+signal memory_hall_turbulence_triggered(total_damage: float, hits_count: int)
+signal pure_fiction_score_changed(current_score: int, max_score: int)
+signal pure_fiction_grit_changed(current_grit: int, is_surge: bool)
+signal pure_fiction_surge_triggered()
+signal pure_fiction_half1_cleared(score1: int)
+signal pure_fiction_wave_advanced(wave: int, total_waves: int)
+signal pure_fiction_enemy_respawned(slot_idx: int, old_enemy: CombatUnit, new_enemy: CombatUnit)
+signal anomaly_score_changed(score: float)
+signal navigational_signal_vfx_requested(milena: CombatUnit, katarina: CombatUnit)
+signal stellar_assimilation_wave_advanced(wave: int, total_waves: int)
+signal candy_party_wave_advanced(wave: int, total_waves: int)
+signal candy_party_state_changed(state: Dictionary)
+signal candy_party_effect_triggered(effect_id: String, payload: Dictionary)
+signal sara_rimes_copy_requested(rimes_unit: CombatUnit)
 
 enum Phase { SETUP, RUNNING, VICTORY, DEFEAT }
 
 var phase: Phase = Phase.SETUP
+var battle_recorder: RefCounted = null
 var allies: Array[CombatUnit] = []
 var enemies: Array[CombatUnit] = []
 var memosprites: Array[Memosprite] = []
 var moon_maiden: CombatUnit = null
+var jeff_chorus_unit: CombatUnit = null
 var moon_maiden_hits: int = 1
 var sanguinia_summons: Array[CombatUnit] = []
 var skill_points: int = 3
@@ -65,11 +130,52 @@ var current_unit: CombatUnit = null
 var _last_attacker: CombatUnit = null
 var _waiting_for_player: bool = false
 var battle_mode: String = "custom"
+var anomaly_simulation_score: float = 0.0
+var _anomaly_last_cycle_applied: int = -1
 var memory_hall_floor: int = 0
 var memory_hall_wave: int = 1
 var memory_hall_total_waves: int = 1
 var memory_hall_half: int = 1
 var memory_hall_half1_spent_cycles: int = 0
+var is_waiting_for_memory_hall_half2: bool = false
+var memory_hall_turbulence_charges: int = 0
+var _memory_hall_last_cycle: int = 0
+var _mh_half1_transition_triggered: bool = false
+var pure_fiction_floor: int = 0
+var pure_fiction_half: int = 1
+var pure_fiction_wave: int = 1
+var pure_fiction_total_waves: int = 3
+var pure_fiction_score_half1: int = 0
+var pure_fiction_score_half2: int = 0
+var pure_fiction_current_score: int = 0
+var pure_fiction_cacophony_1: String = "potential"
+var pure_fiction_cacophony_2: String = "potential"
+var pure_fiction_active_cacophony: String = "potential"
+var pure_fiction_grit: int = 0
+var pure_fiction_is_surge: bool = false
+var pure_fiction_surge_actions_remaining: int = 0
+var pure_fiction_surge_av_remaining: float = 0.0
+var pure_fiction_dot_buff_stacks: int = 0
+var stellar_assimilation_level: int = 1
+var stellar_assimilation_wave: int = 1
+var stellar_assimilation_total_waves: int = 2
+var candy_party_level: int = 0
+var candy_party_wave: int = 1
+var candy_party_total_waves: int = 1
+var candy_wave_charge: float = 0.0
+var candy_orbital_charges: int = 0
+var candy_engine_vectors: int = 0
+var candy_party_dmg_meter: float = 0.0
+var candy_party_active: bool = false
+var candy_party_remaining_av: float = 0.0
+var pure_fiction_wave_reserve_pool: int = 0
+var pure_fiction_wave3_minions_pool: int:
+	get: return pure_fiction_wave_reserve_pool
+	set(v): pure_fiction_wave_reserve_pool = v
+var pure_fiction_boss_unit: CombatUnit = null
+var pure_fiction_boss_max_hp: float = 0.0
+var pure_fiction_boss_hp_score_awarded: float = 0.0
+var is_waiting_for_pure_fiction_half2: bool = false
 var fiction_max_pool: int = 10 # 10 резервных солдат в "Чистом вымысле"
 var fiction_defeated_count: int = 0 # Общий счетчик убитых солдат
 # Массив уникальных противников, задетых за текущее действие (для таланта Жоана)
@@ -91,29 +197,92 @@ func start_attack_action() -> void:
 		action_hit_enemies.clear()
 		set_meta("current_action_total_dmg", 0.0)
 		remove_meta("lenskaya_talent_triggered_this_action")
+		remove_meta("ld_sb_targets_this_action")
+		remove_meta("naama_ld_lord_sb_targets_this_action")
+		remove_meta("naama_ld_trace1_attack_triggered")
+		remove_meta("sos_hit_targets_this_action")
+		remove_meta("action_spent_xaeroh")
 		remove_meta("sanguinia_guest_credited_this_action")
 
 func finish_attack_action() -> void:
 	_attack_action_depth = maxi(0, _attack_action_depth - 1)
 	if _attack_action_depth == 0:
 		remove_meta("sanguinia_guest_credited_this_action")
+		if has_meta("matvey_charge_credited_this_action"):
+			remove_meta("matvey_charge_credited_this_action")
+		for a in allies:
+			if a != null and a.has_meta("mikhail_e2_energy_proc"):
+				a.remove_meta("mikhail_e2_energy_proc")
+		if has_meta("flow_of_blood_credited_this_fua"):
+			remove_meta("flow_of_blood_credited_this_fua")
+		if MatveySkyGuardianAbilities.is_olymp_zone_active(self):
+			for e in action_hit_enemies:
+				if e != null and e.is_alive():
+					var cur_st: int = int(e.get_meta("olymp_summon_stacks", 0)) + 1
+					e.set_meta("olymp_summon_stacks", cur_st)
+					unit_updated.emit(e)
+		JeffGreedBoss.clear_action_hit_credits(self)
 		check_joan_talent_trigger()
 		_process_elysium_zone_proc()
 		_process_pending_phase_transitions()
+		if battle_mode.begins_with("pure_fiction_"):
+			var cur_atk_type := String(get_meta("current_attack_type", ""))
+			if cur_atk_type.begins_with("skill_"):
+				_process_pure_fiction_skill_attack(_last_attacker)
 
 func can_unit_phase_transition(unit: CombatUnit) -> bool:
 	if unit == null or unit.is_ally:
 		return false
-	if unit.id == "masked_silhouette" and int(unit.get_meta("phase", 1)) == 1:
-		return true
-	if unit.id == "shoji_vz" and int(unit.get_meta("phase", 1)) == 1:
-		return true
-	if unit.id == "velzebul_boss" and int(unit.get_meta("phase", 1)) == 1:
-		return true
-	if unit.id == "kyle_rebel_leader" and int(unit.get_meta("phase", 1)) == 1:
-		return true
-	if unit.id == "rimes_final_boss" and int(unit.get_meta("phase", 1)) in [1, 2]:
-		return true
+	if unit.get_meta("single_phase", false) or bool(unit.get_meta("no_phase_2", false)):
+		return false
+	var max_p: int = int(unit.get_meta("max_phases", 3 if unit.id in ["rimes_final_boss", "beelzebub_devourer"] else 99))
+	if max_p <= int(unit.get_meta("phase", 1)):
+		return false
+
+	# В подземельях реликвий (dungeon_ / planar_) и Зале воспоминаний (memory_hall_) боссы рассчитаны строго на 1 фазу
+	if battle_mode.begins_with("pure_fiction_") or battle_mode.begins_with("dungeon_") or battle_mode.begins_with("planar_") or battle_mode.begins_with("memory_hall_"):
+		return false
+
+	var cur_phase: int = int(unit.get_meta("phase", 1))
+
+	if unit.id == "masked_silhouette":
+		return cur_phase == 1
+
+	if unit.id == "shoji_vz":
+		if cur_phase == 1:
+			return unit.has_meta("phase_2_hp") or int(unit.get_meta("max_phases", 1)) >= 2 or battle_mode == "level_30"
+		return false
+
+	if unit.id == "velzebul_boss":
+		if cur_phase == 1:
+			return unit.has_meta("phase_2_hp") or int(unit.get_meta("max_phases", 1)) >= 2 or battle_mode == "level_35"
+		return false
+
+	if unit.id == "kyle_rebel_leader":
+		if cur_phase == 1:
+			return bool(unit.get_meta("has_phase_2", false)) or unit.has_meta("phase_2_hp") or int(unit.get_meta("max_phases", 1)) >= 2
+		return false
+
+	if unit.id == "rimes_final_boss":
+		if cur_phase in [1, 2]:
+			return unit.has_meta("phase_2_hp") or int(unit.get_meta("max_phases", 1)) >= 2 or battle_mode == "level_40"
+		return false
+
+	if unit.id == "chronomaster_boss":
+		return cur_phase == 1
+
+	if unit.id == "distortion_boss":
+		return cur_phase == 1
+
+	if unit.id == "beelzebub_devourer":
+		return cur_phase in [1, 2]
+
+	if unit.id == "jeff_greed_boss":
+		return cur_phase == 1
+
+	if unit.id == "ortofetamin_horror" and (battle_mode == "level_45" or unit.has_meta("phase_2_hp")):
+		return cur_phase == 1
+
 	return false
 
 func has_pending_phase_boss() -> bool:
@@ -142,7 +311,10 @@ func _execute_boss_phase_transition(target: CombatUnit) -> void:
 	if target == null:
 		return
 		
-	# Сброс статуса «Сломленный дух» Катарины при любой смене фазы любого босса
+	# Сброс статуса «Сломленный дух» Катарины и Псевдостойкости при любой смене фазы любого босса
+	target.remove_meta("exo_toughness")
+	target.remove_meta("exo_max_toughness")
+	target.remove_meta("exo_toughness_granted_this_break")
 	target.set_meta("katarina_broken_spirit", false)
 	if target.has_meta("katarina_broken_spirit"):
 		target.remove_meta("katarina_broken_spirit")
@@ -153,9 +325,16 @@ func _execute_boss_phase_transition(target: CombatUnit) -> void:
 	# Воскрешение Силуэта в маске и переход во вторую фазу
 	if target.id == "masked_silhouette" and int(target.get_meta("phase", 1)) == 1:
 		target.set_meta("phase", 2)
-		target.stats.max_hp = 180000.0
-		target.stats.hp = 180000.0
-		target.set_meta("base_hp_original", 180000.0)
+		var p2_hp: float = get_admin_scaled_hp(float(target.get_meta("phase_2_hp", 180000.0)))
+		var p2_atk: float = float(target.get_meta("phase_2_atk", target.stats.atk))
+		var p2_def: float = float(target.get_meta("phase_2_def", target.stats.def))
+		target.stats.max_hp = p2_hp
+		target.stats.hp = p2_hp
+		target.set_meta("base_hp_original", p2_hp)
+		target.stats.atk = p2_atk
+		target.set_meta("base_atk_original", p2_atk)
+		target.stats.def = p2_def
+		target.set_meta("base_def_original", p2_def)
 		target.set_meta("first_action_p2", true)
 		target.statuses.toughness_broken = false
 		target.toughness = target.max_toughness
@@ -172,11 +351,13 @@ func _execute_boss_phase_transition(target: CombatUnit) -> void:
 	# Воскрешение и смена фазы Сёдзи ВЗ (Фаза 1 -> Фаза 2)
 	if target.id == "shoji_vz" and int(target.get_meta("phase", 1)) == 1:
 		target.set_meta("phase", 2)
-		target.stats.max_hp = 290000.0
-		target.stats.hp = 290000.0
-		target.set_meta("base_hp_original", 290000.0)
-		target.stats.atk = 2550.0
-		target.set_meta("base_atk_original", 2550.0)
+		var p2_hp: float = get_admin_scaled_hp(float(target.get_meta("phase_2_hp", 290000.0)))
+		target.stats.max_hp = p2_hp
+		target.stats.hp = p2_hp
+		target.set_meta("base_hp_original", p2_hp)
+		var p2_atk: float = float(target.get_meta("phase_2_atk", 2550.0))
+		target.stats.atk = p2_atk
+		target.set_meta("base_atk_original", p2_atk)
 		target.stats.def = 1100.0
 		target.set_meta("base_def_original", 1100.0)
 		target.statuses.toughness_broken = false
@@ -192,14 +373,34 @@ func _execute_boss_phase_transition(target: CombatUnit) -> void:
 		_check_battle_end()
 		return
 
+	# Воскрешение и смена фазы Мутировавшего Ужаса (Мини-босс Уровня 45)
+	if target.id == "ortofetamin_horror" and (battle_mode == "level_45" or target.has_meta("phase_2_hp")) and int(target.get_meta("phase", 1)) == 1:
+		target.set_meta("phase", 2)
+		var p2_hp: float = get_admin_scaled_hp(float(target.get_meta("phase_2_hp", 620000.0)))
+		var p2_atk: float = float(target.get_meta("phase_2_atk", 3800.0))
+		target.stats.max_hp = p2_hp
+		target.stats.hp = p2_hp
+		target.set_meta("base_hp_original", p2_hp)
+		target.stats.atk = p2_atk
+		target.set_meta("base_atk_original", p2_atk)
+		target.statuses.toughness_broken = false
+		target.toughness = target.max_toughness
+		log_message("👑 Смена фазы Мини-босса! Мутировавший Ужас мутирует в Фазу 2, токсичные споры наполняют поле боя!")
+		boss_phase_changed.emit(target, 2)
+		unit_updated.emit(target)
+		_check_battle_end()
+		return
+
 	# Воскрешение и смена фазы Вельзевул (Фаза 1 -> Фаза 2)
 	if target.id == "velzebul_boss" and int(target.get_meta("phase", 1)) == 1:
 		target.set_meta("phase", 2)
-		target.stats.max_hp = 400000.0
-		target.stats.hp = 400000.0
-		target.set_meta("base_hp_original", 400000.0)
-		target.stats.atk = 2650.0
-		target.set_meta("base_atk_original", 2650.0)
+		var p2_hp: float = get_admin_scaled_hp(float(target.get_meta("phase_2_hp", 400000.0)))
+		target.stats.max_hp = p2_hp
+		target.stats.hp = p2_hp
+		target.set_meta("base_hp_original", p2_hp)
+		var p2_atk: float = float(target.get_meta("phase_2_atk", 2650.0))
+		target.stats.atk = p2_atk
+		target.set_meta("base_atk_original", p2_atk)
 		target.stats.def = 1050.0
 		target.set_meta("base_def_original", 1050.0)
 		target.statuses.toughness_broken = false
@@ -207,7 +408,7 @@ func _execute_boss_phase_transition(target: CombatUnit) -> void:
 		target.set_meta("turn_p2_count", 0)
 		target.set_meta("self_dmg_80_done", false)
 		target.set_meta("self_dmg_50_done", false)
-		log_message("👑 Пробуждение Истинной Вельзевул! Владычица Мух восстанавливает силы и начинает 2-ю фазу!")
+		log_message("👑 Пробуждение Истинной Вельзевул! Владычица Мух восстанавливает силы и начинает 2-ю фазу (%d ХП)!" % int(p2_hp))
 		boss_phase_changed.emit(target, 2)
 		VelzebulBoss.execute_turn(target, allies, self)
 		target.set_meta("acted_in_phase_transition", true)
@@ -229,21 +430,95 @@ func _execute_boss_phase_transition(target: CombatUnit) -> void:
 		_check_battle_end()
 		return
 
+	# Воскрешение и смена фазы Архитектор Забвения • Хрономастер (Фаза 1 -> Фаза 2)
+	if target.id == "chronomaster_boss" and int(target.get_meta("phase", 1)) == 1:
+		ChronomasterBoss.start_phase_2(target, self)
+		boss_phase_changed.emit(target, 2)
+		ChronomasterBoss.execute_turn(target, allies, self)
+		target.set_meta("acted_in_phase_transition", true)
+		target.reset_action_value()
+		action_order_changed.emit()
+		unit_updated.emit(target)
+		_check_battle_end()
+		return
+
+	# Воскрешение и смена фазы Вельзевул • Пожиратель Света (Фаза 1 -> Фаза 2)
+	if target.id == "beelzebub_devourer" and int(target.get_meta("phase", 1)) == 1:
+		BeelzebubDevourerBoss.trigger_phase_2(target, self)
+		if not TeamConfig.is_test_mode_battle:
+			beel_phase2_cinematic_frozen = true
+			_pending_beel_p2_boss = target
+			beel_satiety_scripted_lock = true
+			moon_prayer_scripted_hidden = true
+			moon_prayer_scripted_locked = true
+			_waiting_for_player = false
+			moon_prayer_charges = 0
+			moon_prayer_charges_changed.emit(0, true)
+			boss_phase_changed.emit(target, 2)
+			unit_updated.emit(target)
+			return
+		boss_phase_changed.emit(target, 2)
+		BeelzebubDevourerBoss.execute_turn(target, allies, self)
+		target.set_meta("acted_in_phase_transition", true)
+		target.reset_action_value()
+		action_order_changed.emit()
+		unit_updated.emit(target)
+		_check_battle_end()
+		return
+
+	# Воскрешение и смена фазы Вельзевул • Пожиратель Света (Фаза 2 -> Фаза 3)
+	if target.id == "beelzebub_devourer" and int(target.get_meta("phase", 1)) == 2:
+		BeelzebubDevourerBoss.trigger_phase_3(target, self)
+		boss_phase_changed.emit(target, 3)
+		BeelzebubDevourerBoss.execute_turn(target, allies, self)
+		target.set_meta("acted_in_phase_transition", true)
+		target.reset_action_value()
+		action_order_changed.emit()
+		unit_updated.emit(target)
+		_check_battle_end()
+		return
+
+	# Воскрешение и смена фазы Джефф • Носитель Алчности (Фаза 1 -> Фаза 2)
+	if target.id == "jeff_greed_boss" and int(target.get_meta("phase", 1)) == 1:
+		JeffGreedBoss.start_phase_2(target, self)
+		boss_phase_changed.emit(target, 2)
+		JeffGreedBoss.execute_turn(target, allies, self)
+		target.set_meta("acted_in_phase_transition", true)
+		target.reset_action_value()
+		action_order_changed.emit()
+		unit_updated.emit(target)
+		_check_battle_end()
+		return
+
+	# Воскрешение и смена фазы Искажение (Фаза 1 -> Фаза 2)
+	if target.id == "distortion_boss" and int(target.get_meta("phase", 1)) == 1:
+		DistortionBoss.trigger_phase_2(target, self)
+		boss_phase_changed.emit(target, 2)
+		DistortionBoss.execute_turn(target, allies, self)
+		target.set_meta("acted_in_phase_transition", true)
+		target.reset_action_value()
+		action_order_changed.emit()
+		unit_updated.emit(target)
+		_check_battle_end()
+		return
+
 	# Воскрешение и смена фазы Раймс • Финальный босс (Фаза 1 -> Фаза 2)
 	if target.id == "rimes_final_boss" and int(target.get_meta("phase", 1)) == 1:
 		target.set_meta("phase", 2)
-		target.stats.max_hp = 380000.0
-		target.stats.hp = 380000.0
-		target.set_meta("base_hp_original", 380000.0)
-		target.stats.atk = 2200.0
-		target.set_meta("base_atk_original", 2200.0)
+		var p2_hp: float = get_admin_scaled_hp(float(target.get_meta("phase_2_hp", 380000.0)))
+		target.stats.max_hp = p2_hp
+		target.stats.hp = p2_hp
+		target.set_meta("base_hp_original", p2_hp)
+		var p2_atk: float = float(target.get_meta("phase_2_atk", 2200.0))
+		target.stats.atk = p2_atk
+		target.set_meta("base_atk_original", p2_atk)
 		target.stats.def = 1250.0
 		target.set_meta("base_def_original", 1250.0)
 		target.statuses.toughness_broken = false
 		target.toughness = target.max_toughness
 		target.set_meta("turn_p2_count", 0)
 		unlock_chorus_of_humanity()
-		log_message("👑 Раймс • Финальный босс переходит во 2-ю фазу! Открыт доступ к «Хору Человечества»!")
+		log_message("👑 Раймс • Финальный босс переходит во 2-ю фазу (%d ХП)! Открыт доступ к «Хору Человечества»!" % int(p2_hp))
 		boss_phase_changed.emit(target, 2)
 		RimesFinalBoss.execute_turn(target, allies, self)
 		target.set_meta("acted_in_phase_transition", true)
@@ -256,17 +531,19 @@ func _execute_boss_phase_transition(target: CombatUnit) -> void:
 	# Воскрешение и смена фазы Раймс • Финальный босс (Фаза 2 -> Фаза 3)
 	if target.id == "rimes_final_boss" and int(target.get_meta("phase", 1)) == 2:
 		target.set_meta("phase", 3)
-		target.stats.max_hp = 690000.0
-		target.stats.hp = 690000.0
-		target.set_meta("base_hp_original", 690000.0)
-		target.stats.atk = 2380.0
-		target.set_meta("base_atk_original", 2380.0)
+		var p3_hp: float = get_admin_scaled_hp(float(target.get_meta("phase_3_hp", 690000.0)))
+		target.stats.max_hp = p3_hp
+		target.stats.hp = p3_hp
+		target.set_meta("base_hp_original", p3_hp)
+		var p3_atk: float = float(target.get_meta("phase_3_atk", 2380.0))
+		target.stats.atk = p3_atk
+		target.set_meta("base_atk_original", p3_atk)
 		target.stats.def = 1350.0
 		target.set_meta("base_def_original", 1350.0)
 		target.statuses.toughness_broken = false
 		target.toughness = target.max_toughness
 		target.set_meta("turn_p3_count", 0)
-		log_message("👑 Раймс • Финальный босс переходит в 3-ю фазу! Пространство содрогается под натиском Бездны!")
+		log_message("👑 Раймс • Финальный босс переходит в 3-ю фазу (%d ХП)! Пространство содрогается под натиском Бездны!" % int(p3_hp))
 		boss_phase_changed.emit(target, 3)
 		RimesFinalBoss.execute_turn(target, allies, self)
 		target.set_meta("acted_in_phase_transition", true)
@@ -288,17 +565,35 @@ var dark_seal_holder: CombatUnit = null
 
 # Трекер урона для графиков
 var damage_tracker: Dictionary = {}
+var memosprite_damage_tracker: Dictionary = {}
 
 # Переменные для шкалы циклов
 var accumulated_av: float = 0.0
 
 # Очередь моментальных ультимейтов (Ultimate Queue)
 var ult_queue: Array[CombatUnit] = []
+var active_ult_unit: CombatUnit = null
 var _is_processing_ult_queue: bool = false
 
 # Хор Человечества (Поддержка против Раймса)
 var chorus_charges: int = 0
 var chorus_unlocked: bool = false
+
+# Вельзевул • Пожиратель Света: Насыщение, Молитва Девы луны и Жертвоприношение
+var beel_satiety: float = 100.0
+var beel_satiety_active: bool = false
+var beel_satiety_av_accum: float = 0.0
+var moon_prayer_charges: int = 0
+var moon_prayer_unlocked: bool = false
+var _pending_beel_sacrifice_boss: CombatUnit = null
+var _waiting_for_beel_sacrifice: bool = false
+var beel_phase2_cinematic_frozen: bool = false
+var _pending_beel_p2_boss: CombatUnit = null
+var beel_satiety_scripted_lock: bool = false
+var moon_prayer_scripted_hidden: bool = false
+var moon_prayer_scripted_locked: bool = false
+var moon_maiden_prayer_summoned: bool = false
+var _is_moon_maiden_acting: bool = false
 var ally_turn_counter: int = 0
 
 
@@ -323,6 +618,10 @@ func get_all_units() -> Array:
 			all.append(m)
 	if moon_maiden != null and is_moon_maiden_active() and moon_maiden.is_alive():
 		all.append(moon_maiden)
+	if jeff_chorus_unit != null:
+		var jb_ref := JeffGreedBoss.get_jeff_boss(self)
+		if jb_ref != null and jb_ref.is_alive():
+			all.append(jeff_chorus_unit)
 	for s in sanguinia_summons:
 		if s != null and s.is_alive():
 			all.append(s)
@@ -334,6 +633,12 @@ func get_living_enemies() -> Array[CombatUnit]:
 		if e != null and (e.is_alive() or (e.has_meta("pending_phase_transition") and bool(e.get_meta("pending_phase_transition"))) or can_unit_phase_transition(e)):
 			result.append(e)
 	return result
+
+func get_random_living_enemy() -> CombatUnit:
+	var living := get_living_enemies()
+	if living.is_empty():
+		return null
+	return living[randi() % living.size()]
 
 func get_living_allies() -> Array[CombatUnit]:
 	var result: Array[CombatUnit] = []
@@ -357,7 +662,14 @@ func record_damage(attacker: CombatUnit, amount: float) -> void:
 	if attacker and attacker.is_ally:
 		var credited_id := attacker.id
 		if attacker is Memosprite and (attacker as Memosprite).owner != null:
-			credited_id = (attacker as Memosprite).owner.id
+			var owner_id: String = (attacker as Memosprite).owner.id
+			credited_id = owner_id
+			if not memosprite_damage_tracker.has(owner_id) or not (memosprite_damage_tracker[owner_id] is Dictionary):
+				memosprite_damage_tracker[owner_id] = {}
+			var owner_dict: Dictionary = memosprite_damage_tracker[owner_id]
+			if not owner_dict.has(attacker.id):
+				owner_dict[attacker.id] = {"name": attacker.display_name, "damage": 0.0}
+			owner_dict[attacker.id]["damage"] = float(owner_dict[attacker.id].get("damage", 0.0)) + amount
 		if not damage_tracker.has(credited_id):
 			damage_tracker[credited_id] = 0.0
 		damage_tracker[credited_id] += amount
@@ -367,6 +679,81 @@ func get_current_cycles() -> int:
 	if accumulated_av <= 150.0:
 		return 0
 	return 1 + int((accumulated_av - 150.0) / 100.0)
+
+## Возвращает счётчик ИД к началу текущего цикла при переходе на новую волну (не для фаз боссов).
+func _reset_cycle_av_for_new_wave() -> void:
+	var old_av: float = accumulated_av
+	if accumulated_av <= 150.0:
+		accumulated_av = 0.0
+	else:
+		var c: int = get_current_cycles()
+		accumulated_av = 150.0 + float(c - 1) * 100.0 + 0.001
+	if old_av > accumulated_av + 0.01:
+		log_message("⏱ Новая волна: счётчик ИД возвращён к началу цикла %d (%.1f → %.0f ИД)." % [get_current_cycles(), old_av, floor(accumulated_av)])
+
+func is_anomaly_simulation_mode() -> bool:
+	return battle_mode == "anomaly_simulation" or battle_mode == "anomaly_simulation_beelzebub"
+
+func get_anomaly_mode_key() -> String:
+	return "beelzebub" if battle_mode == "anomaly_simulation_beelzebub" else "rimes"
+
+## Проверка, ограничены ли циклы в текущем боевом режиме
+func has_cycle_limit() -> bool:
+	if is_anomaly_simulation_mode():
+		return false
+	if has_meta("cycles_limited"):
+		return bool(get_meta("cycles_limited"))
+	if battle_mode.begins_with("memory_hall_"):
+		return true
+	if battle_mode.begins_with("pure_fiction_"):
+		return true
+	if battle_mode.begins_with("level_"):
+		var lvl := int(battle_mode.trim_prefix("level_"))
+		return lvl >= 6
+	return false
+
+## Получение максимального лимита циклов для режима
+func get_cycle_limit() -> int:
+	if has_meta("cycle_limit"):
+		return int(get_meta("cycle_limit"))
+	if battle_mode == "memory_hall_4":
+		return 28
+	elif battle_mode.begins_with("memory_hall_"):
+		return 14
+	elif battle_mode.begins_with("pure_fiction_"):
+		return PureFictionManager.get_cycles_limit(pure_fiction_floor)
+	elif battle_mode.begins_with("level_"):
+		match battle_mode:
+			"level_6": return 5
+			"level_7": return 17
+			"level_8", "level_9", "level_10": return 14
+			"level_11": return 13
+			"level_12": return 14
+			"level_13", "level_16", "level_17": return 15
+			"level_14", "level_15", "level_18", "level_19": return 16
+			"level_20": return 19
+			"level_21", "level_22", "level_31", "level_32": return 15
+			"level_23", "level_24", "level_26", "level_33", "level_34", "level_36": return 16
+			"level_27", "level_28", "level_37": return 17
+			"level_25", "level_29", "level_35", "level_38", "level_39": return 18
+			"level_30": return 20
+			"level_40": return 22
+			"level_41", "level_42": return 15
+			"level_43", "level_44": return 16
+			"level_45", "level_46", "level_47": return 17
+			"level_48": return 17
+			"level_49": return 18
+			"level_50", "level_55", "level_65": return 14
+			"level_75", "level_85", "level_95": return 15
+			"level_51", "level_52", "level_53", "level_54", "level_56", "level_57", "level_59": return 10
+			"level_61", "level_62", "level_63", "level_64", "level_66", "level_67", "level_69": return 10
+			"level_71", "level_72", "level_73", "level_74", "level_76", "level_77", "level_79": return 10
+			"level_81", "level_82", "level_83", "level_84", "level_86", "level_87", "level_89": return 10
+			"level_91", "level_92", "level_93", "level_94", "level_96", "level_97", "level_99": return 10
+			"level_58", "level_68", "level_78", "level_88", "level_98": return 16
+			"level_60", "level_70", "level_80", "level_90", "level_100": return 18
+	return 0
+
 
 func _get_last_attacker_or_default() -> CombatUnit:
 	if _last_attacker and _last_attacker.is_alive():
@@ -380,6 +767,73 @@ func get_marina_unit() -> CombatUnit:
 		if a.id == MarinaAbilities.ID:
 			return a
 	return null
+
+func get_sara_harbinger_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "sara_harbinger":
+			return a
+	return null
+
+func get_satomi_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "satomi":
+			return a
+	return null
+
+func get_jeff_light_devourer_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "jeff_light_devourer":
+			return a
+	return null
+
+func get_musienko_light_devourer_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "musienko_light_devourer":
+			return a
+	return null
+
+func get_naama_light_devourer_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "naama_light_devourer":
+			return a
+	return null
+
+func get_danil_light_devourer_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "danil_light_devourer":
+			return a
+	return null
+
+func sync_she_who_loves_love_aura() -> void:
+	var active: bool = false
+	for a in allies:
+		if a != null and a.is_alive() and a.get_meta("light_cone_id", "") == "she_who_loves_love":
+			if a.get_effective_be() >= 2.40:
+				active = true
+				break
+	var bonus: float = 0.14 if active else 0.0
+	for ally in get_all_allies_and_memosprites(true):
+		if ally != null:
+			ally.set_meta("she_who_loves_love_sb_bonus", bonus)
+
+func _on_basic_attack_completed(attacker: CombatUnit) -> void:
+	if attacker == null or not attacker.is_alive():
+		return
+	if attacker.get_meta("light_cone_id", "") == "communication_i_believed_in" and bool(attacker.get_meta("new_life_active", false)):
+		var cnt: int = int(attacker.get_meta("new_life_basic_count", 0)) + 1
+		if cnt >= 2:
+			attacker.set_meta("new_life_active", false)
+			attacker.set_meta("new_life_basic_count", 0)
+			if attacker == current_unit:
+				attacker.set_meta("action_advance_pending", float(attacker.get_meta("action_advance_pending", 0.0)) + 50.0)
+			else:
+				attacker.advance_action(50.0)
+			action_order_changed.emit()
+			log_message("⚡ Конус «Общение, в которое я верила» («Новая жизнь»): %s выполнил 2 базовые атаки -> действие продвинуто на 50%%!" % attacker.display_name)
+		else:
+			attacker.set_meta("new_life_basic_count", cnt)
+			log_message("⚡ Конус «Общение, в которое я верила» («Новая жизнь»): базовых атак %d/2." % cnt)
+		unit_updated.emit(attacker)
 
 func get_sara_unit() -> CombatUnit:
 	for a in allies:
@@ -456,6 +910,8 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 	allies.clear()
 	enemies.clear()
 	damage_tracker.clear()
+	memosprite_damage_tracker.clear()
+	memosprite_damage_tracker.clear()
 	accumulated_av = 0.0
 	skill_points = 3
 	arya_active = false
@@ -464,7 +920,27 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 	dark_seal_holder = null
 	ult_queue.clear()
 	_is_processing_ult_queue = false
+	active_ult_unit = null
 	sanguinia_summons.clear()
+	memosprites.clear()
+	beel_satiety = 100.0
+	beel_satiety_active = false
+	beel_satiety_av_accum = 0.0
+	moon_prayer_charges = 0
+	moon_prayer_unlocked = false
+	_pending_beel_sacrifice_boss = null
+	_waiting_for_beel_sacrifice = false
+	beel_phase2_cinematic_frozen = false
+	_pending_beel_p2_boss = null
+	beel_satiety_scripted_lock = false
+	moon_prayer_scripted_hidden = false
+	moon_prayer_scripted_locked = false
+	_is_moon_maiden_acting = false
+	moon_maiden_prayer_summoned = false
+	jeff_chorus_unit = null
+	JeffGreedBoss.clear_action_hit_credits(self)
+	beel_satiety_changed.emit(beel_satiety, 0.0, false)
+	moon_prayer_charges_changed.emit(0, false)
 
 	for member in team_data:
 		var unit: CombatUnit = null
@@ -537,10 +1013,46 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 				unit = RimesAscensionAbilities.create_unit(member.get("eidolon", 0))
 			"sanguinia":
 				unit = SanguiniaAbilities.create_unit(member.get("eidolon", 0))
+			"kaori_sky_guardian":
+				unit = KaoriSkyGuardianAbilities.create_unit(member.get("eidolon", 0))
+			"pusenkov_sky_guardian":
+				unit = PusenkovSkyGuardianAbilities.create_unit(member.get("eidolon", 0))
+			"dyad":
+				unit = DyadAbilities.create_unit(member.get("eidolon", 0))
+			"sicir":
+				unit = SicirAbilities.create_unit(member.get("eidolon", 0))
+			"mikhail":
+				unit = MikhailAbilities.create_unit(member.get("eidolon", 0))
+			"dotseva_sky_guardian", "dotseva_sg":
+				unit = DotsevaSkyGuardianAbilities.create_unit(member.get("eidolon", 0))
+			"matvey_sky_guardian", "matvey_sg":
+				unit = MatveySkyGuardianAbilities.create_unit(member.get("eidolon", 0))
+			"matvey_admin":
+				unit = MatveyAdminAbilities.create_unit(member.get("eidolon", 0))
+			"lenskaya_admin":
+				unit = LenskayaAdminAbilities.create_unit(member.get("eidolon", 0))
+			"rimes_admin":
+				unit = RimesAdminAbilities.create_unit(member.get("eidolon", 0))
+			"sara_harbinger":
+				unit = SaraHarbingerAbilities.create_unit(member.get("eidolon", 0))
+			"satomi":
+				unit = SatomiAbilities.create_unit(member.get("eidolon", 0))
+			"jeff_light_devourer":
+				unit = JeffLightDevourerAbilities.create_unit(member.get("eidolon", 0))
+			"musienko_light_devourer":
+				unit = MusienkoLightDevourerAbilities.create_unit(member.get("eidolon", 0))
+			"naama_light_devourer":
+				unit = NaamaLightDevourerAbilities.create_unit(member.get("eidolon", 0))
+			"danil_light_devourer":
+				unit = DanilLightDevourerAbilities.create_unit(member.get("eidolon", 0))
 				
+		if unit == null:
+			unit = _create_ally_by_id(member.get("id", ""), int(member.get("eidolon", 0)))
+
 		if unit:
 			unit.slot_index = allies.size()
 			unit.set_meta("light_cone_id", member.get("light_cone", ""))
+			unit.display_name = SkinRegistry.get_display_name(unit.id, unit.display_name)
 			
 			# --- ПРИМЕНЕНИЕ ЭФФЕКТОВ РЕЛИКВИЙ НА СТАРТЕ БОЯ ---
 			var relics_data: Dictionary = member.get("relics", {})
@@ -553,6 +1065,8 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 	for ally in allies:
 		if ally.id == MarinaAbilities.ID:
 			MarinaAbilities.apply_traces(ally, allies)
+		elif ally.id == "sicir":
+			SicirAbilities.apply_traces(ally, self)
 		elif ally.id == SaraAbilities.ID:
 			SaraAbilities.apply_traces(ally)
 		elif ally.id == ArseniyAbilities.ID:
@@ -601,6 +1115,12 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 			ArseniyAdminAbilities.apply_traces(ally, self)
 		elif ally.id == "dasha_admin":
 			DashaAdminAbilities.apply_traces(ally, self)
+		elif ally.id == "matvey_admin":
+			MatveyAdminAbilities.apply_traces(ally, self)
+		elif ally.id == "lenskaya_admin":
+			LenskayaAdminAbilities.apply_traces(ally, self)
+		elif ally.id == "rimes_admin":
+			RimesAdminAbilities.apply_traces(ally, self)
 		elif ally.id == "shoji_swan":
 			ShojiSwanAbilities.apply_traces(ally, self)
 		elif ally.id == "katarina":
@@ -611,6 +1131,8 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 			LenskayaAntimatterAbilities.apply_traces(ally, self)
 		elif ally.id == "velzebul":
 			VelzebulAbilities.apply_traces(ally, self)
+		elif ally.id == "dotseva_sky_guardian":
+			DotsevaSkyGuardianAbilities.apply_traces(ally, self)
 			
 		_init_light_cone_effects(ally)
 
@@ -619,10 +1141,16 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 			ally.stats.crit_rate = maxf(ally.stats.crit_rate, 1.0)
 
 	# --- СПАВН ПРОТИВНИКОВ (Пропускается для Уровней и Данжей, так как их спавнит LevelManager) ---
-	if battle_mode.begins_with("level_") or battle_mode.begins_with("dungeon_") or battle_mode.begins_with("planar_"):
+	if battle_mode.begins_with("level_") or battle_mode.begins_with("dungeon_") or battle_mode.begins_with("planar_") or is_anomaly_simulation_mode() or battle_mode.begins_with("training_"):
 		LevelManager.setup_level_battle(battle_mode, self)
 	elif battle_mode.begins_with("memory_hall_"):
 		_setup_memory_hall_battle()
+	elif battle_mode.begins_with("pure_fiction_"):
+		_setup_pure_fiction_battle()
+	elif battle_mode.begins_with("stellar_assimilation_"):
+		_setup_stellar_assimilation_battle()
+	elif battle_mode.begins_with("candy_party_"):
+		_setup_candy_party_battle()
 	elif not TeamConfig.enemy_members.is_empty():
 			for enemy_data in TeamConfig.enemy_members:
 				var e_id = enemy_data.get("id", "")
@@ -680,22 +1208,82 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 						enemy_unit = Insurgent.create_unit()
 					"kyle_rebel_leader":
 						enemy_unit = KyleRebelLeader.create_unit()
+					"phantom_mnemoglyph":
+						enemy_unit = PhantomMnemoglyph.create_unit()
+					"echo_devourer":
+						enemy_unit = EchoDevourer.create_unit()
+					"crypt_keeper_wraith":
+						enemy_unit = CryptKeeperWraith.create_unit()
+					"chronomaster_boss":
+						enemy_unit = ChronomasterBoss.create_unit()
+					"blot":
+						enemy_unit = BlotEnemy.create_unit()
+					"distorted_mole":
+						enemy_unit = DistortedMoleEnemy.create_unit()
+					"haette_town_bandit":
+						enemy_unit = HaetteTownBandit.create_unit()
+					"distortion_boss":
+						enemy_unit = DistortionBoss.create_unit()
+					"light_thief":
+						enemy_unit = LightThiefEnemy.create_unit()
+					"empyrean_mannequin":
+						enemy_unit = EmpyreanMannequinEnemy.create_unit()
+					"tutorial_elite":
+						enemy_unit = TutorialEliteEnemy.create_unit()
+					"beelzebub_devourer":
+						enemy_unit = BeelzebubDevourerBoss.create_unit()
+					"jeff_greed_boss":
+						enemy_unit = JeffGreedBoss.create_unit()
+					"jeff_gang_beauty":
+						enemy_unit = JeffGreedBoss.create_beauty_unit()
+					"jeff_gang_bruiser":
+						enemy_unit = JeffGreedBoss.create_bruiser_unit()
+					"jeff_gang_soloist":
+						enemy_unit = JeffGreedBoss.create_soloist_unit()
+					"wrong_survivor":
+						enemy_unit = WrongSurvivorEnemy.create_unit()
+					"empyrean_soldier":
+						enemy_unit = EmpyreanSoldierEnemy.create_unit()
+					"marco_empyrean_berserker":
+						enemy_unit = MarcoEmpyreanBerserker.create_unit()
+					"corrupted_light_devourer":
+						enemy_unit = CorruptedLightDevourerEnemy.create_unit()
+					"empyrean_spirit_dotseva":
+						enemy_unit = EmpyreanSpiritDotsevaBoss.create_unit()
 				if enemy_unit:
 					if enemy_unit.id == "rimes_final_boss":
 						enemy_unit.slot_index = 2
 						if int(enemy_unit.get_meta("phase", 1)) >= 2:
 							unlock_chorus_of_humanity()
+					elif enemy_unit.id == "beelzebub_devourer":
+						enemy_unit.slot_index = 2
+						if int(enemy_unit.get_meta("phase", 1)) >= 2:
+							activate_beelzebub_satiety()
+							unlock_moon_maiden_prayer()
 					enemies.append(enemy_unit)
 				else:
 					enemies.append(VoidSoldier.create_unit())
 					enemies.append(VoidSoldier.create_unit())
 					enemies.append(VoidElite.create_unit())
 	
+	var _spawned_jeff_boss: CombatUnit = null
+	for _eu in enemies:
+		if _eu != null and _eu.id == "jeff_greed_boss":
+			_spawned_jeff_boss = _eu
+			break
+	if _spawned_jeff_boss != null:
+		enemies = JeffGreedBoss.build_full_gang_formation(_spawned_jeff_boss)
+		if int(_spawned_jeff_boss.get_meta("phase", 1)) >= 2 and jeff_chorus_unit == null:
+			jeff_chorus_unit = JeffGreedBoss.create_chorus_event_unit()
+
 	for enemy_unit in enemies:
+		_apply_admin_enemy_hp_multiplier(enemy_unit)
 		enemy_unit.set_meta("base_hp_original", enemy_unit.stats.max_hp)
 		enemy_unit.set_meta("base_atk_original", enemy_unit.stats.atk)
 		enemy_unit.set_meta("base_def_original", enemy_unit.stats.def)
 		enemy_unit.set_meta("base_spd_original", enemy_unit.stats.spd)
+	if _spawned_jeff_boss != null:
+		JeffGreedBoss.sync_shared_hp_from(_spawned_jeff_boss, self)
 		
 	for unit in get_all_units():
 		unit.recalculate_action_value()
@@ -710,13 +1298,15 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 		
 	# Внутри start_battle() -> перед вызовом _apply_all_techniques():
 	# --- СИСТЕМА ФРАКЦИЙ: РАСЧЕТ И АКТИВАЦИЯ СИНЕРГИЙ ---
-	var faction_counts := { "doomed": 0, "chaos": 0, "empyreans": 0, "academy": 0, "console": 0, "antimatter": 0, "sky_guardians": 0, "radiance": 0 }
+	var faction_counts := { "doomed": 0, "chaos": 0, "empyreans": 0, "academy": 0, "console": 0, "antimatter": 0, "sky_guardians": 0, "radiance": 0, "harbingers_of_war": 0, "light_devourers": 0 }
 	for ally in allies:
 		for f_id in FactionSystem.FACTIONS:
 			if ally.id in FactionSystem.FACTIONS[f_id].members:
 				if not faction_counts.has(f_id):
 					faction_counts[f_id] = 0
 				faction_counts[f_id] += 1
+		if ally.get_meta("light_cone_id", "") == "my_favorite_candy":
+			faction_counts["radiance"] = int(faction_counts.get("radiance", 0)) + 1
 				
 	set_meta("active_factions", faction_counts) # Сохраняем для UI-панели
 
@@ -820,15 +1410,72 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 	var rad_count: int = faction_counts.get("radiance", 0)
 	if rad_count >= 2:
 		log_message("✨ Свечение [%d]: Активирован бонус Звёздного проводника!" % rad_count)
+
+	# 9. ПРЕДВЕСТНИКИ ВОЙНЫ [3]
+	var harbingers_count: int = faction_counts.get("harbingers_of_war", 0)
+	if harbingers_count >= 3:
+		log_message("⚔️ Предвестники войны [3]: Активировано действие «Восстание»! Действия всех противников отложены на 100%, их защита понижена на 60% на 1 ход!")
+		for e in enemies:
+			if e != null and e.is_alive():
+				e.delay_action(100.0)
+				apply_def_reduction(e, "Восстание (Предвестники войны)", 0.60, 1)
+				notify_debuff_applied(e, null)
+		action_order_changed.emit()
+
+	# 10. ПОЖИРАТЕЛИ СВЕТА [1 / 2 / 3 / 4]
+	var ld_count: int = faction_counts.get("light_devourers", 0)
+	if ld_count >= 1:
+		var ld_brk_bonus: float = 0.0
+		if ld_count >= 3:
+			ld_brk_bonus = 0.40
+		elif ld_count >= 2:
+			ld_brk_bonus = 0.20
+		if ld_brk_bonus > 0.0:
+			for ally in allies:
+				if is_light_devourers_member(ally):
+					ally.set_meta("light_devourers_break_bonus", ld_brk_bonus)
+		if ld_count >= 4:
+			for e in enemies:
+				if e != null:
+					e.set_meta("light_devourers_t4_active", true)
+		log_message("🌑 Пожиратели света [%d]: Активирована синергия Суперпробития!" % ld_count)
+
+	var satomi_bs := get_satomi_unit()
+	if satomi_bs != null and satomi_bs.is_alive():
+		SatomiAbilities.apply_battle_start(satomi_bs, self)
+	var jeff_ld_bs := get_jeff_light_devourer_unit()
+	if jeff_ld_bs != null and jeff_ld_bs.is_alive():
+		JeffLightDevourerAbilities.apply_battle_start(jeff_ld_bs, self)
+	var mus_ld_bs := get_musienko_light_devourer_unit()
+	if mus_ld_bs != null and mus_ld_bs.is_alive():
+		MusienkoLightDevourerAbilities.apply_battle_start(mus_ld_bs, self)
+	var naama_ld_bs := get_naama_light_devourer_unit()
+	if naama_ld_bs != null and naama_ld_bs.is_alive():
+		NaamaLightDevourerAbilities.apply_battle_start(naama_ld_bs, self)
+	var emp_dot_bs := EmpyreanSpiritDotsevaBoss.get_boss_unit(self)
+	if emp_dot_bs != null and emp_dot_bs.is_alive():
+		EmpyreanSpiritDotsevaBoss.on_battle_start(emp_dot_bs, self)
+
+	var sara_h_bs := get_sara_harbinger_unit()
+	if sara_h_bs != null and sara_h_bs.is_alive() and sara_h_bs.eidolon >= 2:
+		sara_h_bs.set_meta("sara_immersion_stacks", 30)
+		sara_h_bs.stats.crit_rate += 0.20
+		sara_h_bs.energy = minf(sara_h_bs.max_energy, sara_h_bs.energy + 180.0)
+		unit_updated.emit(sara_h_bs)
+		log_message("🌊 [Э2] Сара • Предвестница войны начинает бой с 30 уровнями Погружения и 75%% энергии (+180 ед.)!")
+		if sara_h_bs.eidolon >= 1:
+			log_message("🌊 [Э1] 30 уровней Погружения: Крит. шанс других союзников +20%%, Крит. урон отряда +60%%!")
 		
-	_apply_all_techniques(initiator_id)
-	
 	if battle_mode.begins_with("memory_hall_"):
 		MemoryHallManager.apply_turbulence(self)
+
+	_apply_all_techniques(initiator_id)
 	
 	for ally in allies:
 		if ally != null and ally.is_alive() and ally.id == "marina_sky_guardian":
 			MarinaSkyGuardianAbilities.apply_battle_start_traces(ally, self)
+		elif ally != null and ally.is_alive() and ally.id == "pusenkov_sky_guardian":
+			PusenkovSkyGuardianAbilities.apply_battle_start_traces(ally, self)
 
 	# Сёздзи Е4: В начале боя восстанавливает 3 ОН
 	var shoji_u := get_shoji_unit()
@@ -877,6 +1524,8 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 	KeloistAbilities.recalculate_allies_atk_buffs(self)
 	
 	phase = Phase.RUNNING
+	battle_recorder = BattleRecorderScript.new()
+	battle_recorder.begin_battle(self)
 	battle_started.emit()
 	var milena_unit := get_milena_unit()
 	if milena_unit and milena_unit.is_alive():
@@ -886,6 +1535,17 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 		for ally in allies:
 			ally.stats.crit_rate += 0.50
 			log_message("⚡ Аномалия 7 Уровня: Крит. шанс %s повышен на +50%% на 3 хода!" % ally.display_name)
+	elif battle_mode == "level_12":
+		if not allies.is_empty():
+			var first_ally: CombatUnit = allies[0]
+			var lead_elem: CombatConstants.Element = first_ally.element
+			var elem_name: String = String(CombatConstants.ELEMENT_NAMES.get(lead_elem, "Неизвестный"))
+			for enemy in enemies:
+				if enemy != null and enemy.is_alive():
+					if not (lead_elem in enemy.weaknesses):
+						enemy.weaknesses.append(lead_elem)
+						enemy.set_meta("level_12_implanted_weakness", lead_elem)
+			log_message("⚡ Особенность Уровня 12: Все противники получили Уязвимость к элементу первого персонажа (%s: %s)!" % [first_ally.display_name, elem_name])
 	elif battle_mode == "level_16":
 		for ally in allies:
 			ally.add_speed_modifier(0.0, 20.0)
@@ -902,6 +1562,312 @@ func start_battle(team_data: Array, initiator_id: String) -> void:
 			ally.set_meta("level19_dmg_buff", bonus_dmg)
 			ally.stats.crit_rate += bonus_cr
 		log_message("⚡ Аномалия 19 Уровня: Найдено %d уникальных Путей! Урон отряда +%d%%, Крит. шанс +%d%%!" % [unique_paths, int(bonus_dmg * 100.0), int(bonus_cr * 100.0)])
+	elif battle_mode == "level_25":
+		for ally in allies:
+			ally.set_meta("level25_sb_boost", true)
+		log_message("⚡ Аномалия 25 Уровня: «Аварийный каскад» — Урон Суперпробития отряда увеличен на +40%!")
+	elif battle_mode == "level_28":
+		for ally in allies:
+			ally.set_meta("level28_sb_boost", true)
+		log_message("⚡ Аномалия 28 Уровня: «Квантово-ледяной импульс» — Квантовый и Ледяной урон +35%, Суперпробитие +50%!")
+	elif battle_mode == "level_29":
+		var paths: Array = []
+		for ally in allies:
+			if ally.is_alive() and not ally.path in paths:
+				paths.append(ally.path)
+		var unique_paths := paths.size()
+		var bonus_dmg: float = 0.80 if unique_paths >= 4 else 0.10 * float(unique_paths)
+		var bonus_cr: float = 0.40 if unique_paths >= 4 else 0.05 * float(unique_paths)
+		for ally in allies:
+			ally.set_meta("level29_dmg_buff", bonus_dmg)
+			ally.stats.crit_rate += bonus_cr
+		log_message("⚡ Аномалия 29 Уровня: «Гармония Путей»! Найдено %d уникальных Путей! Урон отряда +%d%%, Крит. шанс +%d%%!" % [unique_paths, int(bonus_dmg * 100.0), int(bonus_cr * 100.0)])
+	elif battle_mode == "level_33":
+		for ally in allies:
+			ally.set_meta("level33_sb_boost", true)
+		log_message("⚡ Аномалия 33 Уровня: «Разрушительный резонанс» — Урон Суперпробития отряда увеличен на +45%!")
+	elif battle_mode == "level_35":
+		for ally in allies:
+			if ally.path == CombatConstants.Path.HUNT or ally.path == CombatConstants.Path.DESTRUCTION:
+				ally.add_speed_modifier(0.30, 0.0)
+				ally.set_meta("level35_def_ignore", 0.35)
+				log_message("⚡ Аномалия 35 Уровня: Герой %s (+30%% СКОР, игнор 35%% защиты)!" % ally.display_name)
+	elif battle_mode == "level_37":
+		for ally in allies:
+			ally.set_meta("level37_sb_boost", true)
+		log_message("⚡ Аномалия 37 Уровня: «Сингулярный прорыв» — Урон Суперпробития отряда увеличен на +60%!")
+	elif battle_mode == "level_39":
+		var paths: Array = []
+		for ally in allies:
+			if ally.is_alive() and not ally.path in paths:
+				paths.append(ally.path)
+		var unique_paths := paths.size()
+		var bonus_dmg: float = 0.96 if unique_paths >= 4 else 0.12 * float(unique_paths)
+		var bonus_cr: float = 0.48 if unique_paths >= 4 else 0.06 * float(unique_paths)
+		for ally in allies:
+			ally.set_meta("level39_dmg_buff", bonus_dmg)
+			ally.stats.crit_rate += bonus_cr
+		log_message("⚡ Аномалия 39 Уровня: «Синхронизация путей»! Уникальных Путей: %d. Урон отряда +%d%%, Крит. шанс +%d%%!" % [unique_paths, int(bonus_dmg * 100.0), int(bonus_cr * 100.0)])
+	elif battle_mode == "level_33":
+		for ally in allies:
+			ally.set_meta("level33_sb_boost", true)
+		log_message("⚡ Аномалия 33 Уровня: «Бронебойный резонанс» — Урон Суперпробития +50%, Навыки снижают защиту врагов на 15%!")
+	elif battle_mode == "level_36":
+		for ally in allies:
+			ally.stats.crit_rate += 0.15
+		log_message("⚡ Аномалия 36 Уровня: «Штурмовой строй» — Крит. шанс отряда +15%, Бонус-атаки +45% урона!")
+	elif battle_mode == "level_38":
+		for ally in allies:
+			if ally.is_alive() and (ally.path == CombatConstants.Path.HUNT or ally.path == CombatConstants.Path.DESTRUCTION):
+				ally.stats.spd += 30.0
+		log_message("⚡ Аномалия 38 Уровня: «Владычица Мух» — Охота и Разрушение получают +30 СКР и 35% пробития защиты!")
+	elif battle_mode == "level_39":
+		var paths: Array = []
+		for ally in allies:
+			if ally.is_alive() and not ally.path in paths:
+				paths.append(ally.path)
+		var unique_paths := paths.size()
+		var bonus_dmg: float = 0.96 if unique_paths >= 4 else 0.12 * float(unique_paths)
+		var bonus_cr: float = 0.48 if unique_paths >= 4 else 0.06 * float(unique_paths)
+		for ally in allies:
+			ally.set_meta("level39_dmg_buff", bonus_dmg)
+			ally.stats.crit_rate += bonus_cr
+		log_message("⚡ Аномалия 39 Уровня: «Гармония Путей»! Найдено %d уникальных Путей! Урон отряда +%d%%, Крит. шанс +%d%%!" % [unique_paths, int(bonus_dmg * 100.0), int(bonus_cr * 100.0)])
+	elif battle_mode == "level_41":
+		for ally in allies:
+			ally.stats.break_effect += 0.80
+		log_message("⚡ Аномалия 41 Уровня: «Катализатор Пробития» — Эффект пробития отряда +80%!")
+	elif battle_mode == "level_42":
+		log_message("⚡ Аномалия 42 Уровня: «Благословение Небес» — Скорость Духов Памяти +40%, урон +50%!")
+	elif battle_mode == "level_43":
+		log_message("⚡ Аномалия 43 Уровня: «Синхронный Резонанс» — Действия союзников продвигают Духов Памяти на 25%!")
+	elif battle_mode == "level_44":
+		for ally in allies:
+			ally.set_meta("level44_sb_boost", true)
+		log_message("⚡ Аномалия 44 Уровня: «Цепной Сверхпрорыв» — Урон Суперпробития отряда +70%!")
+	elif battle_mode == "level_45":
+		log_message("⚡ Аномалия 45 Уровня (МИНИ-БОСС): «Чистый Свет Хранителей» — Чистый урон Хранителей и Девы луны +60%!")
+	elif battle_mode == "level_46":
+		log_message("⚡ Аномалия 46 Уровня: «Астральный Щит и Раж» — Крит. шанс Духов Памяти +30%, Крит. урон +80%!")
+	elif battle_mode == "level_47":
+		for ally in allies:
+			ally.set_meta("level47_sb_boost", true)
+			ally.set_meta("level47_def_ignore", 0.30)
+		log_message("⚡ Аномалия 47 Уровня: «Сингулярность Пробития» — Суперпробитие +100%, атаки по пробитым целям игнорируют 30% защиты!")
+	elif battle_mode == "level_48":
+		log_message("⚡ Аномалия 48 Уровня: «Лунное Затмение» — Удары Девы луны +2 за действие, её урон +50%!")
+	elif battle_mode == "level_49":
+		log_message("⚡ Аномалия 49 Уровня: «Гармония Памяти» — Стойкость истощается независимо от уязвимости, +25% урона за каждого Духа Памяти!")
+	elif battle_mode == "level_50":
+		for ally in allies:
+			ally.set_meta("level50_sb_boost", true)
+		log_message("⚡ Аномалия 50 Уровня (ФИНАЛ): «Сверхпрорыв Памяти» — Суперпробитие +120%, атаки Духов Памяти истощают стойкость и Завесу Кайла!")
+	elif battle_mode == "level_51":
+		for ally in allies:
+			ally.stats.break_effect += 1.00
+			ally.set_meta("level51_sb_boost", true)
+		log_message("⚡ Аномалия 51 Уровня: «Мнемонический отклик» — Эффект пробития +100%, Духи Памяти истощают на +40% больше стойкости!")
+	elif battle_mode == "level_52":
+		log_message("⚡ Аномалия 52 Уровня: «Частотный шквал» — Частые атаки союзников и Духов Памяти истощают Пожирателя Эха!")
+	elif battle_mode == "level_53":
+		log_message("⚡ Аномалия 53 Уровня: «Очищение душ» — Разрушение щита Склепа Духом Памяти наносит колоссальный урон!")
+	elif battle_mode == "level_54":
+		for ally in allies:
+			ally.set_meta("level54_sb_boost", true)
+		log_message("⚡ Аномалия 54 Уровня: «Синхронизация памяти» — Духи Памяти получают +50% скорости и бонус к суперпробитию!")
+	elif battle_mode == "level_55":
+		log_message("⚡ Аномалия 55 Уровня (МИНИ-БОСС): «Временное искажение» — Высокое общее ХП отряда перегружает ауру Наамы!")
+	elif battle_mode == "level_56":
+		log_message("⚡ Аномалия 56 Уровня: «Гиперчастота» — Непрерывные атаки союзников и Духов Памяти сокрушают врагов!")
+	elif battle_mode == "level_57":
+		for ally in allies:
+			ally.set_meta("level57_broken_buff", true)
+		log_message("⚡ Аномалия 57 Уровня: «Свет памяти» — Прочность щитов +50%, сокрушительный урон стойкости от Духов!")
+	elif battle_mode == "level_58":
+		log_message("⚡ Аномалия 58 Уровня (БОСС): «Рой Бездны» — Вельзевул повелевает роем! Урон Духов Памяти +120%, их атаки рассеивают рой мух!")
+	elif battle_mode == "level_59":
+		log_message("⚡ Аномалия 59 Уровня: «Резонанс Вечности» — Высокий запас макс. ХП отряда усиливает урон и критический шанс!")
+	elif battle_mode == "level_60":
+		log_message("⚡ Аномалия 60 Уровня (ФИНАЛ СЕЗОНА): «Абсолютная Энтропия» — Наама • Воплощение похоти! Победа требует синергии Духов Памяти и высокого макс. ХП!")
+	elif battle_mode == "level_61":
+		log_message("⚡ Аномалия 61 Уровня: «Кислотные помехи» — Наложение ослабления даёт отряду +5 ЭН; при 3+ ослаблениях враг получает +25% урона!")
+	elif battle_mode == "level_62":
+		log_message("⚡ Аномалия 62 Уровня: «Резонанс разложения» — Периодический урон (DoT) +60%, а срабатывание DoT истощает 10 стойкости врага!")
+	elif battle_mode == "level_63":
+		for ally in allies:
+			if ally != null and ally.path == CombatConstants.Path.NIHILITY:
+				ally.add_speed_modifier(0.20, 0.0)
+		log_message("⚡ Аномалия 63 Уровня: «Эхо свинцового шторма» — Союзники Небытия получают +20% СКР, а при активной зоне игнорируют 20% защиты врагов!")
+	elif battle_mode == "level_64":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.60
+		log_message("⚡ Аномалия 64 Уровня: «Цепной импульс» — Урон Бонус-атак +70%, Эффект пробития +60%, каждая Бонус-атака продвигает следующего союзника на 10%!")
+	elif battle_mode == "level_65":
+		log_message("⚡ Аномалия 65 Уровня (БОСС): «Сломленный приговор» — За каждое ослабление на Кайле (до 6) он получает +8% урона; каждые 3 ослабления снимают слой Завесы и дают +1 ОН!")
+	elif battle_mode == "level_66":
+		set_meta("l66_debuff_counter", 0)
+		log_message("⚡ Аномалия 66 Уровня: «Перегрузка сигнатуры» — Каждое 4-е наложенное ослабление наносит всем врагам 6% макс. ХП чистого урона и даёт +1 ОН!")
+	elif battle_mode == "level_67":
+		for ally in allies:
+			if ally != null:
+				var is_am: bool = FactionSystem.FACTIONS.has("antimatter") and ally.id in FactionSystem.FACTIONS["antimatter"].members
+				var is_sg: bool = FactionSystem.FACTIONS.has("sky_guardians") and ally.id in FactionSystem.FACTIONS["sky_guardians"].members
+				if is_am or is_sg:
+					ally.stats.max_hp *= 1.25
+					ally.stats.hp = ally.stats.max_hp
+					ally.stats.crit_dmg += 0.35
+		log_message("⚡ Аномалия 67 Уровня: «Сингулярный прилив» — Урон Духов Памяти +60%; союзники Антиматерии и Хранителей небес получают +25% макс. ХП и +35% КУ!")
+	elif battle_mode == "level_68":
+		for ally in allies:
+			if ally != null and ally.path == CombatConstants.Path.NIHILITY:
+				ally.stats.effect_hit_rate += 0.35
+		log_message("⚡ Аномалия 68 Уровня (ОСЛАБЛ. БОСС): «Разлад матрицы» — Небытие +35% ШПЭ и +30% урона! Взрыв щита «Неправильного синтеза» даёт +35 ЭН и продвижение +30%!")
+	elif battle_mode == "level_69":
+		log_message("⚡ Аномалия 69 Уровня: «Приговор Предвестников» — Враги с 4+ ослаблениями получают +40% урона от Усиленных базовых, Бонус-атак и DoT, их СКР -15%!")
+	elif battle_mode == "level_70":
+		log_message("⚡ Аномалия 70 Уровня (ФИНАЛ ГЛАВЫ): «Коллапс предзнаменований» — При 4+ ослаблениях враги теряют 20% эффективной защиты, активная зона даёт +30% урона отряду, а взрыв синтеза даёт +40 ЭН и +2 ОН!")
+	elif battle_mode == "level_71":
+		log_message("⚡ Аномалия 71 Уровня: «Эхо сияния» — Урон Духов Памяти +45%; призыв Духа Памяти даёт +15 ЭН и +15% КШ всему отряду!")
+	elif battle_mode == "level_72":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.75
+		log_message("⚡ Аномалия 72 Уровня: «Раскол протокола» — Эффект пробития +75%, Суперпробитие +55%; пробитие наносит 12% макс. ХП чистого урона всем врагам и даёт +1 ОН!")
+	elif battle_mode == "level_73":
+		log_message("⚡ Аномалия 73 Уровня: «Небесный резонанс» — Скорость Духов Памяти +20%; при активной союзной зоне урон и исцеление отряда повышены на +25%!")
+	elif battle_mode == "level_74":
+		set_console_vectors(get_console_vectors() + 25)
+		for ally in allies:
+			if ally != null and FactionSystem.FACTIONS.has("console") and ally.id in FactionSystem.FACTIONS["console"].members:
+				ally.add_speed_modifier(0.20, 0.0)
+		log_message("⚡ Аномалия 74 Уровня: «Корневой доступ Консоли» — +25 Векторов Консоли на старте, СКР союзников Консоли +20%, Бинарный урон +65% (+5 ЭН и +3 Вектора за бинарный удар)!")
+	elif battle_mode == "level_75":
+		for ally in allies:
+			if ally != null:
+				ally.stats.max_hp *= 1.20
+				ally.stats.hp = ally.stats.max_hp
+		log_message("⚡ Аномалия 75 Уровня (БОСС): «Чревоугодие затмения» — Макс. ХП союзников +20%, урон Духов Памяти +50%; действие Девы луны продвигает отряд дополнительно на +15%!")
+	elif battle_mode == "level_76":
+		set_meta("l76_memo_dmg_stacks", 0)
+		log_message("⚡ Аномалия 76 Уровня: «Ускоренный экзамен» — Каждое действие Духа Памяти повышает урон отряда на +8% (до 40%) и исцеляет 6% макс. ХП всей команде!")
+	elif battle_mode == "level_77":
+		set_meta("l77_memo_action_cnt", 0)
+		log_message("⚡ Аномалия 77 Уровня: «Звёздный щит» — Прочность щитов +40%, Крит. урон Духов Памяти +55%; каждое 3-е действие Духа даёт +1 ОН и продвигает владельца на 20%!")
+	elif battle_mode == "level_78":
+		log_message("⚡ Аномалия 78 Уровня (БОСС): «Порог зависти» — Урон Духов Памяти +45%, призыв Духа даёт +1 доп. Желание; пробитие Сёдзи ВЗ даёт +25 ЭН и +1 ОН отряду!")
+	elif battle_mode == "level_79":
+		log_message("⚡ Аномалия 79 Уровня: «Высшая аттестация» — Пробитые враги и враги без барьера получают +35% урона; при 2+ живых Духах Памяти урон отряда +30%!")
+	elif battle_mode == "level_80":
+		log_message("⚡ Аномалия 80 Уровня (ФИНАЛ ГЛАВЫ): «Пир Вечности» — При живом Духе Памяти на поле урон отряда +25%; активация «Молитвы Девы луны» даёт +2 ОН и +30 ЭН всей команде!")
+	elif battle_mode == "level_81":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.60
+				ally.stats.weakness_efficiency += 0.25
+		log_message("⚡ Аномалия 81 Уровня: «Импульс пробития» — Эффект пробития +60%, эффективность пробития +25%; пробитие восстанавливает +15 ЭН атакующему!")
+	elif battle_mode == "level_82":
+		log_message("⚡ Аномалия 82 Уровня: «Клеймо войны» — Враги с 3+ ослаблениями получают +35% урона!")
+	elif battle_mode == "level_83":
+		set_meta("l83_fua_cnt", 0)
+		log_message("⚡ Аномалия 83 Уровня: «Эхо возмездия» — Урон Бонус-атак +55%, Крит. урон Бонус-атак +40%; каждая 3-я Бонус-атака даёт +1 ОН и +15 ЭН отряду!")
+	elif battle_mode == "level_84":
+		for ally in allies:
+			if ally != null:
+				ally.set_meta("break_dmg_boost", float(ally.get_meta("break_dmg_boost", 0.0)) + 0.45)
+		log_message("⚡ Аномалия 84 Уровня: «Распад барьеров» — Урон Пробития и Суперпробития +45%; атака по пробитому врагу наносит доп. 8% макс. ХП чистого урона!")
+	elif battle_mode == "level_85":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.50
+				ally.set_meta("super_break_mult", float(ally.get_meta("super_break_mult", 0.0)) + 0.35)
+		log_message("⚡ Аномалия 85 Уровня (ОСЛАБЛ. БОСС): «Репетиция алчности» — Эффект пробития +50%, Суперпробитие +35%; пробитие Банды Джеффа даёт +1 ОН и +20% ИД пробившему!")
+	elif battle_mode == "level_86":
+		log_message("⚡ Аномалия 86 Уровня: «Объявление приговора» — При 3+ ослаблениях враги получают +30% урона от Базовых/Усил. атак и +30% урона Пробития!")
+	elif battle_mode == "level_87":
+		add_xaeroh(30)
+		for ally in allies:
+			if ally != null and is_antimatter_member(ally):
+				ally.add_speed_modifier(0.15, 0.0)
+		log_message("⚡ Аномалия 87 Уровня: «Резонанс сингулярности» — +30 Зеро на старте, урон DoT +50%, союзники Антиматерии получают +25% урона и +15% СКР!")
+	elif battle_mode == "level_88":
+		for ally in allies:
+			if ally != null:
+				ally.stats.effect_hit_rate += 0.30
+				ally.set_meta("break_dmg_boost", float(ally.get_meta("break_dmg_boost", 0.0)) + 0.35)
+		log_message("⚡ Аномалия 88 Уровня (БОСС): «Разлом синтеза» — ШПЭ +30%, урон Пробития и Небытия +35%; пробитие Искажения даёт +25 ЭН и +1 ОН отряду!")
+	elif battle_mode == "level_89":
+		for ally in allies:
+			if ally != null:
+				ally.set_meta("super_break_mult", float(ally.get_meta("super_break_mult", 0.0)) + 0.40)
+		log_message("⚡ Аномалия 89 Уровня: «Авангард затмения» — Урон Суперпробития +40%; враги с 3+ ослаблениями или пробитой стойкостью получают +30% урона!")
+	elif battle_mode == "level_90":
+		for ally in allies:
+			if ally != null:
+				ally.stats.weakness_efficiency += 0.25
+				ally.set_meta("break_dmg_boost", float(ally.get_meta("break_dmg_boost", 0.0)) + 0.40)
+		log_message("⚡ Аномалия 90 Уровня (ФИНАЛ ГЛАВЫ): «Выпускной ужин» — Эффективность пробития +25%, Пробитие/Суперпробитие +40%; пробитие Банды даёт +15 ЭН команде, враги с 3+ ослаблениями получают +20% урона!")
+	elif battle_mode == "level_91":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.60
+				ally.stats.weakness_efficiency += 0.25
+		log_message("⚡ Аномалия 91 Уровня: «Строй Эмпирейцев» — ЭП отряда +60%, Эффективность пробития +25%!")
+	elif battle_mode == "level_92":
+		for ally in allies:
+			if ally != null:
+				ally.stats.effect_res += 0.30
+				ally.set_meta("break_dmg_boost", float(ally.get_meta("break_dmg_boost", 0.0)) + 0.35)
+		log_message("⚡ Аномалия 92 Уровня: «Расколотая фаланга» — Сопротивление эффектам +30%, урон Пробития и Суперпробития +35%!")
+	elif battle_mode == "level_93":
+		for ally in get_all_allies_and_memosprites(true):
+			if ally != null and (ally is Memosprite or ally.path == CombatConstants.Path.REMEMBRANCE):
+				ally.stats.damage_bonus += 0.45
+		log_message("⚡ Аномалия 93 Уровня: «Резонанс Духов» — Урон персонажей и Духов Памяти +45%!")
+	elif battle_mode == "level_94":
+		for ally in allies:
+			if ally != null:
+				ally.stats.effect_res += 0.25
+				ally.stats.weakness_efficiency += 0.30
+		log_message("⚡ Аномалия 94 Уровня: «Неукротимый натиск» — Сопротивление эффектам +25%, Эффективность пробития +30%!")
+	elif battle_mode == "level_95":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.50
+				ally.stats.weakness_efficiency += 0.25
+		log_message("⚡ Аномалия 95 Уровня (ОСЛАБЛ. БОСС): «Зеркало Эмпирейцев» — ЭП отряда +50%, Эффективность пробития +25%!")
+	elif battle_mode == "level_96":
+		for ally in allies:
+			if ally != null:
+				ally.stats.effect_res += 0.35
+				ally.set_meta("super_break_mult", float(ally.get_meta("super_break_mult", 0.0)) + 0.35)
+		log_message("⚡ Аномалия 96 Уровня: «Клеймо берсерка» — Сопротивление эффектам +35%, урон Суперпробития +35%!")
+	elif battle_mode == "level_97":
+		for ally in allies:
+			if ally != null:
+				ally.stats.crit_rate += 0.15
+				ally.stats.damage_bonus += 0.35
+		log_message("⚡ Аномалия 97 Уровня: «Шквал возмездия» — Крит. шанс отряда +15%, весь наносимый урон (Бонус-атаки/ДоТ) +35%!")
+	elif battle_mode == "level_98":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.40
+				ally.stats.damage_bonus += 0.25
+		log_message("⚡ Аномалия 98 Уровня (БОСС): «Панцирь Антиматерии» — ЭП отряда +40%, урон отряда +25%!")
+	elif battle_mode == "level_99":
+		for ally in allies:
+			if ally != null:
+				ally.stats.effect_res += 0.40
+				ally.stats.weakness_efficiency += 0.30
+				ally.set_meta("break_dmg_boost", float(ally.get_meta("break_dmg_boost", 0.0)) + 0.35)
+		log_message("⚡ Аномалия 99 Уровня: «Гвардия Эмпирейцев» — Сопр. эффектам +40%, Эфф. пробития +30%, урон Пробития/Суперпробития +35%!")
+	elif battle_mode == "level_100":
+		for ally in allies:
+			if ally != null:
+				ally.stats.break_effect += 0.60
+				ally.stats.weakness_efficiency += 0.30
+				ally.set_meta("break_dmg_boost", float(ally.get_meta("break_dmg_boost", 0.0)) + 0.35)
+		log_message("⚡ Аномалия 100 Уровня (ФИНАЛ ГЛАВЫ): «Эмпирейский Рассвет» — ЭП +60%, Эффективность пробития +30%, Пробитие/Суперпробитие +35%!")
 		
 	_advance_to_next_turn()
 	
@@ -1012,6 +1978,21 @@ func _init_light_cone_effects(unit: CombatUnit) -> void:
 			unit.stats.crit_rate += 0.16
 			log_message("Конус «Танец при луне»: Крит. шанс %s повышен на +16%%." % unit.display_name)
 			
+		"tango_of_world_saviors":
+			var cur_relic_hp_pct := float(unit.get_meta("relic_hp_pct", 0.0))
+			unit.set_meta("relic_hp_pct", cur_relic_hp_pct + 0.35)
+			var base_hp := float(unit.get_meta("base_hp_original", unit.stats.max_hp))
+			unit.stats.max_hp += base_hp * 0.35
+			unit.stats.hp += base_hp * 0.35
+			log_message("Световой конус «Танго спасителей мира»: Макс. HP %s повышено на +35%%." % unit.display_name)
+			
+		"flow_of_blood":
+			unit.stats.crit_rate += 0.22
+			log_message("Световой конус «Течение крови»: Крит. шанс %s повышен на +22%%." % unit.display_name)
+		"my_favorite_candy":
+			unit.stats.crit_dmg += 0.40
+			log_message("Световой конус «Моя любимая конфета»: Крит. урон %s повышен на +40%%." % unit.display_name)
+			
 		"inevitable_fall":
 			# Аддитивный бафф ХП (+30%) от чистой базы
 			var current_hp_pct: float = float(unit.get_meta("relic_hp_pct", 0.0))
@@ -1076,6 +2057,41 @@ func _init_light_cone_effects(unit: CombatUnit) -> void:
 			unit.set_meta("base_spd_original", float(unit.get_meta("base_spd_original", unit.stats.spd)) + 12.0)
 			unit.recalculate_action_value()
 			log_message("Световой конус «Я стану богом»: Базовая скорость %s повышена на +12 ед." % unit.display_name)
+			
+		"solo_dinner":
+			unit.set_meta("solo_dinner_used_this_turn", false)
+			log_message("Световой конус «Ужин в одного»: Экипирован на %s." % unit.display_name)
+		"world_destroyers_gathering":
+			unit.stats.crit_dmg += 0.24
+			log_message("⚔ Световой конус «Собрание уничтожителей мира»: Крит. урон %s повышен на +24%%." % unit.display_name)
+		"synthesis_of_sins":
+			unit.stats.break_effect += 0.60
+			log_message("🌪 Световой конус «Синтез грехов»: Эффект пробития %s повышен на +60%%." % unit.display_name)
+		"she_who_loves_love":
+			unit.stats.break_effect += 0.48
+			log_message("💖 Световой конус «Та, кто любит любовь»: Эффект пробития %s повышен на +48%%." % unit.display_name)
+		"communication_i_believed_in":
+			unit.stats.break_effect += 0.60
+			gain_energy_with_err(unit, 30.0)
+			unit.set_meta("new_life_active", false)
+			unit.set_meta("new_life_basic_count", 0)
+			log_message("⚡ Световой конус «Общение, в которое я верила»: ЭП %s +60%%, восстановлено 30 энергии." % unit.display_name)
+		"doomed_recipient":
+			unit.set_meta("sepsis_stacks", 0)
+			log_message("🩸 Световой конус «Обречённый реципиент»: Экипирован на %s." % unit.display_name)
+			
+		"carefree_days":
+			unit.add_speed_modifier(0.18, 0.0)
+			unit.set_meta("carefree_days_spd_turns", 3)
+			unit.set_meta("carefree_days_spd_skip_tick", true)
+			log_message("Световой конус «Беспечные деньки»: Скорость %s повышена на +18%% на 3 хода." % unit.display_name)
+
+		"unfading_star":
+			unit.stats.break_effect += 0.60
+			gain_energy_with_err(unit, 50.0)
+			unit.set_meta("unfading_star_mode", "day")
+			unit.add_speed_modifier(0.14, 0.0)
+			log_message("⭐ Световой конус «Неугасающая звезда»: Эффект пробития %s повышен на +60%%, восстановлено 50 энергии, статус «День» (+14%% скорости)." % unit.display_name)
 			
 # Новый метод активации техник Атаки и Поддержки в battle_manager.gd:
 func _apply_all_techniques(selected_attacker_id: String) -> void:
@@ -1149,8 +2165,7 @@ func _apply_all_techniques(selected_attacker_id: String) -> void:
 								
 					if strongest:
 						JeffAbilities.apply_bass_listen(ally, strongest, self, 2)
-					
-					log_message("Техника поддержки Джеффа: активирован статус «Пошумите!», на %s наложена метка «Бассы! Слушай!» на 2 хода." % strongest.display_name)
+						log_message("Техника поддержки Джеффа: активирован статус «Пошумите!», на %s наложена метка «Бассы! Слушай!» на 2 хода." % strongest.display_name)
 				"valramors":
 					for target_ally in allies:
 						if target_ally.is_alive():
@@ -1192,6 +2207,18 @@ func _apply_all_techniques(selected_attacker_id: String) -> void:
 					MarinaSkyGuardianAbilities.apply_technique(ally, self)
 				"sanguinia":
 					SanguiniaAbilities.execute_technique(ally, self)
+				"sara_harbinger":
+					gain_skill_point()
+					for a in allies:
+						if a != null and a.is_alive() and ("harbingers_of_war" in FactionSystem.get_unit_factions(a.id)):
+							a.set_meta("sara_harbinger_tech_atk_turns", 2)
+							a.set_meta("sara_harbinger_tech_atk_skip_tick", true)
+							a.statuses.atk_buff_percent += 0.35
+					log_message("Техника поддержки Сары • Предвестницы войны: Восстановлено +1 ОН, СА всех Предвестников войны повышена на +35%% на 2 хода!")
+				"dyad":
+					DyadAbilities.apply_technique_battle_start(ally, self)
+				"jeff_light_devourer":
+					JeffLightDevourerAbilities.apply_technique(ally, self)
 					
 					
 	# 2. Активируем ЕДИНСТВЕННУЮ выбранную Атакующую технику
@@ -1215,11 +2242,32 @@ func _apply_all_techniques(selected_attacker_id: String) -> void:
 	var is_attacker_lenskaya_am := selected_attacker_id == "lenskaya_antimatter"
 	var is_attacker_lenskaya_sg := selected_attacker_id == "lenskaya_sky_guardian"
 	var is_attacker_rimes_asc := selected_attacker_id == "rimes_ascension"
+	var is_attacker_kaori_sg := selected_attacker_id == "kaori_sky_guardian"
+	var is_attacker_pusenkov_sg := selected_attacker_id == "pusenkov_sky_guardian"
+	var is_attacker_sicir := selected_attacker_id == "sicir"
+	var is_attacker_mikhail := selected_attacker_id == "mikhail"
+	var is_attacker_dotseva_sg := selected_attacker_id == "dotseva_sky_guardian"
+	var is_attacker_matvey_sg := selected_attacker_id == "matvey_sky_guardian"
+	var is_attacker_satomi := selected_attacker_id == "satomi"
+	var is_attacker_musienko_ld := selected_attacker_id == "musienko_light_devourer"
+	var is_attacker_naama_ld := selected_attacker_id == "naama_light_devourer"
+	var is_attacker_danil_ld := selected_attacker_id == "danil_light_devourer"
 	
-	var has_attacker_tech := is_attacker_shoji or is_attacker_dasha or is_attacker_kaori or is_attacker_kirill or is_attacker_vika or is_attacker_rimes or is_attacker_joan or is_attacker_musienko or is_attacker_joan_spirit or is_attacker_isaac_admin or is_attacker_shoji_swan or is_attacker_lenskaya_am or is_attacker_lenskaya_sg or is_attacker_rimes_asc
+	var has_attacker_tech := is_attacker_shoji or is_attacker_dasha or is_attacker_kaori or is_attacker_kirill or is_attacker_vika or is_attacker_rimes or is_attacker_joan or is_attacker_musienko or is_attacker_joan_spirit or is_attacker_isaac_admin or is_attacker_shoji_swan or is_attacker_lenskaya_am or is_attacker_lenskaya_sg or is_attacker_rimes_asc or is_attacker_kaori_sg or is_attacker_pusenkov_sg or is_attacker_sicir or is_attacker_mikhail or is_attacker_dotseva_sg or is_attacker_matvey_sg or is_attacker_satomi or is_attacker_musienko_ld or is_attacker_naama_ld or is_attacker_danil_ld
 	
 	if has_attacker_tech and attacker_unit and not LevelManager.is_tutorial:
+		start_attack_action()
 		match selected_attacker_id:
+			"dotseva_sky_guardian":
+				DotsevaSkyGuardianAbilities.apply_technique(attacker_unit, self)
+			"mikhail":
+				MikhailAbilities.apply_technique(self)
+			"pusenkov_sky_guardian":
+				PusenkovSkyGuardianAbilities.apply_technique(enemies, attacker_unit, self)
+			"sicir":
+				SicirAbilities.apply_technique(enemies, attacker_unit, self)
+			"kaori_sky_guardian":
+				KaoriSkyGuardianAbilities.apply_technique(enemies, attacker_unit, self)
 			ShojiAbilities.ID:
 				for enemy in enemies:
 					if enemy.is_alive():
@@ -1326,8 +2374,23 @@ func _apply_all_techniques(selected_attacker_id: String) -> void:
 				LenskayaSkyGuardianAbilities.execute_technique(attacker_unit, self)
 			"rimes_ascension":
 				RimesAscensionAbilities.execute_technique(attacker_unit, self)
-			
-			
+			"matvey_sky_guardian":
+				MatveySkyGuardianAbilities.execute_technique(attacker_unit, self)
+			"matvey_admin":
+				MatveyAdminAbilities.execute_technique(attacker_unit, self)
+			"lenskaya_admin":
+				LenskayaAdminAbilities.execute_technique(attacker_unit, self)
+			"rimes_admin":
+				RimesAdminAbilities.execute_technique(attacker_unit, self)
+			"satomi":
+				SatomiAbilities.execute_technique(attacker_unit, self)
+			"musienko_light_devourer":
+				MusienkoLightDevourerAbilities.apply_technique(attacker_unit, self)
+			"naama_light_devourer":
+				NaamaLightDevourerAbilities.apply_technique(attacker_unit, self)
+			"danil_light_devourer":
+				DanilLightDevourerAbilities.apply_technique(attacker_unit, self)
+		finish_attack_action()
 
 	# 3. Активируем технику Марины
 	if has_marina:
@@ -1349,8 +2412,13 @@ func _apply_all_techniques(selected_attacker_id: String) -> void:
 		VelzebulAbilities.execute_technique(allies, velz_tech_u, self)
 										
 func _advance_to_next_turn() -> void:
-	while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty() or has_meta("tutorial_paused"):
-		await get_tree().create_timer(0.1).timeout
+	if beel_phase2_cinematic_frozen:
+		return
+	while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty() or has_meta("tutorial_paused") or (has_meta("leopard_room_active") and bool(get_meta("leopard_room_active"))) or (has_meta("is_rauni_acting") and bool(get_meta("is_rauni_acting"))):
+		if get_tree() and not TeamConfig.is_test_mode_battle:
+			await get_tree().create_timer(0.1).timeout
+		else:
+			break
 
 	# Единая проверка превышения лимита циклов для Уровней
 	var cur_c := get_current_cycles()
@@ -1368,23 +2436,15 @@ func _advance_to_next_turn() -> void:
 				log_message("⏳ Время истекло! Превышен лимит 14 циклов Зала воспоминаний. Поражение!")
 				battle_ended.emit(false)
 				return
-	elif (battle_mode == "level_6" and cur_c >= 5) \
-	or (battle_mode == "level_7" and cur_c >= 16) \
-	or (battle_mode == "level_8" and cur_c >= 13) \
-	or (battle_mode == "level_9" and cur_c >= 13) \
-	or (battle_mode == "level_10" and cur_c >= 13) \
-	or (battle_mode == "level_11" and cur_c >= 13) \
-	or (battle_mode == "level_12" and cur_c >= 14) \
-	or (battle_mode == "level_13" and cur_c >= 15) \
-	or (battle_mode == "level_14" and cur_c >= 16) \
-	or (battle_mode == "level_15" and cur_c >= 16) \
-	or (battle_mode == "level_16" and cur_c >= 15) \
-	or (battle_mode == "level_17" and cur_c >= 15) \
-	or (battle_mode == "level_18" and cur_c >= 16) \
-	or (battle_mode == "level_19" and cur_c >= 16) \
-	or (battle_mode == "level_20" and cur_c >= 19):
+	elif battle_mode.begins_with("pure_fiction_"):
+		var limit := PureFictionManager.get_cycles_limit(pure_fiction_floor)
+		if cur_c >= limit:
+			log_message("⏳ Лимит циклов (%d) Чистого вымысла исчерпан! Завершение половины." % limit)
+			_end_pure_fiction_half("cycles_exceeded")
+			return
+	elif has_cycle_limit() and cur_c >= get_cycle_limit():
 		phase = Phase.DEFEAT
-		log_message("⏳ Время истекло! Превышен лимит циклов. Поражение!")
+		log_message("⏳ Время истекло! Превышен лимит циклов (%d). Поражение!" % get_cycle_limit())
 		battle_ended.emit(false)
 		return
 		
@@ -1402,25 +2462,92 @@ func _advance_to_next_turn() -> void:
 		release_sara_buffer()
 		
 	accumulated_av += tick_val
+	if beel_satiety_active and not beel_satiety_scripted_lock and tick_val > 0.0 and phase == Phase.RUNNING:
+		beel_satiety_av_accum += tick_val
+		while beel_satiety_av_accum >= 20.0 and phase == Phase.RUNNING:
+			beel_satiety_av_accum -= 20.0
+			modify_beelzebub_satiety(-BeelzebubDevourerBoss.SATIETY_DRAIN_PER_20_AV, "Прошло 20 ИД")
+		if phase != Phase.RUNNING:
+			return
+
+	if battle_mode.begins_with("memory_hall_"):
+		var mh_now_cycle: int = get_current_cycles()
+		if mh_now_cycle > _memory_hall_last_cycle:
+			while _memory_hall_last_cycle < mh_now_cycle:
+				_memory_hall_last_cycle += 1
+				_execute_memory_hall_turbulence()
+				if _check_battle_end():
+					return
+
+	if is_anomaly_simulation_mode():
+		var now_cycle: int = get_current_cycles()
+		if now_cycle != _anomaly_last_cycle_applied:
+			_anomaly_last_cycle_applied = now_cycle
+			var cycle_buff: float = LevelManager.get_anomaly_cycle_dmg_buff(now_cycle)
+			var hs_mult: float = LevelManager.get_anomaly_cycle_heal_shield_mult(now_cycle)
+			var beel_spd_bonus: float = LevelManager.get_anomaly_beelzebub_cycle_spd_bonus(now_cycle) if battle_mode == "anomaly_simulation_beelzebub" else 0.0
+			set_meta("anomaly_heal_shield_mult", hs_mult)
+			for a in allies:
+				if a != null:
+					a.set_meta("anomaly_heal_shield_mult", hs_mult)
+					unit_updated.emit(a)
+			for e in enemies:
+				if e != null and e.is_alive():
+					e.set_meta("anomaly_cycle_dmg_buff", cycle_buff)
+					if battle_mode == "anomaly_simulation_beelzebub" and e.id == "beelzebub_devourer":
+						var base_spd: float = float(e.get_meta("base_spd_original", BeelzebubDevourerBoss.BASE_SPD))
+						var old_eff_spd: float = e.stats.get_effective_spd()
+						e.stats.spd = base_spd * (1.0 + beel_spd_bonus)
+						e.set_meta("anomaly_cycle_spd_buff", beel_spd_bonus)
+						var new_eff_spd: float = e.stats.get_effective_spd()
+						e.on_speed_changed(old_eff_spd, new_eff_spd)
+					unit_updated.emit(e)
+			if cycle_buff > 0.0:
+				log_message("🌀 Симуляция Аномалий: Цикл %d! Урон врагов увеличен на +%d%%!" % [now_cycle, int(cycle_buff * 100.0)])
+			if beel_spd_bonus > 0.0:
+				log_message("⚡ Симуляция Аномалий: Цикл %d! Скорость Вельзевул повышена на +%d%%!" % [now_cycle, int(beel_spd_bonus * 100.0)])
+			if hs_mult < 1.0:
+				log_message("🌀 Симуляция Аномалий: Цикл %d! Исцеление и прочность щитов снижены (множитель: %.1f%%)!" % [now_cycle, hs_mult * 100.0])
 
 	if arya_active and tick_val > 0.0:
 		arya_remaining -= tick_val
 		arya_changed.emit(true, arya_remaining)
 		if arya_remaining <= 0.0:
 			_end_arya()
+	if candy_party_level == 5 and candy_party_active and tick_val > 0.0:
+		CandyPartyManager.tick_party_av(self, tick_val)
+
+	if battle_mode.begins_with("pure_fiction_") and pure_fiction_is_surge and tick_val > 0.0:
+		pure_fiction_surge_av_remaining -= tick_val
+		if pure_fiction_surge_av_remaining <= 0.0:
+			_end_pure_fiction_surge()
 
 	action_order_changed.emit()
 
 	check_sanguinia_pending_forced_skill()
 
 	if current_unit.statuses.skip_next_turn:
-		current_unit.statuses.skip_next_turn = false
-		log_message("%s пропускает ход (Заморозка)" % current_unit.display_name)
-		_end_turn(current_unit)
-		check_sanguinia_pending_forced_skill()
-		return
+		if current_unit.is_ally and MatveySkyGuardianAbilities.is_olymp_zone_active(self):
+			current_unit.statuses.skip_next_turn = false
+			current_unit.statuses.skip_next_turn_source = ""
+			current_unit.remove_meta("charmed_by_naama")
+			log_message("🏛 Зона «Олимп»: %s защищен от эффектов контроля!" % current_unit.display_name)
+		else:
+			current_unit.statuses.skip_next_turn = false
+			current_unit.set_meta("cc_turn_skipped_count", int(current_unit.get_meta("cc_turn_skipped_count", 0)) + 1)
+			var reason := current_unit.statuses.skip_next_turn_source if current_unit.statuses.skip_next_turn_source != "" else "Заморозка"
+			log_message("%s пропускает ход (%s)" % [current_unit.display_name, reason])
+			current_unit.statuses.skip_next_turn_source = ""
+			current_unit.remove_meta("charmed_by_naama")
+			unit_updated.emit(current_unit)
+			_end_turn(current_unit)
+			check_sanguinia_pending_forced_skill()
+			return
 
 	_process_turn_start_statuses(current_unit)
+	if not current_unit.is_alive():
+		_end_turn(current_unit)
+		return
 	_update_marina_e4()
 
 	if current_unit.id == KaoriAbilities.ID and current_unit.is_alive():
@@ -1434,23 +2561,49 @@ func _advance_to_next_turn() -> void:
 	if current_unit.id == "moon_maiden":
 		_waiting_for_player = false
 		turn_started.emit(current_unit)
-		if get_tree():
+		if get_tree() and not TeamConfig.is_test_mode_battle:
 			await get_tree().create_timer(0.4).timeout
 		while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty():
-			if get_tree():
+			if get_tree() and not TeamConfig.is_test_mode_battle:
 				await get_tree().create_timer(0.1).timeout
 			else:
 				break
 		_execute_moon_maiden_turn()
 		return
 
+	if current_unit.id == "backup_copy_memosprite":
+		current_unit.action_value = 999999.0
+		_end_turn(current_unit)
+		return
+
+	if current_unit.id == "hiki_memosprite":
+		var _hiki_ddos: bool = bool(current_unit.get_meta("hiki_next_ddos", false))
+		if _hiki_ddos and not TeamConfig.is_test_mode_battle:
+			_waiting_for_player = true
+			turn_started.emit(current_unit)
+			return
+		_waiting_for_player = false
+		var _hiki_label: String = "ДДоС-атака" if _hiki_ddos else "Завершить процесс"
+		turn_started.emit(current_unit)
+		combat_text_spawned.emit(current_unit, _hiki_label, Color(0.25, 0.95, 1.0), "", _hiki_ddos)
+		if get_tree() and not TeamConfig.is_test_mode_battle:
+			await get_tree().create_timer(0.65).timeout
+		while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty():
+			if get_tree() and not TeamConfig.is_test_mode_battle:
+				await get_tree().create_timer(0.1).timeout
+			else:
+				break
+		MatveyAdminAbilities.execute_hiki_turn(current_unit as Memosprite, null, self)
+		_end_turn(current_unit)
+		return
+
 	if current_unit.id == "sanguinia_prep":
 		_waiting_for_player = false
 		turn_started.emit(current_unit)
-		if get_tree():
+		if get_tree() and not TeamConfig.is_test_mode_battle:
 			await get_tree().create_timer(0.4).timeout
 		while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty():
-			if get_tree():
+			if get_tree() and not TeamConfig.is_test_mode_battle:
 				await get_tree().create_timer(0.1).timeout
 			else:
 				break
@@ -1460,22 +2613,33 @@ func _advance_to_next_turn() -> void:
 	if current_unit.id == "sanguinia_settlement":
 		_waiting_for_player = false
 		turn_started.emit(current_unit)
-		if get_tree():
+		if get_tree() and not TeamConfig.is_test_mode_battle:
 			await get_tree().create_timer(0.4).timeout
 		while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty():
-			if get_tree():
+			if get_tree() and not TeamConfig.is_test_mode_battle:
 				await get_tree().create_timer(0.1).timeout
 			else:
 				break
 		_execute_sanguinia_settlement_turn(current_unit)
 		return
 
-	if current_unit is Memosprite:
-		if current_unit.has_meta("ego_ready_for_reality") and bool(current_unit.get_meta("ego_ready_for_reality")):
-			_waiting_for_player = true
-			turn_started.emit(current_unit)
+	if current_unit.id == "jeff_chorus_event":
+		_waiting_for_player = false
+		turn_started.emit(current_unit)
+		if get_tree() and not TeamConfig.is_test_mode_battle:
+			await get_tree().create_timer(0.45).timeout
+		while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty():
+			if get_tree() and not TeamConfig.is_test_mode_battle:
+				await get_tree().create_timer(0.1).timeout
+			else:
+				break
+		JeffGreedBoss.execute_chorus_turn(current_unit, self)
+		if _check_battle_end():
 			return
+		_advance_to_next_turn()
+		return
 
+	if current_unit.id == "olymp_zone_timer":
 		_waiting_for_player = false
 		turn_started.emit(current_unit)
 		if get_tree():
@@ -1485,8 +2649,36 @@ func _advance_to_next_turn() -> void:
 				await get_tree().create_timer(0.1).timeout
 			else:
 				break
-		MemospriteSystem.process_turn(current_unit, self)
-		MarinaSkyGuardianAbilities.check_other_memosprite_action(current_unit, self)
+		MatveySkyGuardianAbilities.settle_olymp_zone(current_unit, self)
+		return
+
+	if current_unit is Memosprite:
+		MatveySkyGuardianAbilities.add_memosprite_charge(5.0, self)
+		var sprite_actor := current_unit as Memosprite
+		if (sprite_actor.has_meta("ego_ready_for_reality") and bool(sprite_actor.get_meta("ego_ready_for_reality"))) or bool(sprite_actor.get_meta("special_skill_ready", false)):
+			_waiting_for_player = true
+			turn_started.emit(sprite_actor)
+			return
+
+		_waiting_for_player = false
+		turn_started.emit(sprite_actor)
+		if get_tree() and not TeamConfig.is_test_mode_battle:
+			await get_tree().create_timer(0.4).timeout
+		while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty():
+			if get_tree() and not TeamConfig.is_test_mode_battle:
+				await get_tree().create_timer(0.1).timeout
+			else:
+				break
+		MarinaSkyGuardianAbilities.check_other_memosprite_action(sprite_actor, self)
+		MemospriteSystem.process_turn(sprite_actor, self)
+		return
+
+	if current_unit.is_ally and not (current_unit is Memosprite) and int(current_unit.get_meta("beel_starvation_turns", 0)) > 0:
+		_waiting_for_player = false
+		turn_started.emit(current_unit)
+		if get_tree() and not TeamConfig.is_test_mode_battle:
+			await get_tree().create_timer(0.35).timeout
+		_execute_starvation_forced_basic(current_unit)
 		return
 
 	if current_unit.is_ally:
@@ -1498,9 +2690,13 @@ func _advance_to_next_turn() -> void:
 
 	if not current_unit.is_ally:
 		var enemy_actor := current_unit
-		await get_tree().create_timer(0.6).timeout
+		if get_tree() and not TeamConfig.is_test_mode_battle:
+			await get_tree().create_timer(0.6).timeout
 		while (has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target")) or _is_processing_ult_queue or not ult_queue.is_empty():
-			await get_tree().create_timer(0.1).timeout
+			if get_tree() and not TeamConfig.is_test_mode_battle:
+				await get_tree().create_timer(0.1).timeout
+			else:
+				break
 		_execute_enemy_turn(enemy_actor)
 		
 func _is_only_one_elite_enemy() -> bool:
@@ -1510,7 +2706,15 @@ func _is_only_one_elite_enemy() -> bool:
 func _process_turn_start_statuses(unit: CombatUnit) -> void:
 	advance_fua_sequence()
 	set_meta("joan_wish_granted_this_turn", false)
+	if candy_party_level == 2 and unit != null and not unit.is_ally:
+		set_meta("candy_turn_dot_unit", unit)
+		set_meta("candy_turn_dot_hit", false)
+	if candy_party_level == 3 and unit != null and not unit.is_ally:
+		CandyPartyManager.tick_whack_mole_turn(unit, self)
 	if unit.is_ally:
+		JeffGreedBoss.tick_ally_turn_start(unit, self)
+		if not unit.is_alive():
+			return
 		# Е1 Айзека Админа: Восстанавливает 3 Вектора на старте хода ЛЮБОГО союзника, кроме самого Айзека
 		var isaac_adm := get_isaac_admin_unit()
 		if isaac_adm and isaac_adm.is_alive() and isaac_adm.eidolon >= 1 and unit != isaac_adm:
@@ -1519,10 +2723,15 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 		var lam := get_lenskaya_am_unit()
 		if lam and lam.is_alive() and lam.eidolon >= 1 and unit != lam:
 			add_xaeroh(3)
+		# Тики дебаффов Марко • Берсерка Эмпирейцев в начале хода союзника
+		MarcoEmpyreanBerserker.process_ally_turn_start(unit, self)
 		# E6 Вельзевул: В начале каждого своего действия восстанавливает 10 Зеро
 		if unit.id == "velzebul" and unit.eidolon >= 6:
 			add_xaeroh(10)
-			log_message("🩸 Эйдолон 6 Вельзевул: +10 Зеро в начале действия!")
+		if unit.id == "matvey_sky_guardian":
+			MatveySkyGuardianAbilities.add_memosprite_charge(10.0, self)
+		MatveyAdminAbilities.on_ally_turn_start(unit, self)
+		LenskayaAdminAbilities.on_ally_turn_start(unit, self)
 		# Марина • Хранитель небес: сброс энергии от других духов и тик зоны «Элизиум»
 		if unit.id == "marina_sky_guardian":
 			unit.set_meta("marina_sk_other_sprite_energy_triggered", false)
@@ -1533,6 +2742,53 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 				unit.set_meta("marina_sk_elysium_zone_turns", ez_turns)
 				if ez_turns == 0:
 					log_message("🌌 Зона «Элизиум» рассеялась.")
+		# Пусенков • Хранитель небес: тик состояния «Проблеск мечтаний» и баффа скорости E2
+		if unit.id == "pusenkov_sky_guardian":
+			if unit.get_meta("pusenkov_gleam_skip_tick", false):
+				unit.set_meta("pusenkov_gleam_skip_tick", false)
+			elif unit.has_meta("pusenkov_gleam_of_dreams_turns") and int(unit.get_meta("pusenkov_gleam_of_dreams_turns", 0)) > 0:
+				var gleam_t := int(unit.get_meta("pusenkov_gleam_of_dreams_turns", 0)) - 1
+				unit.set_meta("pusenkov_gleam_of_dreams_turns", gleam_t)
+				if gleam_t == 0:
+					for a in get_all_allies_and_memosprites(false):
+						if a != null and a.has_meta("pusenkov_gleam_atk_buff"):
+							a.remove_meta("pusenkov_gleam_atk_buff")
+							unit_updated.emit(a)
+					log_message("✨ Действие состояния «Проблеск мечтаний» завершилось.")
+			if unit.get_meta("pusenkov_e2_spd_skip_tick", false):
+				unit.set_meta("pusenkov_e2_spd_skip_tick", false)
+			elif unit.has_meta("pusenkov_e2_spd_turns") and int(unit.get_meta("pusenkov_e2_spd_turns", 0)) > 0:
+				var spd_t := int(unit.get_meta("pusenkov_e2_spd_turns", 0)) - 1
+				unit.set_meta("pusenkov_e2_spd_turns", spd_t)
+				if spd_t == 0:
+					unit.remove_speed_modifier(0.12, 0.0)
+					log_message("⚡ Бафф скорости Эйдолона 2 Пусенкова завершился.")
+		# Сицир Э1: тик баффа силы атаки (+70%)
+		if unit.has_meta("sicir_e1_atk_buff_turns") and int(unit.get_meta("sicir_e1_atk_buff_turns", 0)) > 0:
+			if unit.get_meta("sicir_e1_atk_skip_tick", false):
+				unit.set_meta("sicir_e1_atk_skip_tick", false)
+			else:
+				var s1_t := int(unit.get_meta("sicir_e1_atk_buff_turns", 0)) - 1
+				unit.set_meta("sicir_e1_atk_buff_turns", s1_t)
+				if s1_t == 0:
+					unit.statuses.self_atk_buff_percent = maxf(0.0, unit.statuses.self_atk_buff_percent - 0.70)
+					unit.remove_meta("sicir_e1_atk_buff_turns")
+					unit_updated.emit(unit)
+		# Рауни: тик стаков таланта
+		if unit.id == "rauni_memosprite" or bool(unit.get_meta("is_rauni", false)):
+			if unit.get_meta("pusenkov_talent_dmg_skip_tick", false):
+				unit.set_meta("pusenkov_talent_dmg_skip_tick", false)
+			elif unit.has_meta("pusenkov_talent_dmg_turns") and int(unit.get_meta("pusenkov_talent_dmg_turns", 0)) > 0:
+				var r_t := int(unit.get_meta("pusenkov_talent_dmg_turns", 0)) - 1
+				unit.set_meta("pusenkov_talent_dmg_turns", r_t)
+				if r_t == 0:
+					unit.remove_meta("pusenkov_talent_dmg_stacks")
+					log_message("⚡ Бафф таланта Рауни завершился.")
+		# Кики: сброс лимита дополнительного хода Е2 в начале обычного хода
+		if unit.id == "kiki_memosprite" or bool(unit.get_meta("is_kiki", false)):
+			if not bool(unit.get_meta("is_extra_turn", false)):
+				unit.set_meta("e2_extra_turn_used_this_turn", false)
+			unit.set_meta("is_extra_turn", false)
 		# 1. Зеркальная иллюзия: обновление зарядов до 3 в свой ход
 		if unit.get_meta("light_cone_id", "") == "mirror_illusion":
 			unit.set_meta("mirror_illusion_triggers", 3)
@@ -1540,6 +2796,14 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 		# Конус «Прощание перед пробуждением»: сброс срабатывания восстановления энергии за ход
 		if unit.get_meta("light_cone_id", "") == "farewell_before_awakening":
 			unit.set_meta("farewell_energy_proc_this_turn", false)
+
+		# Конус «Ужин в одного»: сброс срабатывания за ход владельца
+		if unit.get_meta("light_cone_id", "") == "solo_dinner":
+			unit.set_meta("solo_dinner_used_this_turn", false)
+		if unit.get_meta("light_cone_id", "") == "synthesis_of_sins":
+			add_xaeroh(10)
+			log_message("🌪 Конус «Синтез грехов»: В начале хода %s восстановлено +10 Зеро!" % unit.display_name)
+		sync_she_who_loves_love_aura()
 
 		# Конус «И вновь я один»: тик статуса «Искупление»
 		if unit.has_meta("redemption_turns") and int(unit.get_meta("redemption_turns", 0)) > 0:
@@ -1572,9 +2836,96 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 			if unit.id == "musienko":
 				MusienkoAbilities.increment_retribution_stacks(unit, self)
 		SaraAbilities.on_ally_turn_start(unit, self)
+		if unit.id == "satomi":
+			SatomiAbilities.tick_turn_start(unit, self)
+		if unit.id == "musienko_light_devourer":
+			MusienkoLightDevourerAbilities.tick_turn_start(unit, self)
+		NaamaLightDevourerAbilities.tick_unit_turn_start(unit, self)
+		if int(unit.get_meta("empyrean_dotseva_be_buff_turns", 0)) > 0:
+			var ed_t := int(unit.get_meta("empyrean_dotseva_be_buff_turns", 0)) - 1
+			unit.set_meta("empyrean_dotseva_be_buff_turns", ed_t)
+			if ed_t <= 0:
+				unit.remove_meta("empyrean_dotseva_be_buff_turns")
+				unit.remove_meta("empyrean_dotseva_be_buff_val")
+		if int(unit.get_meta("empyrean_judgment_slow_turns", 0)) > 0:
+			var ej_t := int(unit.get_meta("empyrean_judgment_slow_turns", 0)) - 1
+			unit.set_meta("empyrean_judgment_slow_turns", ej_t)
+			if ej_t <= 0:
+				unit.remove_meta("empyrean_judgment_slow_turns")
+		if unit.has_meta("jeff_ld_e4_be_turns") and int(unit.get_meta("jeff_ld_e4_be_turns", 0)) > 0:
+			if unit.get_meta("jeff_ld_e4_be_skip_tick", false):
+				unit.set_meta("jeff_ld_e4_be_skip_tick", false)
+			else:
+				var jt4 := int(unit.get_meta("jeff_ld_e4_be_turns", 0)) - 1
+				unit.set_meta("jeff_ld_e4_be_turns", jt4)
+				if jt4 <= 0:
+					unit.remove_meta("jeff_ld_e4_be_turns")
+					unit.remove_meta("jeff_ld_e4_be_buff")
+					unit_updated.emit(unit)
+		if unit.has_meta("jeff_ld_trace2_sb_turns") and int(unit.get_meta("jeff_ld_trace2_sb_turns", 0)) > 0:
+			if unit.get_meta("jeff_ld_trace2_sb_skip_tick", false):
+				unit.set_meta("jeff_ld_trace2_sb_skip_tick", false)
+			else:
+				var jt2 := int(unit.get_meta("jeff_ld_trace2_sb_turns", 0)) - 1
+				unit.set_meta("jeff_ld_trace2_sb_turns", jt2)
+				if jt2 <= 0:
+					unit.remove_meta("jeff_ld_trace2_sb_turns")
+					unit.remove_meta("jeff_ld_trace2_sb_boost")
+					unit_updated.emit(unit)
+
+		if unit.has_meta("sara_harbinger_tech_atk_turns") and int(unit.get_meta("sara_harbinger_tech_atk_turns", 0)) > 0:
+			if unit.get_meta("sara_harbinger_tech_atk_skip_tick", false):
+				unit.set_meta("sara_harbinger_tech_atk_skip_tick", false)
+			else:
+				var t := int(unit.get_meta("sara_harbinger_tech_atk_turns", 0)) - 1
+				unit.set_meta("sara_harbinger_tech_atk_turns", t)
+				if t <= 0:
+					unit.remove_meta("sara_harbinger_tech_atk_turns")
+					unit.statuses.atk_buff_percent = maxf(0.0, unit.statuses.atk_buff_percent - 0.35)
+					log_message("Бонус СА от техники Сары • Предвестницы войны на %s завершился." % unit.display_name)
+					unit_updated.emit(unit)
 		if unit.id == "dotseva" and unit.is_alive():
 			add_calibration_stacks(unit, 2)
 			log_message("След 2 Доцевой: Начало хода. Получено +2 стака Калибровки.")
+		if unit.id == "sicir" and unit.is_alive():
+			SicirAbilities.on_turn_started(unit, self)
+		if unit.id == "mikhail" and unit.is_alive():
+			MikhailAbilities.on_turn_started(unit, self)
+		if unit.id == "dotseva_sky_guardian" and unit.is_alive():
+			DotsevaSkyGuardianAbilities.on_turn_started(unit, self)
+		if unit.has_meta("mikhail_t1_proc_this_turn"):
+			unit.remove_meta("mikhail_t1_proc_this_turn")
+		if unit.has_meta("mikhail_leadership_turns") and not bool(unit.get_meta("mikhail_leadership_locked", false)):
+			if unit.get_meta("mikhail_leadership_skip_tick", false):
+				unit.set_meta("mikhail_leadership_skip_tick", false)
+			else:
+				var lt := int(unit.get_meta("mikhail_leadership_turns", 0)) - 1
+				unit.set_meta("mikhail_leadership_turns", lt)
+				if lt <= 0:
+					unit.remove_meta("mikhail_leadership_turns")
+					unit.remove_meta("mikhail_leadership_stacks")
+					unit_updated.emit(unit)
+		if unit.has_meta("mikhail_t1_ehr_turns"):
+			if unit.get_meta("mikhail_t1_ehr_skip_tick", false):
+				unit.set_meta("mikhail_t1_ehr_skip_tick", false)
+			else:
+				var t1_t := int(unit.get_meta("mikhail_t1_ehr_turns", 0)) - 1
+				unit.set_meta("mikhail_t1_ehr_turns", t1_t)
+				if t1_t <= 0:
+					unit.remove_meta("mikhail_t1_ehr_turns")
+					unit.remove_meta("mikhail_t1_ehr_applied")
+					unit.stats.effect_hit_rate -= 0.60
+					unit_updated.emit(unit)
+		if unit.has_meta("mikhail_tech_ehr_turns"):
+			if unit.get_meta("mikhail_tech_ehr_skip_tick", false):
+				unit.set_meta("mikhail_tech_ehr_skip_tick", false)
+			else:
+				var tech_t := int(unit.get_meta("mikhail_tech_ehr_turns", 0)) - 1
+				unit.set_meta("mikhail_tech_ehr_turns", tech_t)
+				if tech_t <= 0:
+					unit.remove_meta("mikhail_tech_ehr_turns")
+					unit.stats.effect_hit_rate -= 0.30
+					unit_updated.emit(unit)
 		if unit.id == "dotseva_crimson_tears" and unit.is_alive():
 			DotsevaCrimsonTearsAbilities.on_turn_start(unit, self)
 		var doceva_tears_ref := get_dotseva_crimson_tears_unit()
@@ -1595,6 +2946,18 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 			else:
 				var atk_turns := int(unit.get_meta("katarina_q_ally_atk_buff_turns", 0)) - 1
 				unit.set_meta("katarina_q_ally_atk_buff_turns", atk_turns)
+		# Бафф скорости от Леопардовой комнаты Наамы
+		if unit.has_meta("leopard_speed_turns") and int(unit.get_meta("leopard_speed_turns", 0)) > 0:
+			var l_turns := int(unit.get_meta("leopard_speed_turns", 0)) - 1
+			if l_turns <= 0:
+				var l_bonus: float = float(unit.get_meta("leopard_speed_bonus", 0.0))
+				unit.remove_speed_modifier(l_bonus, 0.0)
+				unit.remove_meta("leopard_speed_turns")
+				unit.remove_meta("leopard_speed_bonus")
+				log_message("🐆 Страсть Наамы рассеялась: ускорение спало с %s." % unit.display_name)
+			else:
+				unit.set_meta("leopard_speed_turns", l_turns)
+			unit_updated.emit(unit)
 		if battle_mode == "level_10" and unit.is_ally:
 			if unit.path == CombatConstants.Path.ABUNDANCE or unit.path == CombatConstants.Path.PRESERVATION:
 				var base_val := maxf(unit.stats.max_hp, unit.stats.def)
@@ -1753,6 +3116,79 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 					unit_updated.emit(unit)
 	else:		
 		if not unit.is_ally:
+			# Статус «Отбросить прошлое» Сары • Предвестницы войны (DoT)
+			if unit.has_meta("sara_cast_aside_past_turns") and int(unit.get_meta("sara_cast_aside_past_turns", 0)) > 0:
+				var sara_h_dot := get_sara_harbinger_unit()
+				if sara_h_dot and sara_h_dot.is_alive():
+					var dot_res := calc_dmg(sara_h_dot, unit, 0.80, 0.0, false, 0.0, 0.0, false, false, "DoT")
+					var dot_dmg: float = float(dot_res.get("damage", 0.0))
+					deal_damage(unit, dot_dmg, sara_h_dot, CombatConstants.Element.IMAGINARY, false, "DoT")
+					log_message("⏳ «Отбросить прошлое» наносит %d мнимого DoT урона по %s!" % [int(dot_dmg), unit.display_name])
+					notify_debuff_applied(unit, sara_h_dot)
+				if not (unit.has_meta("sara_heart_in_mouth") and bool(unit.get_meta("sara_heart_in_mouth"))):
+					if unit.get_meta("sara_cast_aside_past_skip_tick", false):
+						unit.set_meta("sara_cast_aside_past_skip_tick", false)
+					else:
+						var c_turns := int(unit.get_meta("sara_cast_aside_past_turns", 0)) - 1
+						unit.set_meta("sara_cast_aside_past_turns", c_turns)
+						if c_turns <= 0:
+							unit.remove_meta("sara_cast_aside_past_turns")
+							log_message("⏳ Статус «Отбросить прошлое» на %s рассеялся." % unit.display_name)
+							unit_updated.emit(unit)
+
+			# Ослабление сопротивления эффектам Сары • Предвестницы войны
+			if unit.has_meta("sara_eff_res_debuff_turns") and int(unit.get_meta("sara_eff_res_debuff_turns", 0)) > 0:
+				if not (unit.has_meta("sara_heart_in_mouth") and bool(unit.get_meta("sara_heart_in_mouth"))):
+					if unit.get_meta("sara_eff_res_skip_tick", false):
+						unit.set_meta("sara_eff_res_skip_tick", false)
+					else:
+						var er_t := int(unit.get_meta("sara_eff_res_debuff_turns", 0)) - 1
+						unit.set_meta("sara_eff_res_debuff_turns", er_t)
+						if er_t <= 0:
+							unit.remove_meta("sara_eff_res_debuff_turns")
+							unit.stats.effect_res += float(unit.get_meta("sara_eff_res_debuff", 0.30))
+							unit.remove_meta("sara_eff_res_debuff")
+							log_message("Снижение сопр. эффектам Сары на %s рассеялось." % unit.display_name)
+							unit_updated.emit(unit)
+
+			# Дебаффы Сатоми: уязвимость к пробитию/суперпробитию от Навыка E и Следа 2
+			if unit.has_meta("satomi_e_break_vuln_turns") and int(unit.get_meta("satomi_e_break_vuln_turns", 0)) > 0:
+				if unit.get_meta("satomi_e_break_vuln_skip_tick", false):
+					unit.set_meta("satomi_e_break_vuln_skip_tick", false)
+				else:
+					var se_t := int(unit.get_meta("satomi_e_break_vuln_turns", 0)) - 1
+					unit.set_meta("satomi_e_break_vuln_turns", se_t)
+					if se_t <= 0:
+						unit.remove_meta("satomi_e_break_vuln_turns")
+						unit.remove_meta("satomi_e_break_vuln_pct")
+						log_message("⚡ Уязвимость к пробитию от Навыка E Сатоми на %s завершилась." % unit.display_name)
+						unit_updated.emit(unit)
+
+			if unit.has_meta("satomi_trace2_break_vuln_turns") and int(unit.get_meta("satomi_trace2_break_vuln_turns", 0)) > 0:
+				if unit.get_meta("satomi_trace2_break_vuln_skip_tick", false):
+					unit.set_meta("satomi_trace2_break_vuln_skip_tick", false)
+				else:
+					var st2_t := int(unit.get_meta("satomi_trace2_break_vuln_turns", 0)) - 1
+					unit.set_meta("satomi_trace2_break_vuln_turns", st2_t)
+					if st2_t <= 0:
+						unit.remove_meta("satomi_trace2_break_vuln_turns")
+						unit.remove_meta("satomi_trace2_break_vuln_pct")
+						unit_updated.emit(unit)
+
+			# Уязвимость Базовой атаки Сары • Предвестницы войны
+			if unit.has_meta("sara_vuln_turns") and int(unit.get_meta("sara_vuln_turns", 0)) > 0:
+				if not (unit.has_meta("sara_heart_in_mouth") and bool(unit.get_meta("sara_heart_in_mouth"))):
+					if unit.get_meta("sara_vuln_skip_tick", false):
+						unit.set_meta("sara_vuln_skip_tick", false)
+					else:
+						var v_t := int(unit.get_meta("sara_vuln_turns", 0)) - 1
+						unit.set_meta("sara_vuln_turns", v_t)
+						if v_t <= 0:
+							unit.remove_meta("sara_vuln_turns")
+							unit.remove_meta("sara_vuln_stacks")
+							log_message("Уязвимость Базовой атаки Сары на %s рассеялась." % unit.display_name)
+							unit_updated.emit(unit)
+
 			# Конус «Пусть прошлое остаётся позади»: тики статуса «По следам воспоминаний» на враге
 			if unit.has_meta("traces_of_memories_turns") and int(unit.get_meta("traces_of_memories_turns", 0)) > 0:
 				if unit.get_meta("traces_of_memories_skip_tick", false):
@@ -1778,6 +3214,38 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 						log_message("👁️ Статус «Закрой глаза» на %s завершился." % unit.display_name)
 						unit_updated.emit(unit)
 
+			if unit.has_meta("mikhail_vision_of_end_turns") and int(unit.get_meta("mikhail_vision_of_end_turns", 0)) > 0:
+				if unit.get_meta("mikhail_vision_of_end_skip_tick", false):
+					unit.set_meta("mikhail_vision_of_end_skip_tick", false)
+				else:
+					var v_t := int(unit.get_meta("mikhail_vision_of_end_turns", 0)) - 1
+					unit.set_meta("mikhail_vision_of_end_turns", v_t)
+					if v_t <= 0:
+						unit.remove_meta("mikhail_vision_of_end_turns")
+						unit_updated.emit(unit)
+			if unit.has_meta("mikhail_def_down_turns") and int(unit.get_meta("mikhail_def_down_turns", 0)) > 0:
+				if unit.get_meta("mikhail_def_down_skip_tick", false):
+					unit.set_meta("mikhail_def_down_skip_tick", false)
+				else:
+					var d_t := int(unit.get_meta("mikhail_def_down_turns", 0)) - 1
+					unit.set_meta("mikhail_def_down_turns", d_t)
+					if d_t <= 0:
+						unit.remove_meta("mikhail_def_down_turns")
+						unit_updated.emit(unit)
+
+			if unit.has_meta("sicir_spd_debuff_turns") and int(unit.get_meta("sicir_spd_debuff_turns", 0)) > 0:
+				if unit.get_meta("sicir_spd_debuff_skip_tick", false):
+					unit.set_meta("sicir_spd_debuff_skip_tick", false)
+				else:
+					var s_t := int(unit.get_meta("sicir_spd_debuff_turns", 0)) - 1
+					unit.set_meta("sicir_spd_debuff_turns", s_t)
+					if s_t <= 0:
+						if bool(unit.get_meta("sicir_spd_debuff_applied", false)):
+							unit.remove_speed_modifier(-0.10, 0.0)
+							unit.remove_meta("sicir_spd_debuff_applied")
+						unit.remove_meta("sicir_spd_debuff_turns")
+						unit_updated.emit(unit)
+
 			NaamaAbilities.process_enemy_turn_start(unit, self)
 			# Чёрная дыра Антиматерии [3]: Урон за стаки Поглощения
 			if get_antimatter_count() >= 3:
@@ -1801,8 +3269,21 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 			unit.statuses.toughness_broken = false
 			unit.statuses.damage_taken_bonus = 0.0
 			unit.statuses.toughness_break_source = ""
-			unit.toughness = unit.max_toughness
-			log_message("%s восстановил стойкость" % unit.display_name)
+			var recover_ratio: float = 1.0
+			var jeff_ld_e2 := get_jeff_light_devourer_unit()
+			if jeff_ld_e2 != null and jeff_ld_e2.is_alive() and jeff_ld_e2.eidolon >= 2:
+				recover_ratio = 0.90
+			unit.toughness = unit.max_toughness * recover_ratio
+			unit.remove_meta("exo_toughness")
+			unit.remove_meta("exo_max_toughness")
+			unit.remove_meta("exo_toughness_granted_this_break")
+			if recover_ratio < 1.0:
+				log_message("%s восстановил 90%% стойкости [Э2 Джеффа • Пожирателя света]" % unit.display_name)
+			else:
+				log_message("%s восстановил стойкость" % unit.display_name)
+			MusienkoLightDevourerAbilities.on_enemy_toughness_recovered(unit, self)
+			if unit.id == EmpyreanSpiritDotsevaBoss.REFLECTION_ID:
+				EmpyreanSpiritDotsevaBoss.on_reflection_toughness_recovered(unit, self)
 		
 		# Отработка тиков Шока «Бассы! Слушай!» Джеффа в ход врага
 		if unit.has_meta("jeff_bass_listen_turns") and int(unit.get_meta("jeff_bass_listen_turns", 0)) > 0:
@@ -1921,6 +3402,16 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 						log_message("Физическая уязвимость от Катарины на %s рассеялась." % unit.display_name)
 						unit_updated.emit(unit)
 
+		if unit.has_meta("pusenkov_sg_q_vuln_turns") and int(unit.get_meta("pusenkov_sg_q_vuln_turns", 0)) > 0:
+			if unit.get_meta("pusenkov_sg_q_vuln_skip_tick", false):
+				unit.set_meta("pusenkov_sg_q_vuln_skip_tick", false)
+			else:
+				var q_t := int(unit.get_meta("pusenkov_sg_q_vuln_turns", 0)) - 1
+				unit.set_meta("pusenkov_sg_q_vuln_turns", q_t)
+				if q_t == 0:
+					log_message("Ослабление Навыка Q Пусенкова на %s рассеялось." % unit.display_name)
+					unit_updated.emit(unit)
+
 		if unit.has_meta("katarina_e1_spd_debuff_turns") and int(unit.get_meta("katarina_e1_spd_debuff_turns", 0)) > 0:
 			if unit.get_meta("katarina_e1_spd_skip_tick", false):
 				unit.set_meta("katarina_e1_spd_skip_tick", false)
@@ -1984,6 +3475,19 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 						log_message("Мнимая уязвимость от Ленской • Хранитель небес на %s рассеялась." % unit.display_name)
 						unit_updated.emit(unit)
 				
+		if unit.has_meta("kaori_sg_fire_weakness_turns") and int(unit.get_meta("kaori_sg_fire_weakness_turns", 0)) > 0:
+			if unit.get_meta("kaori_sg_fire_weakness_skip_tick", false):
+				unit.set_meta("kaori_sg_fire_weakness_skip_tick", false)
+			else:
+				var t := int(unit.get_meta("kaori_sg_fire_weakness_turns", 0)) - 1
+				unit.set_meta("kaori_sg_fire_weakness_turns", t)
+				if t == 0:
+					if unit.get_meta("kaori_sg_added_fire_weakness", false):
+						unit.weaknesses.erase(CombatConstants.Element.FIRE)
+						unit.remove_meta("kaori_sg_added_fire_weakness")
+						log_message("Огненная уязвимость от Каори • Хранитель небес на %s рассеялась." % unit.display_name)
+						unit_updated.emit(unit)
+				
 		if unit.has_meta("e4_phys_weakness_turns"):
 			var e4_turns: int = int(unit.get_meta("e4_phys_weakness_turns", 0))
 			if e4_turns > 0:
@@ -1991,6 +3495,18 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 				if e4_turns - 1 == 0:
 					unit.weaknesses.erase(CombatConstants.Element.PHYSICAL)
 					log_message("Слабость от Е4 Каори на %s рассеялась." % unit.display_name)
+
+		if unit.has_meta("level37_burn_turns") and int(unit.get_meta("level37_burn_turns", 0)) > 0:
+			var l37_dmg: float = float(unit.get_meta("level37_burn_damage", 0.0))
+			if l37_dmg > 0.0:
+				deal_damage(unit, l37_dmg, null, CombatConstants.Element.FIRE, false, "DoT")
+				log_message("🔥 Горение (Аномалия 37 Уровня) наносит %d огненного урона по %s!" % [int(l37_dmg), unit.display_name])
+			var l37_t: int = int(unit.get_meta("level37_burn_turns", 0)) - 1
+			if l37_t <= 0:
+				unit.remove_meta("level37_burn_turns")
+				unit.remove_meta("level37_burn_damage")
+			else:
+				unit.set_meta("level37_burn_turns", l37_t)
 
 		if unit.has_meta("shoji_burn_turns") and int(unit.get_meta("shoji_burn_turns", 0)) > 0:
 			var shoji := get_shoji_unit()
@@ -2054,6 +3570,12 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 	set_meta("current_damage_tag", "DoT")
 	ToughnessSystem.process_turn_start_dots(unit, self)
 	set_meta("current_damage_tag", "")
+	if candy_party_level == 2 and unit != null and not unit.is_ally:
+		var took_turn_dot := bool(get_meta("candy_turn_dot_hit", false))
+		remove_meta("candy_turn_dot_unit")
+		remove_meta("candy_turn_dot_hit")
+		if took_turn_dot:
+			CandyPartyManager.trigger_dot_cascade_on_enemy_turn(unit, self)
 	MarinaAbilities.tick_suppression_turn(unit)
 	ToughnessSystem.tick_imaginary_debuff(unit)
 	
@@ -2065,10 +3587,30 @@ func _update_marina_e4() -> void:
 # === НАЙДИТЕ И ОБНОВИТЕ ЭТИ МЕТОДЫ В BATTLE_MANAGER.GD ===
 
 func _execute_enemy_turn(enemy: CombatUnit) -> void:
+	current_attack_action_id += 1
+	if not enemy.is_alive():
+		_end_turn(enemy)
+		return
+
 	if enemy.has_meta("acted_in_phase_transition") and bool(enemy.get_meta("acted_in_phase_transition")):
 		enemy.remove_meta("acted_in_phase_transition")
 		_end_turn(enemy)
 		return
+
+	if enemy.has_meta("sara_heart_in_mouth") and bool(enemy.get_meta("sara_heart_in_mouth")):
+		enemy.remove_meta("sara_heart_in_mouth")
+		if JeffGreedBoss.is_gang_member(enemy) and JeffGreedBoss.is_in_caress(enemy):
+			log_message("💝 [Душа в пятки -> Ласки] %s продвинут в состоянии «Ласки» и применяет полезную способность для команды!" % enemy.display_name)
+		else:
+			log_message("😱 [Душа в пятки] %s в ужасе пропускает свой ход (длительность эффектов не уменьшена)!" % enemy.display_name)
+			var mikhail_him := get_mikhail_unit()
+			if mikhail_him != null and mikhail_him.is_alive() and MikhailAbilities.is_zone_active(mikhail_him):
+				MikhailAbilities.on_enemy_action(enemy, self)
+			if enemy.id == "beelzebub_devourer" and moon_prayer_unlocked and not moon_prayer_scripted_locked:
+				add_moon_prayer_charge(2, "Действие Вельзевул • Пожирателя Света")
+			unit_updated.emit(enemy)
+			_end_turn(enemy)
+			return
 
 	if enemy.has_meta("is_joan_spirit_clone"):
 		var available_targets := get_valid_targets_for_enemy(enemy)
@@ -2083,6 +3625,10 @@ func _execute_enemy_turn(enemy: CombatUnit) -> void:
 		return
 	var turn_count: int = enemy.get_meta("turn_count", 0) + 1
 	enemy.set_meta("turn_count", turn_count)
+
+	var mikhail_u := get_mikhail_unit()
+	if mikhail_u != null and mikhail_u.is_alive() and MikhailAbilities.is_zone_active(mikhail_u):
+		MikhailAbilities.on_enemy_action(enemy, self)
 
 	match enemy.id:
 		VoidElite.ID:
@@ -2112,7 +3658,7 @@ func _execute_enemy_turn(enemy: CombatUnit) -> void:
 				selected_target = VoidBoss.pick_target(available_targets)
 				
 			if selected_target:
-				match VoidBoss.pick_skill(turn_count):
+				match VoidBoss.pick_skill(turn_count, enemy):
 					"freeze":
 						VoidBoss.execute_freeze_attack(enemy, selected_target, self)
 					"aoe":
@@ -2179,11 +3725,72 @@ func _execute_enemy_turn(enemy: CombatUnit) -> void:
 			Insurgent.execute_turn(enemy, allies, self)
 		"kyle_rebel_leader":
 			KyleRebelLeader.execute_turn(enemy, allies, self)
+		"phantom_mnemoglyph":
+			PhantomMnemoglyph.execute_turn(enemy, allies, self)
+		"echo_devourer":
+			EchoDevourer.execute_turn(enemy, allies, self)
+		"crypt_keeper_wraith":
+			CryptKeeperWraith.execute_turn(enemy, allies, self)
+		"chronomaster_boss":
+			ChronomasterBoss.execute_turn(enemy, allies, self)
+		"blot":
+			BlotEnemy.execute_turn(enemy, allies, self)
+		"distorted_mole":
+			DistortedMoleEnemy.execute_turn(enemy, allies, self)
+		"haette_town_bandit":
+			HaetteTownBandit.execute_turn(enemy, allies, self)
+		"distortion_boss":
+			DistortionBoss.execute_turn(enemy, allies, self)
+		"light_thief":
+			LightThiefEnemy.execute_turn(enemy, allies, self)
+		"empyrean_mannequin":
+			EmpyreanMannequinEnemy.execute_turn(enemy, allies, self)
+		"tutorial_elite":
+			TutorialEliteEnemy.execute_turn(enemy, allies, self)
+		"beelzebub_devourer":
+			BeelzebubDevourerBoss.execute_turn(enemy, allies, self)
+		"jeff_greed_boss":
+			JeffGreedBoss.execute_turn(enemy, allies, self)
+		"jeff_gang_beauty":
+			JeffGreedBoss.execute_beauty_turn(enemy, allies, self)
+		"jeff_gang_bruiser":
+			JeffGreedBoss.execute_bruiser_turn(enemy, allies, self)
+		"jeff_gang_soloist":
+			JeffGreedBoss.execute_soloist_turn(enemy, allies, self)
+		"wrong_survivor":
+			WrongSurvivorEnemy.execute_turn(enemy, allies, self)
+		"empyrean_soldier":
+			EmpyreanSoldierEnemy.execute_turn(enemy, allies, self)
+		"marco_empyrean_berserker":
+			MarcoEmpyreanBerserker.execute_turn(enemy, allies, self)
+		"corrupted_light_devourer":
+			CorruptedLightDevourerEnemy.execute_turn(enemy, allies, self)
+		"empyrean_spirit_dotseva":
+			EmpyreanSpiritDotsevaBoss.execute_boss_turn(enemy, self)
+		"dotseva_reflection":
+			EmpyreanSpiritDotsevaBoss.execute_reflection_turn(enemy, self)
 		_:
 			_execute_enemy_basic(enemy)
 
+	if _waiting_for_beel_sacrifice:
+		return
+	if phase != Phase.RUNNING:
+		return
+
 	_end_turn(enemy)
 	
+func pick_target_from_valid(available: Array[CombatUnit]) -> CombatUnit:
+	if available.is_empty():
+		return null
+	var rimes_sp: CombatUnit = null
+	for t in available:
+		if t != null and t.has_meta("rimes_trace3_dmg_red"):
+			rimes_sp = t
+			break
+	if rimes_sp != null and randf() < 0.20:
+		return rimes_sp
+	return available.pick_random()
+
 func _execute_enemy_basic(enemy: CombatUnit) -> void:
 	var available_targets: Array[CombatUnit] = get_valid_targets_for_enemy(enemy) # <--- ИСПРАВЛЕНО
 	if available_targets.is_empty():
@@ -2198,7 +3805,7 @@ func _execute_enemy_basic(enemy: CombatUnit) -> void:
 	if danill and danill.is_alive() and int(danill.get_meta("danill_taunt_turns", 0)) > 0 and danill in available_targets:
 		target = danill
 	else:
-		target = VoidSoldier.pick_target(available_targets)
+		target = pick_target_from_valid(available_targets)
 		
 	if target == null:
 		return
@@ -2334,12 +3941,66 @@ func apply_def_reduction(target: CombatUnit, source_name: String, percent: float
 	recalculate_target_def(target)
 
 func notify_debuff_applied(target: CombatUnit = null, source_unit: CombatUnit = null) -> void:
+	if target != null and not bool(get_meta("sara_casting_skill_e", false)):
+		SicirAbilities.on_debuff_applied(target, self)
+	MikhailAbilities.on_debuff_applied(target, source_unit, self)
 	var dt := get_dotseva_crimson_tears_unit()
 	if dt and dt.is_alive():
 		DotsevaCrimsonTearsAbilities.add_close_your_eyes_stack(dt, self)
 	var hero := source_unit if source_unit != null else _last_attacker
 	if target != null and target.id == "your_memories" and hero != null and hero.is_ally:
 		on_debuff_applied_to_enemy(target, hero)
+	if target != null and target.is_alive() and not target.is_ally:
+		if target.id == "distorted_mole":
+			DistortedMoleEnemy.on_debuff_applied(target, self)
+		elif target.id == "haette_town_bandit":
+			HaetteTownBandit.on_debuff_applied(target, self)
+		elif target.id == "distortion_boss":
+			DistortionBoss.on_debuff_applied(target, hero, self)
+	if target != null and target.is_alive() and not target.is_ally and hero != null and hero.is_ally:
+		if battle_mode == "level_61":
+			for a in allies:
+				if a != null and a.is_alive():
+					gain_energy_with_err(a, 5.0)
+		elif battle_mode == "level_65" and target.id == "kyle_rebel_leader":
+			var l65_cnt := int(get_meta("l65_debuff_cnt", 0)) + 1
+			if l65_cnt >= 3:
+				set_meta("l65_debuff_cnt", 0)
+				gain_skill_point()
+				var cur_v := int(target.get_meta("kyle_veil_layers", 0))
+				if cur_v > 0:
+					target.set_meta("kyle_veil_layers", cur_v - 1)
+					log_message("⚡ Аномалия 65 Уровня: 3 ослабления сняли слой «Завесы восстания» с Кайла и дали +1 ОН!")
+			else:
+				set_meta("l65_debuff_cnt", l65_cnt)
+		elif battle_mode == "level_66":
+			var l66_cnt := int(get_meta("l66_debuff_counter", 0)) + 1
+			if l66_cnt >= 4:
+				set_meta("l66_debuff_counter", 0)
+				gain_skill_point()
+				log_message("⚡ Аномалия 66 Уровня: Перегрузка сигнатуры! Все враги получают 6%% макс. ХП чистого урона (+1 ОН)!")
+				for e in get_living_enemies():
+					if e != null and e.is_alive():
+						deal_damage(e, e.stats.max_hp * 0.06, hero, -1, false, "True")
+			else:
+				set_meta("l66_debuff_counter", l66_cnt)
+		elif battle_mode == "level_69" and get_unit_debuff_count(target) >= 4 and not bool(target.get_meta("l69_spd_debuff", false)):
+			target.set_meta("l69_spd_debuff", true)
+			target.add_speed_modifier(-0.15, 0.0)
+			action_order_changed.emit()
+	if battle_mode == "level_32" and target != null and target.is_alive() and target.id == "antimatter_slave":
+		target.toughness = maxf(0.0, target.toughness - 20.0)
+		log_message("💥 Аномалия 32 Уровня: Наложение ослабления сняло 20 стойкости с %s!" % target.display_name)
+		if target.toughness <= 0.0 and not target.statuses.toughness_broken:
+			if hero != null:
+				ToughnessSystem._trigger_break(hero, target, self)
+		unit_updated.emit(target)
+	var sara_h := get_sara_harbinger_unit()
+	if sara_h != null and sara_h.is_alive():
+		var src_h := source_unit if source_unit != null else _last_attacker
+		if src_h != null and src_h.is_ally and src_h != sara_h and src_h.id != "sara_harbinger":
+			SaraHarbingerAbilities.add_immersion_stack(sara_h, self, 1)
+
 
 func get_unit_debuff_count(unit: CombatUnit) -> int:
 	if unit == null:
@@ -2361,8 +4022,13 @@ func get_unit_debuff_count(unit: CombatUnit) -> int:
 	count += unit.statuses.debuffs.size()
 	if int(unit.get_meta("doceva_tears_q_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("doceva_tears_outgoing_dmg_red_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("bandit_panic_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("mole_disoriented_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("distortion_breached_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("blot_stain_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("doceva_tears_e2_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("katarina_vuln_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("pusenkov_sg_q_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("katarina_e1_spd_debuff_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("katarina_q_ally_mark_turns", 0)) > 0: count += 1
 	if bool(unit.get_meta("katarina_broken_spirit", false)): count += 1
@@ -2376,15 +4042,48 @@ func get_unit_debuff_count(unit: CombatUnit) -> int:
 	if int(unit.get_meta("naama_dot_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("naama_intox_stacks", 0)) > 0: count += 1
 	if int(unit.get_meta("valramors_talent_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("sicir_zone_atk_debuff_count", 0)) > 0: count += int(unit.get_meta("sicir_zone_atk_debuff_count", 0))
+	if bool(unit.get_meta("sicir_kneecapping", false)): count += 1
+	if int(unit.get_meta("sicir_spd_debuff_turns", 0)) > 0: count += 1
+	if bool(unit.get_meta("sicir_talent_def_active", false)): count += 1
+	if bool(unit.get_meta("sicir_lead_storm_res_debuff", false)): count += 1
+	if int(unit.get_meta("mikhail_vision_of_end_turns", 0)) > 0: count += 1
+	if bool(unit.get_meta("mikhail_life_drain", false)): count += 1
+	if bool(unit.get_meta("mikhail_daze", false)): count += 1
+	if int(unit.get_meta("mikhail_def_down_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("valramors_ult_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("joan_dont_miss_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("joan_tech_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("sara_e2_vuln_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("sara_vuln_stacks", 0)) > 0: count += 1
+	if int(unit.get_meta("sara_eff_res_debuff_turns", 0)) > 0: count += 1
+	if bool(unit.get_meta("sara_heart_in_mouth", false)): count += 1
+	if int(unit.get_meta("jeff_burn_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("jeff_slow_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("corrupted_slow_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("sara_cast_aside_past_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("binary_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("arseniy_binary_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("arseniy_trace3_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("isaac_crit_dmg_taken_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("isaac_dmg_reduce_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("satomi_e_break_vuln_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("satomi_trace2_break_vuln_turns", 0)) > 0: count += 1
+	if bool(unit.get_meta("naama_ld_libido_permanent", false)) or int(unit.get_meta("naama_ld_libido_turns", 0)) > 0: count += 1
+	# Периодические эффекты (DoT) и статусы контроля
+	if int(unit.get_meta("jeff_bass_listen_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("shoji_burn_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("radiance_status_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("hq_burn_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("ortho_acid_dot_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("hacked_bleed_stacks", 0)) > 0: count += 1
+	if int(unit.get_meta("candy_whack_mole_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("candy_dot_bleed_stacks", 0)) > 0: count += 1
+	if int(unit.get_meta("candy_dot_wind_stacks", 0)) > 0: count += 1
+	if int(unit.get_meta("candy_dot_burn_stacks", 0)) > 0: count += 1
+	if int(unit.get_meta("candy_dot_shock_stacks", 0)) > 0: count += 1
+	if unit.statuses.entanglement_stacks > 0: count += 1
+	if unit.statuses.skip_next_turn: count += 1
 	return count
 
 # Метод перерасчета текущей защиты врага на основе всех активных дебаффов
@@ -2436,6 +4135,12 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 		elif final_tag == "chorus_of_humanity":
 			final_tag = "Хор Человечества"
 			color = Color(0.95, 0.75, 0.8)
+		elif final_tag == "moon_maiden_prayer":
+			final_tag = "Молитва Девы луны"
+			color = Color(0.70, 0.94, 1.0)
+		elif final_tag == "beel_sacrifice":
+			final_tag = "Жертвоприношение"
+			color = Color(1.0, 0.25, 0.15)
 		elif final_tag == "Binary" or final_tag == "binary":
 			final_tag = "Бинарный"
 		combat_text_spawned.emit(target, str(int(amount)), color, final_tag, is_crit)
@@ -2450,7 +4155,15 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 	if attacker:
 		_last_attacker = attacker
 	
-	var is_true_damage: bool = (tag_override == "lenskaya_true_fua" or tag_override == "sanguinia_true_fua" or tag_override == "musienko_true_damage" or tag_override == "rimes_execution" or tag_override == "lenskaya_am_execution" or tag_override == "black_hole_execution" or tag_override == "True Damage" or tag_override == "chorus_of_humanity" or tag_override == "moon_maiden" or tag_override == "sky_guardian_pure_dmg" or tag_override == "ego_reality_proc" or tag_override == "elysium_e2_true_dmg")
+	var is_true_damage: bool = (tag_override == "lenskaya_true_fua" or tag_override == "sanguinia_true_fua" or tag_override == "musienko_true_damage" or tag_override == "rimes_execution" or tag_override == "lenskaya_am_execution" or tag_override == "black_hole_execution" or tag_override == "True Damage" or tag_override == "chorus_of_humanity" or tag_override == "moon_maiden" or tag_override == "sky_guardian_pure_dmg" or tag_override == "ego_reality_proc" or tag_override == "elysium_e2_true_dmg" or tag_override == "olymp_zone_settlement" or tag_override == "matvey_e2_pure_dmg" or tag_override == "scorch_burnout_pure_dmg" or tag_override == "scorch_burnout_true_dmg" or tag_override == "harbingers_true_dmg" or tag_override == "moon_maiden_prayer")
+
+	# Эйдолон 4 Сары • Предвестницы войны: враги с «Душа в пятки» наносят на 40% меньше урона (боссы на 20%)
+	if attacker != null and not attacker.is_ally and attacker.has_meta("sara_heart_in_mouth") and bool(attacker.get_meta("sara_heart_in_mouth", false)):
+		var sara_h_e4 := get_sara_harbinger_unit()
+		if sara_h_e4 != null and sara_h_e4.is_alive() and sara_h_e4.eidolon >= 4:
+			var is_boss_atk: bool = attacker.is_elite or attacker.id.ends_with("_boss") or attacker.id.contains("boss")
+			var red_mult: float = 0.80 if is_boss_atk else 0.60
+			amount *= red_mult
 	
 	# Иммунитет к Казни
 	if target and bool(target.get_meta("cannot_be_executed", false)):
@@ -2537,12 +4250,8 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 			var hit_threshold := false
 			var target_hp := target.stats.hp
 
-			if cur_ratio > 0.80 and projected_ratio <= 0.80:
-				target_hp = target.stats.max_hp * 0.80
-				amount = maxf(0.0, target.stats.hp - target_hp)
-				hit_threshold = true
-			elif cur_ratio > 0.50 and projected_ratio <= 0.50:
-				target_hp = target.stats.max_hp * 0.50
+			if cur_ratio > 0.60 and projected_ratio <= 0.60:
+				target_hp = target.stats.max_hp * 0.60
 				amount = maxf(0.0, target.stats.hp - target_hp)
 				hit_threshold = true
 			elif cur_ratio > 0.05 and projected_ratio <= 0.05:
@@ -2552,6 +4261,8 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 
 			if hit_threshold:
 				target.set_meta("katarina_broken_spirit", true)
+				if JeffGreedBoss.is_gang_member(target):
+					JeffGreedBoss.sync_broken_spirit(true, self)
 				if attacker.has_meta("katarina_blood_murmur") and bool(attacker.get_meta("katarina_blood_murmur", false)):
 					var excess_dmg: float = maxf(0.0, original_amount - amount)
 					if excess_dmg > 0.0:
@@ -2565,7 +4276,7 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 	if target and target.is_ally and tag_override != "doceva_tears_redirect":
 		var doceva_tears_unit: CombatUnit = get_dotseva_crimson_tears_unit()
 		if doceva_tears_unit and doceva_tears_unit.is_alive() and bool(doceva_tears_unit.get_meta("doceva_tears_zone_active", false)):
-			var guarded_ally: CombatUnit = doceva_tears_unit.get_meta("doceva_tears_guarded_ally", null)
+			var guarded_ally: CombatUnit = doceva_tears_unit.get_meta("doceva_tears_guarded_ally") if doceva_tears_unit.has_meta("doceva_tears_guarded_ally") else null
 			if target == guarded_ally:
 				gain_energy_with_err(target, 10.0)
 				gain_energy_with_err(doceva_tears_unit, 5.0)
@@ -2577,6 +4288,18 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				amount = amount * 0.30
 				gain_energy_with_err(doceva_tears_unit, 5.0)
 				deal_damage(doceva_tears_unit, redirected, attacker, element_override, is_crit, "doceva_tears_redirect")
+
+	# Какофония «Эмпатия» в Чистом вымысле: урон распределяется поровну между всеми союзниками
+	if target and target.is_ally and battle_mode.begins_with("pure_fiction_") and pure_fiction_is_surge and pure_fiction_active_cacophony == "empathy" and tag_override != "empathy_shared_dmg":
+		var living_allies: Array[CombatUnit] = []
+		for a in allies:
+			if a and a.is_alive():
+				living_allies.append(a)
+		if living_allies.size() > 1:
+			var split_dmg := amount / float(living_allies.size())
+			for a in living_allies:
+				deal_damage(a, split_dmg, attacker, element_override, is_crit, "empathy_shared_dmg")
+			return amount
 
 	# След 2 Доцевой: Получаемый урон уменьшается на 30%
 	if target and target.id == "dotseva_crimson_tears":
@@ -2634,8 +4357,55 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 	if is_true_damage and (tag_override == "sanguinia_true_fua" or tag_override == "lenskaya_true_fua") and target != null and (target.has_meta("sanguinia_special_guest_charges") or target.statuses.debuffs.has("sanguinia_special_guest")):
 		amount *= 1.70
 
+	# Аномалия 31 Уровня: Урон Духов Памяти и бонус-атак +35%
+	if battle_mode == "level_31" and attacker != null and attacker.is_ally:
+		if (attacker is Memosprite) or attacker.has_meta("owner_unit") or tag_override in ["Follow-up Attack", "follow_up", "dotseva_fua", "dotseva_fua_normal", "lenskaya_true_fua", "sanguinia_true_fua"]:
+			amount *= 1.35
+
+	# Аномалия 38 Уровня: Квантовый и Ветряной урон отряда +40%
+	if battle_mode == "level_38" and attacker != null and attacker.is_ally:
+		var eff_elem: int = element_override if element_override != -1 else attacker.element
+		if eff_elem == CombatConstants.Element.QUANTUM or eff_elem == CombatConstants.Element.WIND:
+			amount *= 1.40
+
+	# Аномалия 39 Уровня: «Синхронизация путей»
+	if attacker != null and attacker.has_meta("level39_dmg_buff"):
+		amount *= (1.0 + float(attacker.get_meta("level39_dmg_buff", 0.0)))
+
+	# Аномалия 42 Уровня: Урон Духов Памяти +50%
+	if battle_mode == "level_42" and attacker != null and attacker.is_ally:
+		if (attacker is Memosprite) or attacker.has_meta("owner_unit"):
+			amount *= 1.50
+
+	# Аномалия 45 Уровня: Чистый урон +60%
+	if battle_mode == "level_45" and is_true_damage:
+		amount *= 1.60
+
+	# Аномалия 49 Уровня: +25% урона за каждого живого Духа Памяти на поле
+	if battle_mode == "level_49" and attacker != null and attacker.is_ally:
+		var sprite_count := 0
+		for a in allies:
+			if a is Memosprite and a.is_alive():
+				sprite_count += 1
+		if sprite_count > 0:
+			amount *= (1.0 + float(sprite_count) * 0.25)
+
+	# Аномалия 53 Уровня: Урон Духов Памяти по пробитым целям +80%
+	if battle_mode == "level_53" and attacker != null and attacker.is_ally and target != null and target.statuses.toughness_broken:
+		if (attacker is Memosprite) or attacker.has_meta("owner_unit") or bool(attacker.get_meta("is_memosprite", false)):
+			amount *= 1.80
+
+	# Аномалия 58 Уровня: Урон Духов Памяти +120%
+	if battle_mode == "level_58" and attacker != null and attacker.is_ally:
+		if (attacker is Memosprite) or attacker.has_meta("owner_unit") or bool(attacker.get_meta("is_memosprite", false)):
+			amount *= 2.20
+
 	if is_true_damage:
 		dealt = target.apply_damage(amount)
+		if battle_recorder != null:
+			battle_recorder.record_damage(attacker, target, maxf(amount, dealt))
+		if was_alive and not target.is_alive() and target.is_ally:
+			DanilLightDevourerAbilities.try_cancel_ally_death_e6(target, self)
 	else:
 		if target.has_meta("dotseva_e6_shared_target") and tag_override != "copied_e6":
 			var adjacent := get_adjacent_enemies(target)
@@ -2671,6 +4441,36 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 
 				if shield_absorbed > 0.0:
 					combat_text_spawned.emit(target, "-%d" % int(shield_absorbed), Color(0.75, 0.85, 1.0), "Щит", false)
+					if battle_mode == "level_38" and attacker != null and not attacker.is_ally and attacker.is_alive():
+						var refl_dmg: float = shield_absorbed * 0.20
+						deal_damage(attacker, refl_dmg, target, -1, false, "Отражение щита")
+						log_message("🛡 Аномалия 38 Уровня: Щит поглотил урон и отразил %d чистого урона атакующему (%s)!" % [int(refl_dmg), attacker.display_name])
+		elif not target.is_ally and tag_override != "True":
+			var e_shield_val: float = float(target.get_meta("shield_value", 0.0))
+			if e_shield_val > 0.0:
+				var shield_dmg: float = amount
+				if target.id == "distortion_boss":
+					var syn_dr_sh: float = DistortionBoss.get_synthesis_damage_reduction(target)
+					if syn_dr_sh > 0.0:
+						shield_dmg *= maxf(0.05, 1.0 - syn_dr_sh)
+				if shield_dmg >= e_shield_val:
+					shield_absorbed = e_shield_val
+					amount = maxf(0.0, shield_dmg - e_shield_val)
+					target.set_meta("shield_value", 0.0)
+					target.set_meta("shield_turns", 0)
+					if target.id == "distortion_boss" and int(target.get_meta("distortion_synthesis_stacks", 0)) > 0:
+						target.set_meta("distortion_synthesis_stacks", 0)
+						log_message("🛡💥 Щит «Неправильного синтеза» на %s пробит прямым уроном!" % target.display_name)
+					else:
+						log_message("🛡 Щит на %s разрушен!" % target.display_name)
+				else:
+					shield_absorbed = shield_dmg
+					e_shield_val -= shield_dmg
+					amount = 0.0
+					target.set_meta("shield_value", e_shield_val)
+					if attacker and attacker.is_ally and shield_absorbed > 0.0:
+						record_damage(attacker, shield_absorbed)
+					combat_text_spawned.emit(target, "Щит -%d" % int(shield_absorbed), Color(0.35, 0.92, 1.0), "Щит", is_crit)
 
 		var would_kill := target.stats.hp - amount <= 0.0
 		
@@ -2684,6 +4484,13 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 			var redirected_dmg: float = original_amount * 3.0
 			deal_damage(paws_protect, redirected_dmg, attacker, -1, false, "paws_backup_redirection")
 		
+		# Обучающая защита: если у цели активен clamp минимального ХП
+		if target.has_meta("min_hp_clamp"):
+			var min_hp: float = float(target.get_meta("min_hp_clamp", 1.0))
+			if target.stats.hp - amount < min_hp:
+				amount = maxf(0.0, target.stats.hp - min_hp)
+				would_kill = false
+
 		if would_kill and target.id == "musienko" and target.has_meta("musienko_annihilation_active") and target.eidolon >= 2:
 			if attacker and not attacker.is_ally:
 				amount = maxf(0.0, target.stats.hp - 1.0)
@@ -2758,11 +4565,232 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 		if has_meta("admin_god_mode") and bool(get_meta("admin_god_mode", false)) and target.is_ally:
 			amount = 0.0
 
+		if target != null and target.has_meta("rimes_trace3_dmg_red"):
+			amount *= (1.0 - float(target.get_meta("rimes_trace3_dmg_red", 0.20)))
+
+		# Модификаторы урона для Кляксы, Искажённого крота, Разбойника Хаэтте-таун и Босса Искажение
+		if target != null and not target.is_ally and tag_override != "True":
+			var is_dot_or_fua: bool = tag_override in ["DoT", "Bleed", "Shock", "Burn", "WindShear", "FollowUp", "FUA", "sicir_trace1_extra"] or tag_override.contains("dot") or tag_override.contains("fua")
+			var is_dot_only: bool = tag_override in ["DoT", "Bleed", "Shock", "Burn", "WindShear"] or tag_override.contains("dot") or String(get_meta("current_damage_tag", "")) == "DoT"
+			var is_fua_only: bool = tag_override in ["FollowUp", "FUA", "Follow-up Attack", "follow_up", "Бонус-атака", "sicir_trace1_extra", "dotseva_fua", "lenskaya_true_fua", "sanguinia_true_fua"] or tag_override.contains("fua")
+			# Конфетная вечеринка Сары: модификаторы уровней 2, 3, 5
+			if candy_party_level == 2 and is_dot_only:
+				amount *= 1.50
+			elif candy_party_level == 3 and is_fua_only and tag_override != "candy_mech_hand_fua":
+				amount *= 1.50
+			elif candy_party_level == 5 and attacker != null and attacker.is_ally and tag_override in ["Break", "SuperBreak", "Суперпробитие"]:
+				amount *= 3.00
+			# Аномалии уровней 61–70
+			if battle_mode == "level_61" and get_unit_debuff_count(target) >= 3:
+				amount *= 1.25
+			elif battle_mode == "level_62" and is_dot_only:
+				amount *= 1.60
+				if not target.statuses.toughness_broken and target.toughness > 0.0:
+					target.toughness = maxf(0.0, target.toughness - 10.0)
+			elif battle_mode == "level_63" and attacker != null and attacker.is_ally and attacker.path == CombatConstants.Path.NIHILITY and DistortionBoss.has_active_ally_zone(self):
+				amount *= 1.20
+			elif battle_mode == "level_64" and is_fua_only:
+				amount *= 1.70
+				var next_a: CombatUnit = null
+				var best_av: float = INF
+				for a in allies:
+					if a != null and a.is_alive() and a != attacker and a.action_value < best_av:
+						best_av = a.action_value
+						next_a = a
+				if next_a != null:
+					next_a.advance_action(10.0)
+					action_order_changed.emit()
+			elif battle_mode == "level_65" and target.id == "kyle_rebel_leader":
+				var k_dc := mini(6, get_unit_debuff_count(target))
+				if k_dc > 0:
+					amount *= (1.0 + float(k_dc) * 0.08)
+			elif battle_mode == "level_67" and attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))):
+				amount *= 1.60
+			elif battle_mode == "level_68" and attacker != null and attacker.is_ally and attacker.path == CombatConstants.Path.NIHILITY:
+				amount *= 1.30
+			elif battle_mode == "level_69" and get_unit_debuff_count(target) >= 4:
+				if is_dot_or_fua or tag_override == "EnhancedBasic":
+					amount *= 1.40
+			elif battle_mode == "level_70" and attacker != null and attacker.is_ally:
+				if get_unit_debuff_count(target) >= 4:
+					amount *= 1.20
+				if DistortionBoss.has_active_ally_zone(self):
+					amount *= 1.30
+			elif battle_mode == "level_71" and attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))):
+				amount *= 1.45
+			elif battle_mode == "level_72" and (tag_override == "SuperBreak" or tag_override == "Суперпробитие" or tag_override.contains("super_break")):
+				amount *= 1.55
+			elif battle_mode == "level_73" and attacker != null and attacker.is_ally and TutorialEliteEnemy.has_active_ally_zone(self):
+				amount *= 1.25
+			elif battle_mode == "level_74" and attacker != null and attacker.is_ally:
+				var is_bin74: bool = (tag_override == "Binary" or tag_override == "binary" or tag_override == "BinaryGroup" or tag_override == "lenskaya_am_e2_proc" or attacker.has_meta("is_binary_attack"))
+				if is_bin74:
+					amount *= 1.65
+					gain_energy_with_err(attacker, 5.0)
+					add_console_vectors(3)
+			elif battle_mode == "level_75" and attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))):
+				amount *= 1.50
+			elif battle_mode == "level_76" and attacker != null and attacker.is_ally:
+				var l76_st: int = mini(5, int(get_meta("l76_memo_dmg_stacks", 0)))
+				if l76_st > 0:
+					amount *= (1.0 + 0.08 * float(l76_st))
+			elif battle_mode == "level_77" and attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))) and is_crit:
+				amount *= 1.35
+			elif battle_mode == "level_78" and attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))):
+				amount *= 1.45
+			elif battle_mode == "level_79" and attacker != null and attacker.is_ally:
+				if target.statuses.toughness_broken or (target.id == "tutorial_elite" and int(target.get_meta("tutorial_barrier_stacks", 0)) <= 0):
+					amount *= 1.35
+				var live_ms79: int = 0
+				for ms79 in memosprites:
+					if ms79 != null and ms79.is_alive():
+						live_ms79 += 1
+				if live_ms79 >= 2:
+					amount *= 1.30
+			elif battle_mode == "level_80" and attacker != null and attacker.is_ally:
+				var has_ms80: bool = false
+				for ms80 in memosprites:
+					if ms80 != null and ms80.is_alive():
+						has_ms80 = true
+						break
+				if has_ms80:
+					amount *= 1.25
+			elif battle_mode == "level_82" and target != null and not target.is_ally and get_unit_debuff_count(target) >= 3:
+				amount *= 1.35
+			elif battle_mode == "level_83" and attacker != null and attacker.is_ally and tag_override in ["Follow-up Attack", "follow_up", "dotseva_fua", "dotseva_fua_normal", "lenskaya_true_fua", "sanguinia_true_fua"]:
+				amount *= 1.55
+			elif battle_mode == "level_86" and target != null and not target.is_ally and get_unit_debuff_count(target) >= 3:
+				if tag_override in ["Basic", "basic", "EnhancedBasic", "enhanced_basic", "Break", "Суперпробитие", "SuperBreak"]:
+					amount *= 1.30
+			elif battle_mode == "level_87" and attacker != null and attacker.is_ally:
+				if tag_override in ["DoT", "dot"]:
+					amount *= 1.50
+				elif is_antimatter_member(attacker):
+					amount *= 1.25
+			elif battle_mode == "level_88" and attacker != null and attacker.is_ally and attacker.path == CombatConstants.Path.NIHILITY:
+				amount *= 1.35
+			elif battle_mode == "level_89" and target != null and not target.is_ally and (get_unit_debuff_count(target) >= 3 or target.statuses.toughness_broken):
+				amount *= 1.30
+			elif battle_mode == "level_90" and target != null and not target.is_ally and get_unit_debuff_count(target) >= 3:
+				amount *= 1.20
+			if target.id == "distortion_boss":
+				var extra_vuln: float = 0.0
+				if int(target.get_meta("distortion_breached_turns", 0)) > 0:
+					extra_vuln += 0.25
+				var d_cnt: int = mini(8, get_unit_debuff_count(target))
+				extra_vuln += float(d_cnt) * 0.04
+				if is_dot_or_fua and DistortionBoss.has_active_ally_zone(self):
+					extra_vuln += 0.25
+				if extra_vuln > 0.0:
+					amount *= (1.0 + extra_vuln)
+			elif target.id == "blot":
+				var b_debuffs: int = get_unit_debuff_count(target)
+				if b_debuffs < 2:
+					amount *= 0.80
+				elif b_debuffs >= 3:
+					amount *= 1.25
+			elif target.id == "distorted_mole":
+				if int(target.get_meta("mole_burrowed_turns", 0)) > 0:
+					amount *= 0.65
+				elif int(target.get_meta("mole_disoriented_turns", 0)) > 0:
+					amount *= 1.25
+			elif target.id == "haette_town_bandit":
+				if int(target.get_meta("bandit_panic_turns", 0)) > 0:
+					amount *= (1.45 if is_dot_or_fua else 1.20)
+			elif target.id == "light_thief":
+				var is_ms_atk: bool = attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false)))
+				if is_ms_atk:
+					amount *= 1.25
+				else:
+					var lt_st: int = int(target.get_meta("light_thief_stolen_stacks", 0))
+					if lt_st > 0:
+						amount *= maxf(0.50, 1.0 - 0.12 * float(lt_st))
+			elif target.id == "empyrean_mannequin":
+				var is_ms_atk2: bool = attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false)))
+				if is_ms_atk2:
+					amount *= 1.30
+				elif bool(target.get_meta("mannequin_guard_active", false)):
+					amount *= 0.70
+			elif target.id == "tutorial_elite":
+				var is_ms_atk3: bool = attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false)))
+				var tb_st: int = int(target.get_meta("tutorial_barrier_stacks", 0))
+				if tb_st > 0:
+					amount *= maxf(0.65, 1.0 - 0.07 * float(tb_st))
+				if int(target.get_meta("tutorial_exam_passed_turns", 0)) > 0:
+					amount *= (1.50 if is_ms_atk3 else 1.35)
+				if TutorialEliteEnemy.has_active_ally_zone(self) and attacker != null and attacker.is_ally:
+					amount *= 1.20
+			elif target.id == "wrong_survivor":
+				if not target.statuses.toughness_broken and tag_override != "Break" and tag_override != "Super Break" and not is_true_damage:
+					amount *= 0.75
+			elif target.id == "corrupted_light_devourer":
+				var cg_st: int = int(target.get_meta("corrupted_glitch_stacks", 0))
+				if cg_st > 0 and tag_override != "Break" and tag_override != "Super Break" and not is_true_damage:
+					amount *= maxf(0.55, 1.0 - 0.10 * float(cg_st))
+
+		if target != null and target.is_ally:
+			if bool(get_meta("is_starvation_basic", false)):
+				amount *= 0.30
+			elif int(target.get_meta("tutorial_fail_mark_turns", 0)) > 0 and attacker != null and not attacker.is_ally:
+				amount *= 1.12
+			if tag_override == "beel_sacrifice":
+				amount = BeelzebubDevourerBoss.SACRIFICE_FIRE_DAMAGE
+			if target.is_ally and int(target.get_meta("marco_vuln_turns", 0)) > 0:
+				amount *= (1.0 + float(target.get_meta("marco_vuln_pct", 0.18)))
+			if bool(target.get_meta("server_landlord_active", false)):
+				var _ma_e6 := MatveyAdminAbilities.get_matvey_admin_unit(self)
+				if _ma_e6 != null and _ma_e6.eidolon >= 6:
+					amount *= 1.50
+
 		dealt = target.apply_damage(amount)
+		if target != null and target.is_ally and dealt > 0.0:
+			MatveyAdminAbilities.add_recorded_damage(self, dealt)
+			MatveyAdminAbilities.add_deep_learning_stack(self, 1)
+			LenskayaAdminAbilities.on_other_ally_hp_lost(target, dealt, self)
+			RimesAdminAbilities.on_backup_copy_hp_lost(target, dealt, self)
+		if was_alive and target != null and not target.is_alive() and target.id == "backup_copy_memosprite":
+			RimesAdminAbilities.on_backup_copy_died(target, self)
+		if was_alive and target != null and not target.is_alive() and target.is_ally:
+			if not RimesAdminAbilities.try_save_original(target, self):
+				LenskayaAdminAbilities.try_revive_ally(target, self)
+		if was_alive and target != null and not target.is_alive() and target.id == "matvey_admin":
+			MatveyAdminAbilities.on_matvey_death(self)
+		if battle_recorder != null:
+			battle_recorder.record_damage(attacker, target, maxf(amount, dealt))
+		if was_alive and not target.is_alive() and target.is_ally:
+			DanilLightDevourerAbilities.try_cancel_ally_death_e6(target, self)
+
+		if target != null and not target.is_ally and target.is_alive() and attacker != null and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))):
+			if target.id == "light_thief":
+				LightThiefEnemy.on_hit_by_memosprite(target, attacker, self)
+			elif target.id == "empyrean_mannequin":
+				EmpyreanMannequinEnemy.on_hit_by_memosprite(target, attacker, self)
+			elif target.id == "tutorial_elite":
+				TutorialEliteEnemy.on_memosprite_event(target, attacker, true, self)
+
+		if was_alive and not target.is_alive():
+			if target.id == "blot":
+				BlotEnemy.on_death(target, self)
+			elif target.id == "light_thief":
+				LightThiefEnemy.on_death(target, self)
+
+	if target != null and not target.is_ally and JeffGreedBoss.is_gang_member(target):
+		var _jeff_phase_triggered: bool = JeffGreedBoss.sync_shared_hp_from(target, self)
+		if _jeff_phase_triggered:
+			return dealt
+		if attacker != null and attacker.is_ally and tag_override != "DoT":
+			JeffGreedBoss.on_gang_member_attacked(target, attacker, self)
+
+	if is_anomaly_simulation_mode() and not target.is_ally and dealt > 0.0:
+		anomaly_simulation_score += dealt
+		anomaly_score_changed.emit(anomaly_simulation_score)
+	if target and target.has_meta("anomaly_simulation_target"):
+		target.stats.hp = target.stats.max_hp
+		unit_updated.emit(target)
 
 	# Синергия Антиматерии [3]: Чёрная дыра казнит мобов с ХП < 7%
 	if not target.is_ally and target.is_alive() and get_antimatter_count() >= 3 and tag_override != "black_hole_execution":
-		var is_boss: bool = target.id in ["void_boss", "masked_silhouette", "shoji_vz", "velzebul_boss", "rimes_final_boss", "kyle_rebel_leader"] or bool(target.get_meta("cannot_be_executed", false)) or bool(target.get_meta("is_weekly_boss", false)) or (target.stats.max_hp >= 50000 and not target.is_elite)
+		var is_boss: bool = target.id in ["void_boss", "masked_silhouette", "shoji_vz", "velzebul_boss", "rimes_final_boss", "kyle_rebel_leader", "chronomaster_boss", "distortion_boss", "beelzebub_devourer"] or bool(target.get_meta("cannot_be_executed", false)) or bool(target.get_meta("is_weekly_boss", false)) or (target.stats.max_hp >= 50000 and not target.is_elite)
 		if not is_boss and target.stats.hp / target.stats.max_hp <= 0.07:
 			log_message("🕳️ Чёрная дыра [3]: ХП %s опустилось ниже 7%% -> поглощение и казнь!" % target.display_name)
 			deal_damage(target, target.stats.max_hp, attacker if attacker != null else target, CombatConstants.Element.QUANTUM, false, "black_hole_execution")
@@ -2778,6 +4806,17 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 	# --- ОБЩИЕ ПОСТ-ТРИГГЕРЫ УРОНА (РАБОТАЮТ ДЛЯ ВСЕХ ВИДОВ УРОНА) ---
 	if dealt > 0.0:
 		trigger_accepted_sin_hp_loss(target)
+		if target.is_ally and was_alive and attacker != null and not attacker.is_ally:
+			if not has_meta("matvey_charge_credited_this_action"):
+				set_meta("matvey_charge_credited_this_action", true)
+				MatveySkyGuardianAbilities.add_memosprite_charge(2.0, self)
+
+		if not target.is_ally and target.is_alive() and target.has_meta("scorch_burnout_active") and tag_override != "scorch_burnout_true_dmg":
+			var is_memo_atk := (attacker is Memosprite) or (attacker != null and bool(attacker.get_meta("is_memosprite", false)))
+			if is_memo_atk:
+				var scorch_true_dmg := dealt * 0.12
+				log_message("🔥 «Выжигание»: %s получает дополнительный чистый урон от урона духа памяти (%d)!" % [target.display_name, int(scorch_true_dmg)])
+				deal_damage(target, scorch_true_dmg, attacker, -1, false, "scorch_burnout_true_dmg")
 		# Талант Раймса: начисление Крещендо и баффа урона при получении урона союзниками
 		if target.is_ally and was_alive and tag_override != "paws_backup_redirection":
 			var prev_hp: float = was_hp_ratio * target.stats.max_hp
@@ -2786,6 +4825,7 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				var r_asc := get_rimes_ascension_unit()
 				if r_asc and r_asc.is_alive():
 					RimesAscensionAbilities.on_ally_hp_lost(r_asc, target, hp_loss, self)
+				target.set_meta("dyad_hp_dropped", true)
 	
 	# Талант Арсения Админа: Союзник атакует цель под срезом защиты Арсения -> +5 Векторов
 	if dealt > 0.0 and target.is_alive() and not target.is_ally and attacker and attacker.is_ally:
@@ -2815,12 +4855,71 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				log_message("👣 Конус «Пусть прошлое остаётся позади»: %s наложил статус «По следам воспоминаний» на %s на 1 ход!" % [attacker.display_name, target.display_name])
 				unit_updated.emit(target)
 
-	# Дух памяти атакует противника -> реакции AntimatterSlave, KyleRebelLeader и сета «Защитница цветущей земли» (4 части)
+	# Слабость Пожирателя Эха к частым атакам (теряет 0.5% макс. ХП при любой атаке союзника)
+	if dealt > 0.0 and target.is_alive() and not target.is_ally and target.id == "echo_devourer" and attacker != null and (attacker.is_ally or attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))):
+		EchoDevourer.on_any_ally_attack(target, attacker, self)
+
+	# Дух памяти атакует противника -> реакции AntimatterSlave, KyleRebelLeader, PhantomMnemoglyph, CryptKeeperWraith
 	if dealt > 0.0 and target.is_alive() and not target.is_ally and (attacker is Memosprite or (attacker != null and bool(attacker.get_meta("is_memosprite", false)))):
 		if target.id == "antimatter_slave":
 			AntimatterSlave.on_attacked_by_memosprite(target, attacker, self)
 		elif target.id == "kyle_rebel_leader":
 			KyleRebelLeader.on_attacked_by_memosprite(target, attacker, self)
+		elif target.id == "phantom_mnemoglyph":
+			PhantomMnemoglyph.on_attacked_by_memosprite(target, attacker as Memosprite, self)
+		elif target.id == "crypt_keeper_wraith":
+			CryptKeeperWraith.on_attacked_by_memosprite(target, attacker as Memosprite, self)
+
+		if battle_mode == "level_43":
+			var stacks: int = int(target.get_meta("oblivion_mark_stacks", 0))
+			if stacks < 4:
+				stacks += 1
+				target.set_meta("oblivion_mark_stacks", stacks)
+			target.set_meta("kyle_mind_fracture_turns", 2)
+			target.set_meta("kyle_vuln_pct", stacks * 0.10)
+			log_message("👁 Аномалия 43 Уровня: «Метка Забвения» на %s (%d/4 стаков, +%d%% получаемого урона)!" % [target.display_name, stacks, stacks * 10])
+			unit_updated.emit(target)
+
+		if battle_mode == "level_45":
+			var living_e := get_living_enemies()
+			if not living_e.is_empty():
+				var rand_e = living_e[randi() % living_e.size()]
+				var maiden_strike: float = (rand_e.stats.max_hp * 0.05) + 5000.0
+				deal_damage(rand_e, maiden_strike, moon_maiden if moon_maiden != null else attacker, -1, false, "moon_maiden_extra")
+				log_message("🌙 Аномалия 45 Уровня: Атака Духа Памяти активировала дополнительный удар Девы луны по %s!" % rand_e.display_name)
+
+		if battle_mode == "level_46" and not has_meta("l46_sprite_buff_proc_this_turn"):
+			set_meta("l46_sprite_buff_proc_this_turn", true)
+			gain_skill_point()
+			for a in allies:
+				if a is CombatUnit and a.is_alive():
+					apply_shield(a, a.stats.max_hp * 0.12, 2, "Астральный Щит")
+			log_message("🛡 Аномалия 46 Уровня: Действие Духа Памяти даровало отряду щит (12%% макс. ХП) и +1 ОН!")
+
+		if battle_mode == "level_52" and not has_meta("l52_sprite_tgh_proc_this_turn"):
+			set_meta("l52_sprite_tgh_proc_this_turn", true)
+			gain_skill_point()
+			if not target.statuses.toughness_broken and target.toughness > 0.0:
+				target.toughness = maxf(0.0, target.toughness - 30.0)
+				if target.toughness <= 0.0:
+					break_enemy_toughness(target, attacker)
+			log_message("⚡ Аномалия 52 Уровня: Атака Духа Памяти срезает 30 стойкости %s и восстанавливает 1 ОН!" % target.display_name)
+
+		if (battle_mode == "level_50" or battle_mode == "level_55") and target.id == "kyle_rebel_leader":
+			var cur_veil: int = int(target.get_meta("rebellion_veil_stacks", 0))
+			if cur_veil > 0:
+				cur_veil -= 1
+				target.set_meta("rebellion_veil_stacks", cur_veil)
+				target.set_meta("boss_dmg_reduction", cur_veil * 0.15)
+				log_message("⚡ Аномалия Сверхпрорыва: Дух Памяти сжигает дополнительный стак Завесы Кайла! (Осталось: %d)" % cur_veil)
+
+		if battle_mode == "level_58" and not has_meta("l58_sprite_buff_proc_this_turn"):
+			set_meta("l58_sprite_buff_proc_this_turn", true)
+			gain_skill_point()
+			for a in allies:
+				if a is CombatUnit and a.is_alive():
+					apply_shield(a, a.stats.max_hp * 0.15, 2, "Щит Небес")
+			log_message("🛡 Аномалия 58 Уровня: Действие Духа Памяти дарует отряду щит (15%% макс. ХП) и +1 ОН!")
 
 		var m_owner: CombatUnit = (attacker as Memosprite).owner if (attacker is Memosprite) else (attacker.get_meta("owner_unit") if attacker.has_meta("owner_unit") else null)
 		if m_owner != null and m_owner.has_meta("set_bloom_defender_4"):
@@ -2882,13 +4981,143 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 						var s_break := DamageCalculator.calc_super_break_damage(attacker, target, tgh) * 0.60
 						if get_radiance_count() >= 2 and get_chosen_star_guide() == "lenskaya_sky_guardian":
 							s_break *= (1.45 if get_radiance_count() >= 3 else 1.30)
-						deal_damage(target, s_break, attacker, attacker.element, false, "Суперпробитие")
+						var sb_crit := false
+						if attacker.id == "musienko_light_devourer" and attacker.eidolon >= 2:
+							var mc_sb := MusienkoLightDevourerAbilities.roll_break_crit(attacker)
+							sb_crit = bool(mc_sb.get("crit", false))
+							s_break *= float(mc_sb.get("mult", 1.0))
+						deal_damage(target, s_break, attacker, attacker.element, sb_crit, "Суперпробитие")
 						log_message("🏹 Талант Ленской • Хранитель небес: Атака по пробитой цели %s конвертирована в %d урона суперпробития (60%%)!" % [target.display_name, int(s_break)])
+
+	# Пожиратели света [1 / 4]: Конвертация урона стойкости атаки по пробитому врагу в 20% (или 50% при [4]) урона суперпробития 1 раз
+	if dealt > 0.0 and target.is_alive() and not target.is_ally and attacker and attacker.is_ally:
+		sync_she_who_loves_love_aura()
+		var ld_tier := get_light_devourers_count()
+		if ld_tier >= 4 and not bool(target.get_meta("light_devourers_t4_active", false)):
+			target.set_meta("light_devourers_t4_active", true)
+		if ld_tier >= 1 and is_light_devourers_member(attacker) and (target.statuses.toughness_broken or target.toughness <= 0.0):
+			if not is_true_damage and not (tag_override in ["Суперпробитие", "SuperBreak", "Break", "DoT", "True Damage", "cant_kill_bonus_hit", "copied_e6", "debtor_proc", "elysium_extra_dmg", "harbingers_true_dmg"]):
+				var ld_hits: Array = get_meta("ld_sb_targets_this_action", [])
+				if not (target in ld_hits):
+					ld_hits.append(target)
+					set_meta("ld_sb_targets_this_action", ld_hits)
+					var ld_tgh: float = 30.0
+					if attacker.has_meta("current_hit_toughness"):
+						ld_tgh = float(attacker.get_meta("current_hit_toughness", 30.0))
+					elif tag_override in ["Basic", "basic"]:
+						ld_tgh = 10.0
+					elif tag_override in ["EnhancedBasic", "enhanced_basic"]:
+						ld_tgh = 25.0
+					elif tag_override in ["Skill", "skill", "skill_q", "skill_e"]:
+						ld_tgh = 30.0
+					elif tag_override in ["Ultimate", "ultimate"]:
+						ld_tgh = 60.0
+					var ld_sb_mult: float = 0.50 if ld_tier >= 4 else 0.20
+					var ld_sb_dmg := DamageCalculator.calc_super_break_damage(attacker, target, ld_tgh) * ld_sb_mult
+					var ld_sb_crit := false
+					if attacker.id == "musienko_light_devourer" and attacker.eidolon >= 2:
+						var mc_ld := MusienkoLightDevourerAbilities.roll_break_crit(attacker)
+						ld_sb_crit = bool(mc_ld.get("crit", false))
+						ld_sb_dmg *= float(mc_ld.get("mult", 1.0))
+					deal_damage(target, ld_sb_dmg, attacker, attacker.element, ld_sb_crit, "Суперпробитие")
+					log_message("🌑 Пожиратели света [%d]: Атака %s по пробитой цели %s конвертирована в %d урона суперпробития (%d%%)!" % [ld_tier, attacker.display_name, target.display_name, int(ld_sb_dmg), int(ld_sb_mult * 100.0)])
+
+	# Наама • Пожирательница света: След 1 (+5 Зеро за атаку по врагу с «Неутолимым либидо», макс. 5 за атаку) и «Лорд Опустошения» (+50% / +150% Суперпробития)
+	if dealt > 0.0 and not target.is_ally and attacker != null and attacker.is_ally:
+		if not is_true_damage and not (tag_override in ["Суперпробитие", "SuperBreak", "Break", "DoT", "True Damage", "cant_kill_bonus_hit", "copied_e6", "debtor_proc", "elysium_extra_dmg", "harbingers_true_dmg"]):
+			NaamaLightDevourerAbilities.on_ally_attack_hit_enemy(attacker, target, self)
+			if target.is_alive() and int(attacker.get_meta("naama_ld_lord_turns", 0)) > 0 and (target.statuses.toughness_broken or target.toughness <= 0.0):
+				var lord_hits: Array = get_meta("naama_ld_lord_sb_targets_this_action", [])
+				if not (target in lord_hits):
+					lord_hits.append(target)
+					set_meta("naama_ld_lord_sb_targets_this_action", lord_hits)
+					var lord_tgh: float = 30.0
+					if attacker.has_meta("current_hit_toughness"):
+						lord_tgh = float(attacker.get_meta("current_hit_toughness", 30.0))
+					elif tag_override in ["Basic", "basic"]:
+						lord_tgh = 10.0
+					elif tag_override in ["EnhancedBasic", "enhanced_basic"]:
+						lord_tgh = 25.0
+					elif tag_override in ["Skill", "skill", "skill_q", "skill_e"]:
+						lord_tgh = 30.0
+					elif tag_override in ["Ultimate", "ultimate"]:
+						lord_tgh = 60.0
+					var lord_sb_mult: float = float(attacker.get_meta("naama_ld_lord_sb_mult", 0.35))
+					var lord_sb_dmg := DamageCalculator.calc_super_break_damage(attacker, target, lord_tgh) * lord_sb_mult
+					var lord_sb_crit := false
+					if attacker.id == "musienko_light_devourer" and attacker.eidolon >= 2:
+						var mc_lord := MusienkoLightDevourerAbilities.roll_break_crit(attacker)
+						lord_sb_crit = bool(mc_lord.get("crit", false))
+						lord_sb_dmg *= float(mc_lord.get("mult", 1.0))
+					deal_damage(target, lord_sb_dmg, attacker, attacker.element, lord_sb_crit, "Суперпробитие")
+					log_message("🔥 «Лорд Опустошения»: %s дополнительно наносит %s %d урона Суперпробития (%d%%)!" % [attacker.display_name, target.display_name, int(lord_sb_dmg), int(lord_sb_mult * 100.0)])
+
+			# Конус «Синтез грехов»: доп. ветряной урон пробития 20% (не пробит) / 50% (пробит), +25% если атака тратила Зеро
+			if target.is_alive() and attacker.get_meta("light_cone_id", "") == "synthesis_of_sins":
+				var sos_hits: Array = get_meta("sos_hit_targets_this_action", [])
+				if not (target in sos_hits):
+					sos_hits.append(target)
+					set_meta("sos_hit_targets_this_action", sos_hits)
+					var is_tgt_broken: bool = target.statuses.toughness_broken or target.toughness <= 0.0
+					var sos_mult: float = 0.50 if is_tgt_broken else 0.20
+					var spent_zero: bool = bool(get_meta("action_spent_xaeroh", false))
+					var sos_dmg: float = DamageCalculator.calc_break_damage(attacker, target, sos_mult, CombatConstants.Element.WIND) * (1.25 if spent_zero else 1.0)
+					var sos_crit: bool = false
+					if attacker.id == "musienko_light_devourer" and attacker.eidolon >= 2:
+						var mc_sos := MusienkoLightDevourerAbilities.roll_break_crit(attacker)
+						sos_crit = bool(mc_sos.get("crit", false))
+						sos_dmg *= float(mc_sos.get("mult", 1.0))
+					deal_damage(target, sos_dmg, attacker, CombatConstants.Element.WIND, sos_crit, "Break")
+					log_message("🌪 Конус «Синтез грехов»: %s наносит %s %d доп. ветряного урона пробития (%d%%%s)!" % [attacker.display_name, target.display_name, int(sos_dmg), int(sos_mult * 100.0), " ×1.25 за Зеро" if spent_zero else ""])
+
+			# Конус «Обречённый реципиент»: за каждое нанесение урона базовой атакой +1 ур. «Сепсиса»; при 6 ур. сброс, снятие контроля и продвижение 100% (перезарядка 1 ход владельца)
+			if attacker.get_meta("light_cone_id", "") == "doomed_recipient" and (tag_override in ["Basic", "basic", "EnhancedBasic", "enhanced_basic"]):
+				if int(attacker.get_meta("sepsis_cooldown_turns", 0)) <= 0:
+					var sep: int = int(attacker.get_meta("sepsis_stacks", 0)) + 1
+					if sep >= 6:
+						attacker.set_meta("sepsis_stacks", 0)
+						attacker.set_meta("sepsis_cooldown_turns", 1)
+						attacker.set_meta("sepsis_cd_skip_tick", attacker == current_unit)
+						attacker.statuses.skip_next_turn = false
+						attacker.statuses.skip_next_turn_source = ""
+						attacker.remove_meta("charmed_by_naama")
+						if attacker == current_unit:
+							attacker.set_meta("action_advance_pending", float(attacker.get_meta("action_advance_pending", 0.0)) + 100.0)
+						else:
+							attacker.advance_action(100.0)
+						action_order_changed.emit()
+						log_message("🩸 Конус «Обречённый реципиент»: 6/6 «Сепсиса»! С %s снят контроль, действие продвинуто на 100%% (перезарядка 1 ход)!" % attacker.display_name)
+					else:
+						attacker.set_meta("sepsis_stacks", sep)
+					unit_updated.emit(attacker)
+
+	# Предвестники войны [2]: Дополнительный чистый урон от нанесенного урона
+	if dealt > 0.0 and target.is_alive() and not target.is_ally and attacker and attacker.is_ally:
+		if not is_true_damage and tag_override != "harbingers_true_dmg" and tag_override != "True Damage":
+			var h_tier := int(get_meta("active_factions", {}).get("harbingers_of_war", 0))
+			if h_tier >= 2 and ("harbingers_of_war" in FactionSystem.get_unit_factions(attacker.id)):
+				var d_cnt := get_unit_debuff_count(target)
+				if d_cnt > 0:
+					var p_dmg: float = dealt * (0.05 * float(d_cnt))
+					deal_damage(target, p_dmg, attacker, -1, false, "harbingers_true_dmg")
+					log_message("⚔️ Предвестники войны [2]: Доп. чистый урон по %s: %d (5%% * %d ослаблений)!" % [target.display_name, int(p_dmg), d_cnt])
 											
+	if was_alive and not target.is_alive() and target.is_ally and target.id == "musienko_light_devourer":
+		MusienkoLightDevourerAbilities.on_death(target, self)
+
 	if was_alive and not target.is_alive() and not target.is_ally:
 		var ars := get_arseniy_admin_unit()
 		if ars and ars.is_alive() and ars.eidolon >= 1:
 			gain_energy_with_err(ars, 5.0)
+
+		# Эйдолон 2 Каори • Хранитель небес: Победа над противником Навыком духа памяти или Совместной атакой даёт Кики доп. ход
+		if attacker != null and (attacker.id == "kiki_memosprite" or bool(attacker.get_meta("is_kiki", false))):
+			var is_kiki_skill := bool(get_meta("in_kiki_skill_action", false))
+			var is_joint := bool(get_meta("in_kaori_joint_attack", false))
+			if is_kiki_skill or is_joint:
+				var kiki_sp: Memosprite = attacker as Memosprite if attacker is Memosprite else null
+				if kiki_sp != null:
+					KaoriSkyGuardianAbilities.check_and_grant_e2_extra_turn(kiki_sp, self, "победа над противником")
 			
 	# Талант Жоана: +1 Последнее желание, когда союзник наносит урон себе сам
 	if dealt > 0.0 and target.is_ally and attacker == target:
@@ -2905,6 +5134,55 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				var new_s_stacks: int = s_stacks + 1
 				target.set_meta("relic_silhouette_stacks", new_s_stacks)
 				target.set_meta("relic_silhouette_atk_pct", float(new_s_stacks) * 0.05)
+
+	# Чистый вымысел: начисление очков за урон боссу
+	if dealt > 0.0 and battle_mode.begins_with("pure_fiction_") and target != null and (target.get_meta("is_pure_fiction_boss", false) or target == pure_fiction_boss_unit):
+		if pure_fiction_boss_max_hp > 0.0:
+			var hp_lost_pct: float = clampf(1.0 - (target.stats.hp / pure_fiction_boss_max_hp), 0.0, 1.0)
+			var target_score: int = int(hp_lost_pct * float(PureFictionManager.SCORE_WAVE3_BOSS_MAX))
+			var delta_score: int = target_score - int(pure_fiction_boss_hp_score_awarded)
+			if delta_score > 0:
+				pure_fiction_boss_hp_score_awarded = float(target_score)
+				pure_fiction_current_score = mini(PureFictionManager.MAX_SCORE_PER_HALF, pure_fiction_current_score + delta_score)
+				pure_fiction_score_changed.emit(pure_fiction_current_score, PureFictionManager.MAX_SCORE_PER_HALF)
+
+	# Чистый вымысел: Какофония «Экспозиция» — стак периодического урона
+	if dealt > 0.0 and battle_mode.begins_with("pure_fiction_") and target != null and not target.is_ally and (tag_override == "DoT" or tag_override == "dot"):
+		if pure_fiction_is_surge and pure_fiction_active_cacophony == "exposition":
+			pure_fiction_dot_buff_stacks = mini(99, pure_fiction_dot_buff_stacks + 1)
+
+	# Аномалия 53 Уровня: Атака по пробитому врагу продвигает Духов Памяти на 20%
+	if dealt > 0.0 and battle_mode == "level_53" and target != null and not target.is_ally and target.statuses.toughness_broken and attacker != null and attacker.is_ally and not (attacker is Memosprite):
+		if not has_meta("l53_adv_proc_this_action"):
+			set_meta("l53_adv_proc_this_action", true)
+			for m in memosprites:
+				if m is Memosprite and m.is_alive():
+					m.advance_action(20.0)
+			action_order_changed.emit()
+			log_message("⚡ Аномалия 53 Уровня: Атака по пробитому врагу продвинула Духов Памяти на 20%!")
+
+	# Аномалия 54 Уровня: Суперпробитие детонирует DoT-эффекты (60% силы)
+	if dealt > 0.0 and battle_mode == "level_54" and (tag_override == "Суперпробитие" or tag_override == "SuperBreak") and target != null and not target.is_ally and target.is_alive():
+		explode_dots(target, attacker, 0.60)
+		log_message("☣ Аномалия 54 Уровня: Суперпробитие сдетонировало DoT-эффекты на %s (60%% силы)!" % target.display_name)
+
+	# Аномалия 56 Уровня: Бонус-атака по пробитому врагу вызывает Сверхпробой (75%) и даёт 10 энергии
+	if dealt > 0.0 and battle_mode == "level_56" and tag_override in ["Follow-up Attack", "follow_up", "dotseva_fua", "dotseva_fua_normal", "lenskaya_true_fua", "sanguinia_true_fua"] and target != null and not target.is_ally and target.statuses.toughness_broken and target.is_alive():
+		var extra_sb := DamageCalculator.calc_super_break_damage(attacker, target, 30.0) * 0.75
+		deal_damage(target, extra_sb, attacker, attacker.element, false, "Суперпробитие")
+		gain_energy_with_err(attacker, 10.0)
+		log_message("⚡ Аномалия 56 Уровня: Бонус-атака по пробитому врагу вызвала Сверхпробой (%d урона) и дала 10 энергии %s!" % [int(extra_sb), attacker.display_name])
+
+	# Конфетная вечеринка Сары — пост-триггеры урона (Уровни 1, 2, 5)
+	if dealt > 0.0 and candy_party_level > 0 and target != null and not target.is_ally:
+		if candy_party_level == 1 and (tag_override == "Суперпробитие" or tag_override == "SuperBreak"):
+			CandyPartyManager.on_super_break_dealt(self, dealt, attacker)
+		elif candy_party_level == 2 and (tag_override == "DoT" or tag_override == "dot" or String(get_meta("current_damage_tag", "")) == "DoT"):
+			if has_meta("candy_turn_dot_unit") and get_meta("candy_turn_dot_unit") == target:
+				set_meta("candy_turn_dot_hit", true)
+			CandyPartyManager.add_orbital_cannon_charge(self, 1)
+		elif candy_party_level == 5 and attacker != null and attacker.is_ally:
+			CandyPartyManager.on_finale_damage_dealt(self, attacker, target, dealt, tag_override)
 				
 	if attacker and attacker.get_meta("light_cone_id", "") == "perfect_metamorphosis" and tag_override != "copied_e6" and tag_override != "cant_kill_bonus_hit" and tag_override != "debtor_proc" and tag_override != "dotseva_fua" and tag_override != "dotseva_fua_normal" and tag_override != "DoT":
 		var current_stacks := int(attacker.get_meta("meta_spd_stacks", 0))
@@ -2931,7 +5209,7 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 			log_message("🏹 Конус «Прощание перед пробуждением»: %s совершил атаку и восстановил 8 ед. энергии!" % attacker.display_name)
 			unit_updated.emit(attacker)
 		
-	var is_any_fua: bool = (tag_override == "Бонус-атака" or tag_override == "FollowUp" or tag_override == "dotseva_fua" or tag_override == "copied_e6" or tag_override == "debtor_proc" or tag_override == "lenskaya_fua" or tag_override == "lenskaya_true_fua" or tag_override == "sanguinia_true_fua")
+	var is_any_fua: bool = (tag_override == "Бонус-атака" or tag_override == "FollowUp" or tag_override == "dotseva_fua" or tag_override == "copied_e6" or tag_override == "debtor_proc" or tag_override == "lenskaya_fua" or tag_override == "lenskaya_true_fua" or tag_override == "sanguinia_true_fua" or tag_override == "sicir_kneecap_fua" or tag_override == "sicir_talent_fua" or tag_override.ends_with("_fua") or bool(get_meta("is_sanguinia_guest_fua", false)))
 	if attacker and attacker.is_ally and is_any_fua:
 		# Конус «Последнее лето»:
 		# Когда владелец (в т.ч. призываемые существа) наносит FUA -> накладывает «Закрой глаза» на 1 ход (+30% получаемого FUA урона)
@@ -2959,6 +5237,22 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				target.set_meta("close_eyes_perm_fua_vuln", new_perm)
 				log_message("🌸 Конус «Последнее лето»: FUA союзника повысила получаемый %s урон бонус-атак на +3%% (всего: +%d%%/48%%)!" % [target.display_name, int(new_perm * 100.0)])
 				unit_updated.emit(target)
+
+		# Конус «Течение крови»: Бонус-атака повышает СА владельца на 5% (до 14 раз = +70%)
+		if attacker.get_meta("light_cone_id", "") == "flow_of_blood":
+			var is_current_fua: bool = (tag_override == "Бонус-атака" or tag_override == "FollowUp" or tag_override == "sicir_kneecap_fua" or tag_override == "sicir_talent_fua" or tag_override.ends_with("_fua") or tag_override == "debtor_proc" or tag_override == "dotseva_fua" or tag_override == "lenskaya_fua" or tag_override == "lenskaya_true_fua" or tag_override == "sanguinia_true_fua" or bool(get_meta("is_sanguinia_guest_fua", false)))
+			if is_current_fua:
+				if not has_meta("flow_of_blood_credited_this_fua"):
+					set_meta("flow_of_blood_credited_this_fua", true)
+					var cur_stacks: int = int(attacker.get_meta("flow_of_blood_atk_stacks", 0))
+					if cur_stacks < 14:
+						var new_stacks: int = cur_stacks + 1
+						attacker.set_meta("flow_of_blood_atk_stacks", new_stacks)
+						attacker.set_meta("flow_of_blood_atk_pct", float(new_stacks) * 0.05)
+						log_message("🩸 Конус «Течение крови»: Бонус-атака повысила СА %s на +5%% (стаки: %d/14, всего: +%d%%)!" % [
+							attacker.display_name, new_stacks, new_stacks * 5
+						])
+						unit_updated.emit(attacker)
 
 		# Конус «Зеркальная иллюзия»: +5 энергии за Бонус-атаку (до 3 раз за ход)
 		if attacker.get_meta("light_cone_id", "") == "mirror_illusion":
@@ -3009,13 +5303,20 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 			action_order_changed.emit()
 			remove_meta("sara_e6_processing")
 
-	# Файрвол Серверного Вируса: каждый удар Бинарного урона снимает 1 слой
-	if is_binary and target.is_alive() and target.id == "server_virus" and target.has_meta("server_virus_firewall"):
+	# Файрвол Серверного Вируса: каждый удар Бинарного урона (или любая атака союзника на 34 уровне) снимает 1 слой
+	if (is_binary or (battle_mode == "level_34" and attacker != null and attacker.is_ally)) and target.is_alive() and target.id == "server_virus" and target.has_meta("server_virus_firewall"):
 		var fw: int = int(target.get_meta("server_virus_firewall", 0))
 		if fw > 0:
 			fw -= 1
 			target.set_meta("server_virus_firewall", fw)
 			log_message("🛡 Файрвол Серверного Вируса ослаблен! Осталось слоёв: %d" % fw)
+			if battle_mode == "level_34":
+				gain_skill_point()
+				for ally in allies:
+					if ally != null and ally.is_alive():
+						ally.advance_action(15.0)
+				action_order_changed.emit()
+				log_message("⚡ Аномалия 34 Уровня: Снятие слоя Брандмауэра продвинуло отряд на 15%% и восстановило 1 ОН!")
 			if fw == 0:
 				add_console_vectors(10)
 				target.set_meta("server_virus_breached_turns", 2)
@@ -3049,6 +5350,25 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 			action_hit_enemies.append(target)
 		current_action_total_dmg += amount
 		set_meta("current_action_total_dmg", current_action_total_dmg)
+
+		# Вытягивание жизни (Михаил): исцеление атакующего союзника на 0.5% урона и счётчик 6 атак
+		if target.has_meta("mikhail_life_drain") and bool(target.get_meta("mikhail_life_drain")):
+			var leech := maxf(1.0, amount * 0.005)
+			heal_unit(attacker, leech)
+			var last_action_id: int = int(target.get_meta("mikhail_life_drain_last_action_id", -1))
+			if last_action_id != current_attack_action_id:
+				target.set_meta("mikhail_life_drain_last_action_id", current_attack_action_id)
+				var hits: int = int(target.get_meta("mikhail_life_drain_hits", 0)) + 1
+				target.set_meta("mikhail_life_drain_hits", hits)
+				unit_updated.emit(target)
+				if hits >= 6:
+					MikhailAbilities.proc_life_drain_completion(target, self)
+
+		# Эйдолон 2 Михаила: при нанесении урона врагу с дебаффами восстанавливает 3 энергии
+		if attacker.id == "mikhail" and attacker.eidolon >= 2 and get_unit_debuff_count(target) > 0:
+			if not attacker.has_meta("mikhail_e2_energy_proc"):
+				attacker.set_meta("mikhail_e2_energy_proc", true)
+				attacker.gain_energy(3.0)
 		
 		# Чистый урон фракции «Хранители небес» и дебаффа «Реальность»
 		if not is_true_damage and tag_override != "sky_guardian_pure_dmg" and tag_override != "ego_reality_proc" and tag_override != "elysium_e2_true_dmg" and tag_override != "elysium_extra_dmg" and tag_override != "moon_maiden":
@@ -3086,9 +5406,11 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 			deal_damage(target, extra_e4.damage, attacker, CombatConstants.Element.QUANTUM, extra_e4.crit, "Binary")
 			remove_meta("arseniy_e4_processing")
 			
-	# Аномалия Уровня 13: Навыки союзников снижают защиту целей на -10% на 2 хода
-	if battle_mode == "level_13" and attacker != null and attacker.is_ally and (tag_override == "Skill" or tag_override == "skill"):
-		apply_def_reduction(target, "Сверлящий разряд (ур. 13)", 0.10, 2)
+	# Аномалия Уровня 13 / 33: Навыки союзников снижают защиту целей на -10% / -15% на 2 хода
+	if (battle_mode == "level_13" or battle_mode == "level_33") and attacker != null and attacker.is_ally and (tag_override == "Skill" or tag_override == "skill"):
+		var shred_pct: float = 0.15 if battle_mode == "level_33" else 0.10
+		var shred_name: String = "Сверлящий разряд (ур. 33)" if battle_mode == "level_33" else "Сверлящий разряд (ур. 13)"
+		apply_def_reduction(target, shred_name, shred_pct, 2)
 	
 	var is_non_ult_tag: bool = (tag_override == "Skill" or tag_override == "skill" or tag_override == "Basic" or tag_override == "basic" or tag_override == "Binary" or tag_override == "Follow-up" or tag_override == "DoT" or tag_override == "True Damage" or tag_override == "blood_soaked_ult_bonus")
 	var is_ult_hit: bool = (tag_override == "Ultimate" or tag_override == "ultimate" or (attacker != null and attacker.has_meta("is_casting_ultimate") and not is_non_ult_tag))
@@ -3247,6 +5569,8 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 					remove_meta("lenskaya_fua_triggered_this_action")
 				LenskayaAbilities.on_ally_fua(attacker, target, self)
 				SanguiniaAbilities.add_waves_stacks(2, self)
+			if candy_party_level == 3 and not target.is_ally:
+				CandyPartyManager.on_fua_hit(self, attacker, target, dealt, element_override, tag_override)
 			
 		if attacker and attacker.is_ally and attacker.id != "lenskaya" and target.is_alive() and target.has_meta("lenskaya_bounty_turns") and int(target.get_meta("lenskaya_bounty_turns", 0)) > 0:
 			if not has_meta("lenskaya_fua_triggered_this_action"):
@@ -3265,7 +5589,6 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 		attacker.remove_meta("hope_beam_ult_buff")
 	
 	if was_alive and not target.is_alive() and not target.is_ally:
-		_handle_enemy_death_reinforcement(target)
 		if battle_mode == "planar_detroit":
 			for ally in allies:
 				if ally.is_alive():
@@ -3278,9 +5601,11 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 		if target.has_meta("rimes_isolation_source"):
 			var rimes_ref: CombatUnit = target.get_meta("rimes_isolation_source")
 			RimesAbilities.remove_eternal_isolation(rimes_ref, target, self, true)
+		if bool(target.get_meta("anomaly_beel_summon", false)):
+			BeelzebubDevourerBoss.on_anomaly_summon_died(target, attacker, self)
 		
 	# === НАЙДИТЕ СЕКЦИЮ СМЕРТИ В deal_damage() И ВСТАВЬТЕ ЭТО ===
-	if was_alive and not target.is_alive() and not target.is_ally:
+	if not target.is_alive() and not target.is_ally and not bool(target.get_meta("pending_phase_transition", false)):
 		if can_unit_phase_transition(target):
 			if _attack_action_depth > 0:
 				target.stats.hp = 0.0
@@ -3293,7 +5618,16 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				_execute_boss_phase_transition(target)
 				return 0.0
 			
-	if was_alive and not target.is_alive() and not target.is_ally and not can_unit_phase_transition(target):
+	if was_alive and not target.is_alive() and not target.is_ally and not can_unit_phase_transition(target) and not bool(target.get_meta("pending_phase_transition", false)):
+		if JeffGreedBoss.is_gang_member(target):
+			jeff_chorus_unit = null
+		if target.id == "empyrean_spirit_dotseva" and int(target.get_meta("phase", 1)) == 1:
+			phase = Phase.DEFEAT
+			log_message("💀 Вы убили Дух Эмпирейцев • Доцеву в 1-й фазе! Бой моментально завершается поражением!")
+			battle_ended.emit(false)
+			return dealt
+		if target.id == "dotseva_reflection":
+			EmpyreanSpiritDotsevaBoss.on_reflection_defeated(self)
 		if target.id == "rimes_final_boss":
 			for e in enemies:
 				if e.is_alive() and e.id == "void_paws":
@@ -3345,6 +5679,57 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 
 		if target.id == "citadel_cleaner":
 			CitadelCleaner.on_hacked_death_explode(target, self)
+			if battle_mode == "level_21":
+				for e in enemies:
+					if e != null and e.is_alive() and e != target:
+						deal_damage(e, e.stats.max_hp * 0.06, attacker, CombatConstants.Element.PHYSICAL, false, "Цепная детонация")
+						e.toughness = maxf(0.0, e.toughness - 40.0)
+						if e.toughness <= 0.0 and not e.statuses.toughness_broken:
+							var brk_u: CombatUnit = attacker if attacker != null else (allies[0] if not allies.is_empty() else null)
+							if brk_u:
+								ToughnessSystem._trigger_break(brk_u, e, self)
+						unit_updated.emit(e)
+				log_message("💥 Аномалия 21 Уровня: «Цепная детонация» нанесла урон и сняла 40 стойкости врагам!")
+			elif battle_mode == "level_30":
+				for e in enemies:
+					if e != null and e.is_alive() and e.id == "shoji_vz":
+						apply_def_reduction(e, "Детонация Чистильщика (Ур. 30)", 0.15, 2)
+						log_message("💥 Аномалия 30 Уровня: Детонация Чистильщика снизила защиту Сёдзи ВЗ на 15%% на 2 хода!")
+
+		if target.id == "antimatter_slave":
+			if battle_mode == "level_31":
+				for e in enemies:
+					if e != null and e.is_alive() and e.id == "insurgent":
+						deal_damage(e, e.stats.max_hp * 0.15, attacker, CombatConstants.Element.QUANTUM, false, "Взрыв Раба")
+						e.toughness = maxf(0.0, e.toughness - 40.0)
+						if e.toughness <= 0.0 and not e.statuses.toughness_broken:
+							var brk_u: CombatUnit = attacker if attacker != null else (allies[0] if not allies.is_empty() else null)
+							if brk_u:
+								ToughnessSystem._trigger_break(brk_u, e, self)
+						unit_updated.emit(e)
+				log_message("💥 Аномалия 31 Уровня: Гибель Раба Антиматерии наносит 15% урона и снимает 40 стойкости Восставшему!")
+			elif battle_mode == "level_35":
+				for e in enemies:
+					if e != null and e.is_alive() and e.id == "kyle_rebel_leader":
+						var cur_veil: int = int(e.get_meta("rebellion_veil_stacks", 0))
+						if cur_veil > 0:
+							cur_veil -= 1
+							e.set_meta("rebellion_veil_stacks", cur_veil)
+							e.set_meta("boss_dmg_reduction", float(cur_veil) * 0.15)
+							log_message("🛡 Аномалия 35 Уровня: Гибель Раба Антиматерии развеяла 1 стак Завесы Кайла (осталось %d)!" % cur_veil)
+						e.toughness = maxf(0.0, e.toughness - 60.0)
+						if e.toughness <= 0.0 and not e.statuses.toughness_broken:
+							var brk_u: CombatUnit = attacker if attacker != null else (allies[0] if not allies.is_empty() else null)
+							if brk_u:
+								ToughnessSystem._trigger_break(brk_u, e, self)
+						unit_updated.emit(e)
+
+		if target.id == "void_paws" and battle_mode == "level_40":
+			for e in enemies:
+				if e != null and e.is_alive() and e.id == "rimes_final_boss":
+					deal_damage(e, 75000.0, attacker, CombatConstants.Element.QUANTUM, false, "Гибель Лапы Ничто")
+					log_message("💥 Аномалия 40 Уровня: Уничтожение Лапы Ничто нанесло 75 000 чистого урона Раймсу!")
+					unit_updated.emit(e)
 
 		if attacker and attacker.get_meta("light_cone_id", "") == "forget_past_self" and not target.has_meta("forget_past_self_energy_credited"):
 			target.set_meta("forget_past_self_energy_credited", true)
@@ -3359,6 +5744,7 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				action_order_changed.emit()
 			
 		_handle_enemy_death_reinforcement(target)
+		TeamConfig.record_daily_quest_progress(DailyQuestManager.TASK_ENEMIES, 1)
 	
 	if was_alive and not target.is_alive() and target.id == "milena":
 		for ally in allies:
@@ -3366,6 +5752,25 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				ally.remove_meta("milena_be_buff")
 		
 	if dealt > 0.0:
+		# Аномалия 35 Уровня: 20% урона по Рабу антиматерии рикошетит в Вельзевул
+		if battle_mode == "level_35" and target != null and target.id == "antimatter_slave" and not has_meta("level35_ricochet_active") and attacker != null and attacker.is_ally:
+			set_meta("level35_ricochet_active", true)
+			for e in enemies:
+				if e != null and e.is_alive() and e.id == "velzebul_boss":
+					deal_damage(e, dealt * 0.20, attacker, CombatConstants.Element.QUANTUM, false, "Рикошет")
+					log_message("💥 Аномалия 35 Уровня: 20%% урона (%d) отрикошетило в Вельзевул!" % int(dealt * 0.20))
+			remove_meta("level35_ricochet_active")
+
+		# Аномалия 32 Уровня: DoT-урон по Рабу антиматерии срезает 20 стойкости
+		if battle_mode == "level_32" and tag_override == "DoT" and target != null and target.is_alive() and target.id == "antimatter_slave":
+			target.toughness = maxf(0.0, target.toughness - 20.0)
+			log_message("💥 Аномалия 32 Уровня: DoT-урон снял 20 стойкости с %s!" % target.display_name)
+			if target.toughness <= 0.0 and not target.statuses.toughness_broken:
+				var brk_u: CombatUnit = attacker if attacker != null else (allies[0] if not allies.is_empty() else null)
+				if brk_u != null:
+					ToughnessSystem._trigger_break(brk_u, target, self)
+			unit_updated.emit(target)
+
 		var final_element = element_override
 		if final_element == -1 and attacker != null:
 			final_element = attacker.element
@@ -3394,7 +5799,7 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 		elif final_tag == "lenskaya_true_fua" or final_tag == "sanguinia_true_fua" or final_tag == "musienko_true_damage" or final_tag == "True Damage":
 			final_tag = "True Damage"
 			color = Color(0.8, 0.95, 1.0) # Неоново-бело-голубой цвет Чистого урона!
-		elif final_tag == "sky_guardian_pure_dmg" or final_tag == "ego_reality_proc" or final_tag == "elysium_e2_true_dmg" or final_tag == "moon_maiden":
+		elif final_tag == "sky_guardian_pure_dmg" or final_tag == "ego_reality_proc" or final_tag == "elysium_e2_true_dmg" or final_tag == "moon_maiden" or final_tag == "olymp_zone_settlement":
 			final_tag = "Чистый урон"
 			color = Color(0.8, 0.95, 1.0)
 		elif final_tag == "elysium_extra_dmg":
@@ -3406,6 +5811,12 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 		elif final_tag == "chorus_of_humanity":
 			final_tag = "Хор Человечества"
 			color = Color(0.95, 0.75, 0.8)
+		elif final_tag == "moon_maiden_prayer":
+			final_tag = "Молитва Девы луны"
+			color = Color(0.70, 0.94, 1.0)
+		elif final_tag == "beel_sacrifice":
+			final_tag = "Жертвоприношение"
+			color = Color(1.0, 0.25, 0.15)
 		elif final_tag == "Binary" or final_tag == "binary" or final_tag == "lenskaya_am_e2_proc":
 			final_tag = "Бинарный"
 			
@@ -3417,7 +5828,12 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 
 		check_arseniy_talent(target, attacker)
 
-		combat_text_spawned.emit(target, str(int(dealt)), color, final_tag, is_crit)
+		var display_dmg: float = maxf(amount, dealt)
+		combat_text_spawned.emit(target, str(int(display_dmg)), color, final_tag, is_crit)
+
+		# Перехват атак союзников для Сицир (Зона, Стрельба по коленям, Энергия)
+		if attacker != null and attacker.is_ally and target != null and tag_override != "harbingers_true_dmg":
+			SicirAbilities.on_ally_attacked_enemy(attacker, target, self, tag_override)
 
 	# Э2 Ленской (Явление антиматерии): дополнительный удар бинарным уроном (20% СА) по целям под «Разложением»
 	if dealt > 0.0 and not target.is_ally and target.is_alive() and attacker and attacker.id == "lenskaya_antimatter" and attacker.eidolon >= 2:
@@ -3494,9 +5910,10 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 				gain_energy_with_err(shoji, 5.0)
 		
 		if attacker and attacker.is_ally and attacker.get_meta("light_cone_id", "") == "arrows":
-			var spd_bonus: float = attacker.stats.spd * 0.18
-			attacker.stats.spd += spd_bonus
-			attacker.set_meta("arrows_spd_bonus", spd_bonus)
+			if not attacker.has_meta("arrows_buff_turns") or int(attacker.get_meta("arrows_buff_turns", 0)) <= 0:
+				var spd_bonus: float = attacker.stats.spd * 0.18
+				attacker.stats.spd += spd_bonus
+				attacker.set_meta("arrows_spd_bonus", spd_bonus)
 			attacker.set_meta("arrows_buff_turns", 2)
 			
 		if attacker and attacker.get_meta("light_cone_id", "") == "crimson_tears":
@@ -3509,6 +5926,8 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 					unit_updated.emit(attacker)
 
 	if was_alive and not target.is_alive() and target.is_ally:
+		if target is Memosprite:
+			MatveySkyGuardianAbilities.on_memosprite_died(target as Memosprite, self)
 		MemospriteSystem.on_owner_died(target, self)
 		if target.id == "marina_sky_guardian":
 			target.set_meta("marina_sk_link_turns", 0)
@@ -3709,6 +6128,16 @@ func _handle_why_did_you_remember_me(atk_unit: CombatUnit, tgt_unit: CombatUnit,
 		finish_attack_recording(atk_unit)
 				
 func heal_unit(target: CombatUnit, amount: float) -> float:
+	if target != null and target.is_ally and amount > 0.0:
+		TutorialEliteEnemy.on_ally_healed(target, self)
+		if battle_mode == "level_73" and TutorialEliteEnemy.has_active_ally_zone(self):
+			amount *= 1.25
+	if target.has_meta("anomaly_heal_shield_mult"):
+		amount *= float(target.get_meta("anomaly_heal_shield_mult", 1.0))
+	elif is_anomaly_simulation_mode():
+		var hs_mult: float = LevelManager.get_anomaly_cycle_heal_shield_mult(get_current_cycles())
+		amount *= hs_mult
+
 	# Партнёр по сцене: получаемое исцеление +15%
 	if target.has_meta("stage_partner_turns") and int(target.get_meta("stage_partner_turns", 0)) > 0:
 		amount *= 1.15
@@ -3724,6 +6153,27 @@ func heal_unit(target: CombatUnit, amount: float) -> float:
 		
 		if current_unit.has_meta("relic_heal_bonus"):
 			amount *= (1.0 + float(current_unit.get_meta("relic_heal_bonus", 0.0)))
+
+		# Сет планарных украшений «Вечный Элизиум»:
+		# Исходящее исцеление владельца и его духа памяти +12% (при СКОР >= 135) / +20% (при СКОР >= 180)
+		var healer_unit: CombatUnit = current_unit
+		var wearer: CombatUnit = (healer_unit as Memosprite).owner if (healer_unit is Memosprite and (healer_unit as Memosprite).owner != null) else healer_unit
+		if wearer != null and wearer.id == "moon_maiden":
+			var dyad_src := get_dyad_unit()
+			if dyad_src != null:
+				wearer = dyad_src
+		if wearer != null and wearer.has_meta("has_set_eternal_elysium"):
+			var spd_val: float = wearer.stats.get_effective_spd()
+			var elysium_bonus: float = 0.0
+			if spd_val >= 180.0:
+				elysium_bonus = 0.20
+			elif spd_val >= 135.0:
+				elysium_bonus = 0.12
+			if elysium_bonus > 0.0:
+				amount *= (1.0 + elysium_bonus)
+
+		if battle_mode == "planar_elysium_slums":
+			amount *= 1.20
 			
 		# След 3 Джеффа: +20% исходящего лечения на 1 ход за FUA
 		if current_unit.has_meta("jeff_trace3_heal_buff") and int(current_unit.get_meta("jeff_trace3_heal_turns", 0)) > 0:
@@ -3749,10 +6199,16 @@ func heal_unit(target: CombatUnit, amount: float) -> float:
 	var rimes_e4_u := get_rimes_ascension_unit()
 	if rimes_e4_u and rimes_e4_u.is_alive() and rimes_e4_u.eidolon >= 4 and target.is_ally:
 		amount *= 1.30
+	if target != null and target.is_ally:
+		amount *= MatveyAdminAbilities.get_incoming_heal_multiplier(target, self)
+		amount *= LenskayaAdminAbilities.get_incoming_heal_multiplier(target, self)
+		amount *= RimesAdminAbilities.get_incoming_heal_multiplier(target, self)
 		
 	var healed: float = target.heal(amount)
 	
 	if healed > 0.0:
+		if target != null and target.is_ally:
+			MatveyAdminAbilities.on_ally_healed(target, healed, self)
 		combat_text_spawned.emit(target, "+%d" % int(healed), Color(0.2, 0.85, 0.3), "", false)
 		if battle_mode == "dungeon_slums_apt" and target.is_ally:
 			trigger_dungeon_slums_hp_change(target)
@@ -3760,6 +6216,9 @@ func heal_unit(target: CombatUnit, amount: float) -> float:
 			target.set_meta("dungeon_dam_heal_buff_turns", 2)
 			target.set_meta("dungeon_dam_heal_skip_tick", true)
 			log_message("🌊 Аномалия «Стремительный поток»: Исцеление увеличило урон %s на +20%% на 2 хода!" % target.display_name)
+		if battle_mode == "level_27" and target.is_ally:
+			apply_shield(target, healed * 0.15, 2, "Биохимический щит")
+			log_message("🛡 Аномалия 27 Уровня: «Биохимический резонанс» — на %s наложен щит на %d ед.!" % [target.display_name, int(healed * 0.15)])
 		
 		# След 2 Раймса • Восхождение: 30% от восстановленного % ХП союзников конвертируется в Крещендо (до 12% на союзника)
 		if target.is_ally and not (target is Memosprite):
@@ -3774,6 +6233,9 @@ func heal_unit(target: CombatUnit, amount: float) -> float:
 					target.set_meta("rimes_heal_crescendo_gained", already_conv + actual_add)
 					RimesAscensionAbilities.add_crescendo(rimes_t2_u, actual_add, self)
 		
+		# Эйдолон 4 Диады: Когда союзник восстанавливает ХП, его скорость повышается на 30% на 2 хода
+		DyadAbilities.on_ally_healed(target, self)
+		
 	unit_updated.emit(target)
 	return healed
 	
@@ -3781,6 +6243,25 @@ func gain_skill_point() -> void:
 	if skill_points < CombatConstants.MAX_SKILL_POINTS:
 		skill_points += 1
 		skill_points_changed.emit(skill_points)
+
+func gain_sp(amount: int = 1) -> void:
+	skill_points = mini(CombatConstants.MAX_SKILL_POINTS, skill_points + amount)
+	skill_points_changed.emit(skill_points)
+
+func spend_sp(amount: int = 1) -> void:
+	_spend_skill_points(amount)
+
+func get_all_allies_and_memosprites(only_alive: bool = true) -> Array[CombatUnit]:
+	var result: Array[CombatUnit] = []
+	for a in allies:
+		if a != null:
+			if not only_alive or a.is_alive():
+				result.append(a)
+	for m in memosprites:
+		if m != null:
+			if not only_alive or m.is_alive():
+				result.append(m)
+	return result
 
 func start_arya(duration: float) -> void:
 	arya_active = true
@@ -3811,8 +6292,26 @@ func gain_energy_with_err(unit: CombatUnit, amount: float) -> void:
 	if unit.get_meta("light_cone_id", "") == "behind_the_curtains" and int(unit.get_meta("btc_err_turns", 0)) > 0:
 		err += 0.10
 
+	if unit.get_meta("light_cone_id", "") == "she_who_loves_love" and unit.get_effective_be() >= 2.40:
+		err += 0.10
+
 	if unit.has_meta("relic_err_bonus"):
 		err += float(unit.get_meta("relic_err_bonus", 0.0))
+
+	# След 3 и Э2 Сары • Предвестницы войны
+	if unit.id == "sara_harbinger":
+		if unit.eidolon >= 2:
+			err += 0.20
+		else:
+			var total_enemy_debuffs: int = 0
+			for e in enemies:
+				if e != null and e.is_alive():
+					total_enemy_debuffs += get_unit_debuff_count(e)
+			var sara_err: float = minf(floorf(float(total_enemy_debuffs) / 5.0) * 0.02, 0.20)
+			err += sara_err
+
+	if unit.id == "dotseva_sky_guardian":
+		err += DotsevaSkyGuardianAbilities.get_talent_err_bonus(unit)
 		
 	# ИСПРАВЛЕНО: Конус «Коснись...» дает пати +2% ВЭ за каждый стак «Общего долга» владельца на поле
 	var total_debt_err_bonus := 0.0
@@ -3833,6 +6332,11 @@ func _end_turn(unit: CombatUnit) -> void:
 	if has_meta("arseniy_talent_credited_this_action"):
 		remove_meta("arseniy_talent_credited_this_action")
 	ArseniyAbilities.tick_turn_end(unit, self)
+	if unit != null and unit.is_ally:
+		MatveyAdminAbilities.on_ally_turn_end(unit, self)
+		LenskayaAdminAbilities.on_ally_turn_end(unit, self)
+	if unit != null:
+		RimesAdminAbilities.on_unit_turn_end(unit, self)
 	if unit != null:
 		if unit.has_meta("sanguinia_extra_turn_after_current"):
 			unit.remove_meta("sanguinia_extra_turn_after_current")
@@ -3841,7 +6345,80 @@ func _end_turn(unit: CombatUnit) -> void:
 		if unit.has_meta("sanguinia_prep_ignore_def_attack"):
 			unit.remove_meta("sanguinia_prep_ignore_def_attack")
 	check_sanguinia_pending_forced_skill()
-	unit.reset_action_value() 
+	unit.reset_action_value()
+	if unit != null and unit.has_meta("beel_post_turn_delay_pct"):
+		var b_delay: float = float(unit.get_meta("beel_post_turn_delay_pct", 0.0))
+		unit.remove_meta("beel_post_turn_delay_pct")
+		if b_delay > 0.0:
+			unit.delay_action(b_delay)
+			action_order_changed.emit()
+	if unit != null and unit.is_ally:
+		if int(unit.get_meta("beel_curse_e_turns", 0)) > 0:
+			var rem_c: int = int(unit.get_meta("beel_curse_e_turns", 0)) - 1
+			unit.set_meta("beel_curse_e_turns", rem_c)
+			if rem_c <= 0:
+				unit.remove_meta("beel_curse_e_unremovable")
+			unit_updated.emit(unit)
+		if int(unit.get_meta("tutorial_fail_mark_turns", 0)) > 0:
+			unit.set_meta("tutorial_fail_mark_turns", int(unit.get_meta("tutorial_fail_mark_turns", 0)) - 1)
+			unit_updated.emit(unit)
+		JeffGreedBoss.tick_ally_turn_end(unit, self)
+		if int(unit.get_meta("corrupted_slow_turns", 0)) > 0:
+			var cs_rem: int = int(unit.get_meta("corrupted_slow_turns", 0)) - 1
+			if cs_rem <= 0:
+				unit.remove_meta("corrupted_slow_turns")
+				if bool(unit.get_meta("corrupted_slow_active", false)):
+					unit.remove_speed_modifier(-0.15, 0.0)
+					unit.remove_meta("corrupted_slow_active")
+					action_order_changed.emit()
+			else:
+				unit.set_meta("corrupted_slow_turns", cs_rem)
+			unit_updated.emit(unit)
+	if unit != null and (unit is Memosprite or bool(unit.get_meta("is_memosprite", false))):
+		if moon_prayer_unlocked:
+			add_moon_prayer_charge(1, "Действие Духа Памяти")
+		if battle_mode == "level_76":
+			var l76_s: int = mini(5, int(get_meta("l76_memo_dmg_stacks", 0)) + 1)
+			set_meta("l76_memo_dmg_stacks", l76_s)
+			for a76 in get_all_allies_and_memosprites(true):
+				if a76 != null and a76.is_alive():
+					heal_unit(a76, a76.stats.max_hp * 0.06)
+			log_message("⚡ Аномалия 76 Уровня: Действие Духа Памяти усиливает урон команды (+%d%%) и исцеляет 6%% макс. ХП!" % (l76_s * 8))
+		elif battle_mode == "level_77":
+			var l77_c: int = int(get_meta("l77_memo_action_cnt", 0)) + 1
+			if l77_c >= 3:
+				set_meta("l77_memo_action_cnt", 0)
+				gain_skill_point()
+				var ms_own: CombatUnit = (unit as Memosprite).owner if (unit is Memosprite) else null
+				if ms_own != null and ms_own.is_alive():
+					ms_own.advance_action(20.0)
+					action_order_changed.emit()
+				log_message("⚡ Аномалия 77 Уровня: 3-е действие Духа Памяти даёт +1 ОН и продвигает владельца на 20%!")
+			else:
+				set_meta("l77_memo_action_cnt", l77_c)
+	if unit != null and unit.has_meta("jeff_ld_self_advance_40_pending"):
+		unit.remove_meta("jeff_ld_self_advance_40_pending")
+		unit.advance_action(40.0)
+		action_order_changed.emit()
+	if unit != null and unit.has_meta("satomi_advance_100_pending"):
+		unit.remove_meta("satomi_advance_100_pending")
+		unit.action_value = 0.0
+		action_order_changed.emit()
+	if unit != null and unit.has_meta("satomi_extra_turn_pending"):
+		unit.remove_meta("satomi_extra_turn_pending")
+		unit.action_value = 0.0
+		unit.set_meta("is_extra_turn", true)
+		log_message("🌌⚡ Сатоми активирует дополнительный ход «Выброса антиматерии»!")
+		action_order_changed.emit()
+	if unit != null and unit.has_meta("kiki_extra_turn_pending"):
+		unit.remove_meta("kiki_extra_turn_pending")
+		unit.action_value = 0.0
+		unit.set_meta("is_extra_turn", true)
+		log_message("⚡ Эйдолон 2: Кики активирует дополнительный ход!")
+		action_order_changed.emit()
+	if unit != null and unit.has_meta("pure_fiction_surge_advance_pending"):
+		unit.remove_meta("pure_fiction_surge_advance_pending")
+		unit.action_value = 0.0 
 	
 	# Сброс накопительной суммы конвертации исцеления Следа 2 Раймса после действия любого существа
 	for ally in allies:
@@ -3879,6 +6456,7 @@ func _end_turn(unit: CombatUnit) -> void:
 		ally_turn_counter += 1
 		if chorus_unlocked and ally_turn_counter % 12 == 0:
 			add_chorus_charge("12 ходов отряда")
+		DotsevaSkyGuardianAbilities.on_ally_action_executed(unit, self)
 	
 	# Проверяем, ходит ли Раймс в активной Дуэли 1 на 1
 	var is_rimes_duel: bool = (unit.id == "rimes" and has_meta("rimes_duel_active") and bool(get_meta("rimes_duel_active")))
@@ -3895,6 +6473,8 @@ func _end_turn(unit: CombatUnit) -> void:
 		# Очистка разового флага FUA Зеркальной иллюзии
 		if has_meta("mirror_illusion_credited_this_fua"):
 			remove_meta("mirror_illusion_credited_this_fua")
+		if has_meta("flow_of_blood_credited_this_fua"):
+			remove_meta("flow_of_blood_credited_this_fua")
 			
 		# Списание бонуса Палящего взора после использования Навыка Е
 		if String(get_meta("current_attack_type", "")) == "skill_e" and unit.has_meta("scorching_gaze_next_e_buff"):
@@ -3989,6 +6569,64 @@ func _end_turn(unit: CombatUnit) -> void:
 			if btc_atk_t == 0:
 				unit.remove_meta("btc_atk_buff_turns")
 				log_message("🎭 Бафф СА от «Выход из-за кулис» на %s завершился." % unit.display_name)
+
+		# Списание «Ужина в одного» (бафф ЭП)
+		if unit.has_meta("solo_dinner_be_turns") and int(unit.get_meta("solo_dinner_be_turns", 0)) > 0:
+			if unit.get_meta("solo_dinner_be_skip_tick", false):
+				unit.set_meta("solo_dinner_be_skip_tick", false)
+			else:
+				var sd_turns := int(unit.get_meta("solo_dinner_be_turns", 0)) - 1
+				unit.set_meta("solo_dinner_be_turns", sd_turns)
+				if sd_turns <= 0:
+					unit.remove_meta("solo_dinner_be_turns")
+					unit.remove_meta("solo_dinner_be_buff")
+					log_message("Световой конус «Ужин в одного»: Бафф ЭП на %s завершился." % unit.display_name)
+		if unit.has_meta("wdg_be_buff_turns") and int(unit.get_meta("wdg_be_buff_turns", 0)) > 0:
+			if bool(unit.get_meta("wdg_be_skip_tick", false)):
+				unit.set_meta("wdg_be_skip_tick", false)
+			else:
+				var wdg_turns := int(unit.get_meta("wdg_be_buff_turns", 0)) - 1
+				unit.set_meta("wdg_be_buff_turns", wdg_turns)
+				if wdg_turns <= 0:
+					unit.remove_meta("wdg_be_buff_turns")
+					log_message("⚔ Световой конус «Собрание уничтожителей мира»: Бафф ЭП на %s завершился." % unit.display_name)
+
+		# Списание «Беспечные деньки» (скорость владельца)
+		if unit.has_meta("carefree_days_spd_turns") and int(unit.get_meta("carefree_days_spd_turns", 0)) > 0:
+			if unit.get_meta("carefree_days_spd_skip_tick", false):
+				unit.set_meta("carefree_days_spd_skip_tick", false)
+			else:
+				var cd_spd_turns := int(unit.get_meta("carefree_days_spd_turns", 0)) - 1
+				unit.set_meta("carefree_days_spd_turns", cd_spd_turns)
+				if cd_spd_turns <= 0:
+					unit.remove_meta("carefree_days_spd_turns")
+					unit.remove_speed_modifier(0.18, 0.0)
+					action_order_changed.emit()
+					log_message("Световой конус «Беспечные деньки»: Бонус к скорости %s завершился." % unit.display_name)
+
+		# Списание «Беспечные деньки» (командный бафф СА)
+		if unit.has_meta("carefree_days_team_atk_turns") and int(unit.get_meta("carefree_days_team_atk_turns", 0)) > 0:
+			if unit.get_meta("carefree_days_team_atk_skip_tick", false):
+				unit.set_meta("carefree_days_team_atk_skip_tick", false)
+			else:
+				var cd_atk_turns := int(unit.get_meta("carefree_days_team_atk_turns", 0)) - 1
+				unit.set_meta("carefree_days_team_atk_turns", cd_atk_turns)
+				if cd_atk_turns <= 0:
+					unit.remove_meta("carefree_days_team_atk_turns")
+					unit.remove_meta("carefree_days_team_atk_buff")
+					log_message("Световой конус «Беспечные деньки»: Бонус к СА на %s завершился." % unit.display_name)
+
+		# Списание баффов и дебаффов Наамы • Пожирательницы света строго В КОНЦЕ хода цели
+		NaamaLightDevourerAbilities.tick_unit_turn_end(unit, self)
+		DanilLightDevourerAbilities.tick_unit_turn_end(unit, self)
+		if int(unit.get_meta("sepsis_cooldown_turns", 0)) > 0:
+			if bool(unit.get_meta("sepsis_cd_skip_tick", false)):
+				unit.set_meta("sepsis_cd_skip_tick", false)
+			else:
+				var scd := int(unit.get_meta("sepsis_cooldown_turns", 0)) - 1
+				unit.set_meta("sepsis_cooldown_turns", scd)
+				if scd <= 0:
+					unit.remove_meta("sepsis_cooldown_turns")
 					
 		# Обычное уменьшение длительности дебаффов и баффов для всех остальных случаев
 		if unit.has_meta("def_reductions"):
@@ -4055,6 +6693,42 @@ func _end_turn(unit: CombatUnit) -> void:
 			else:
 				var t := int(unit.get_meta("dasha_e6_binary_turns", 0)) - 1
 				unit.set_meta("dasha_e6_binary_turns", t)
+
+		# Списание баффов Доцевой • Хранителя небес
+		if unit.has_meta("dotseva_q_dmg_buff_turns") and int(unit.get_meta("dotseva_q_dmg_buff_turns", 0)) > 0:
+			if unit.get_meta("dotseva_q_dmg_buff_skip_tick", false):
+				unit.set_meta("dotseva_q_dmg_buff_skip_tick", false)
+			else:
+				var t := int(unit.get_meta("dotseva_q_dmg_buff_turns", 0)) - 1
+				unit.set_meta("dotseva_q_dmg_buff_turns", t)
+				if t <= 0:
+					if unit.has_meta("dotseva_q_dmg_buff_applied"):
+						unit.stats.damage_bonus = maxf(0.0, unit.stats.damage_bonus - 0.50)
+						unit.remove_meta("dotseva_q_dmg_buff_applied")
+					elif not (unit is Memosprite):
+						unit.stats.damage_bonus = maxf(0.0, unit.stats.damage_bonus - 0.50)
+					unit.remove_meta("dotseva_q_dmg_buff_turns")
+					unit_updated.emit(unit)
+
+		if unit.has_meta("dotseva_fallen_star_turns") and int(unit.get_meta("dotseva_fallen_star_turns", 0)) > 0:
+			if unit.get_meta("dotseva_fallen_star_skip_tick", false):
+				unit.set_meta("dotseva_fallen_star_skip_tick", false)
+			else:
+				var t := int(unit.get_meta("dotseva_fallen_star_turns", 0)) - 1
+				unit.set_meta("dotseva_fallen_star_turns", t)
+				if t <= 0:
+					DotsevaSkyGuardianAbilities.remove_fallen_star(unit, self)
+
+		if unit.has_meta("dotseva_tech_dmg_buff_turns") and int(unit.get_meta("dotseva_tech_dmg_buff_turns", 0)) > 0:
+			if unit.get_meta("dotseva_tech_dmg_buff_skip_tick", false):
+				unit.set_meta("dotseva_tech_dmg_buff_skip_tick", false)
+			else:
+				var t := int(unit.get_meta("dotseva_tech_dmg_buff_turns", 0)) - 1
+				unit.set_meta("dotseva_tech_dmg_buff_turns", t)
+				if t <= 0:
+					unit.stats.damage_bonus = maxf(0.0, unit.stats.damage_bonus - 0.15)
+					unit.remove_meta("dotseva_tech_dmg_buff_turns")
+					unit_updated.emit(unit)
 				
 		# Списание игнорирования защиты сета «След из повреждённых строк» (3 хода)
 		if unit.has_meta("damaged_strings_def_ignore_turns") and int(unit.get_meta("damaged_strings_def_ignore_turns", 0)) > 0:
@@ -4104,6 +6778,28 @@ func _end_turn(unit: CombatUnit) -> void:
 				unit.remove_meta("kyle_mind_fracture_stacks")
 				unit.remove_meta("kyle_vuln_pct")
 				log_message("🧠 Раскол разума на %s рассеялся." % unit.display_name)
+
+		# Списание бонуса КУ Аномалии 24 Уровня («Зеркальный резонанс», 2 хода)
+		if unit.has_meta("level24_crit_turns") and int(unit.get_meta("level24_crit_turns", 0)) > 0:
+			if unit.get_meta("level24_crit_skip_tick", false):
+				unit.set_meta("level24_crit_skip_tick", false)
+			else:
+				var l24_t := int(unit.get_meta("level24_crit_turns", 0)) - 1
+				unit.set_meta("level24_crit_turns", l24_t)
+				if l24_t == 0:
+					log_message("🪞 «Зеркальный резонанс» на %s завершился." % unit.display_name)
+					unit_updated.emit(unit)
+
+		# Списание бонуса КУ Аномалии 36 Уровня («Кристаллический щит», 2 хода)
+		if unit.has_meta("level36_crit_turns") and int(unit.get_meta("level36_crit_turns", 0)) > 0:
+			if unit.get_meta("level36_crit_skip_tick", false):
+				unit.set_meta("level36_crit_skip_tick", false)
+			else:
+				var l36_t := int(unit.get_meta("level36_crit_turns", 0)) - 1
+				unit.set_meta("level36_crit_turns", l36_t)
+				if l36_t == 0:
+					log_message("🛡 Бонус Крит. урона Кристаллического щита на %s завершился." % unit.display_name)
+					unit_updated.emit(unit)
 
 		# Списание баффа КУ от иллюзии памяти против Кайла (2 хода)
 		if unit.has_meta("kyle_crit_buff_turns") and int(unit.get_meta("kyle_crit_buff_turns", 0)) > 0:
@@ -4214,6 +6910,19 @@ func _end_turn(unit: CombatUnit) -> void:
 				if q_cd - 1 == 0:
 					log_message("🦢 Навык Q Сёдзи перезаряжен и готов к использованию!")
 
+			if unit.has_meta("shoji_swan_sprawl"):
+				var cur_sprawl: float = float(unit.get_meta("shoji_swan_sprawl", -0.50))
+				if cur_sprawl < 0.10:
+					var new_sprawl: float = minf(snappedf(cur_sprawl + 0.15, 0.01), 0.10)
+					unit.set_meta("shoji_swan_sprawl", new_sprawl)
+					if new_sprawl < 0.0:
+						log_message("🦢 Статус «Разрастание»: штраф к Бинарному урону Сёдзи ослаблен до %d%%." % int(round(new_sprawl * 100.0)))
+					elif new_sprawl == 0.0:
+						log_message("🦢 Статус «Разрастание»: штраф к Бинарному урону Сёдзи нейтрализован (0%%).")
+					else:
+						log_message("🦢 Статус «Разрастание»: Бинарный урон Сёдзи усилен на +%d%%!" % int(round(new_sprawl * 100.0)))
+					unit_updated.emit(unit)
+
 			if unit.has_meta("shoji_swan_trace2_spd_turns") and int(unit.get_meta("shoji_swan_trace2_spd_turns", 0)) > 0:
 				if unit.get_meta("shoji_swan_trace2_spd_skip_tick", false):
 					unit.set_meta("shoji_swan_trace2_spd_skip_tick", false)
@@ -4298,7 +7007,8 @@ func _end_turn(unit: CombatUnit) -> void:
 					log_message("Статус «Балласт» на %s рассеялся." % unit.display_name)
 		# Хранители небес: накопление ударов Девы луны
 		if unit.id != "moon_maiden":
-			var is_sg_actor: bool = (FactionSystem.FACTIONS.has("sky_guardians") and unit.id in FactionSystem.FACTIONS["sky_guardians"].members) or (unit is Memosprite and unit.owner != null and FactionSystem.FACTIONS.has("sky_guardians") and unit.owner.id in FactionSystem.FACTIONS["sky_guardians"].members)
+			var is_matvey_actor: bool = (unit.id == "matvey_sky_guardian" or (unit is Memosprite and unit.owner != null and unit.owner.id == "matvey_sky_guardian"))
+			var is_sg_actor: bool = not is_matvey_actor and ((FactionSystem.FACTIONS.has("sky_guardians") and unit.id in FactionSystem.FACTIONS["sky_guardians"].members) or (unit is Memosprite and unit.owner != null and FactionSystem.FACTIONS.has("sky_guardians") and unit.owner.id in FactionSystem.FACTIONS["sky_guardians"].members))
 			if is_sg_actor:
 				var sg_cnt := get_sky_guardians_count()
 				var add_hits_val := 2 if sg_cnt >= 4 else 1
@@ -4310,6 +7020,9 @@ func _end_turn(unit: CombatUnit) -> void:
 					action_order_changed.emit()
 				else:
 					log_message("🌙 Действие Хранителя небес накапливает +%d удар(а) Девы луны (Всего: %d)!" % [add_hits_val, moon_maiden_hits])
+
+		# Статус «Выжигание» от Хикари
+		MatveySkyGuardianAbilities.check_scorch_burnout_turn_end(unit, self)
 
 		# Навык Q Марины • Хранителя небес: уменьшается в конце хода
 		if unit.id == "marina_sky_guardian":
@@ -4702,6 +7415,28 @@ func _end_turn(unit: CombatUnit) -> void:
 				action_order_changed.emit()
 
 	# Списание баффа СА Галилеянина (3 хода)
+	if unit.has_meta("clouds_away_dmg_buff_turns") and int(unit.get_meta("clouds_away_dmg_buff_turns", 0)) > 0:
+		if unit.get_meta("clouds_away_dmg_buff_skip_tick", false):
+			unit.set_meta("clouds_away_dmg_buff_skip_tick", false)
+		else:
+			var c_turns: int = int(unit.get_meta("clouds_away_dmg_buff_turns", 0)) - 1
+			unit.set_meta("clouds_away_dmg_buff_turns", c_turns)
+			if c_turns == 0:
+				unit.remove_meta("clouds_away_dmg_buff_turns")
+				unit.remove_meta("clouds_away_dmg_buff_val")
+				log_message("Усиление урона «Тучи прочь» на %s завершилось." % unit.display_name)
+
+	if unit.has_meta("light_scatters_def_turns") and int(unit.get_meta("light_scatters_def_turns", 0)) > 0:
+		if unit.get_meta("light_scatters_def_skip_tick", false):
+			unit.set_meta("light_scatters_def_skip_tick", false)
+		else:
+			var l_turns: int = int(unit.get_meta("light_scatters_def_turns", 0)) - 1
+			unit.set_meta("light_scatters_def_turns", l_turns)
+			if l_turns == 0:
+				unit.remove_meta("light_scatters_def_turns")
+				unit.remove_meta("light_scatters_def_val")
+				log_message("Усиление защиты «Свет рассеет тьму» на %s завершилось." % unit.display_name)
+
 	if unit.has_meta("relic_galilean_turns") and int(unit.get_meta("relic_galilean_turns", 0)) > 0:
 		if unit.get_meta("relic_galilean_skip_tick", false):
 			unit.set_meta("relic_galilean_skip_tick", false)
@@ -4882,7 +7617,48 @@ func _end_turn(unit: CombatUnit) -> void:
 	check_joan_talent_trigger()
 	
 	evaluate_feel_my_presence(unit)
+
+	# Аномалии Уровней 41-60
+	if has_meta("l46_sprite_buff_proc_this_turn"):
+		remove_meta("l46_sprite_buff_proc_this_turn")
+	if has_meta("l52_sprite_tgh_proc_this_turn"):
+		remove_meta("l52_sprite_tgh_proc_this_turn")
+	if has_meta("l53_adv_proc_this_action"):
+		remove_meta("l53_adv_proc_this_action")
+	if has_meta("l58_sprite_buff_proc_this_turn"):
+		remove_meta("l58_sprite_buff_proc_this_turn")
+
+	if battle_mode == "level_43" and unit != null and unit.is_ally and not (unit is Memosprite):
+		for m in memosprites:
+			if m != null and m.is_alive():
+				m.advance_action(25.0)
+				log_message("⏳ Аномалия 43 Уровня: Ход союзника продвигает Духа Памяти %s на 25%%!" % m.display_name)
+		action_order_changed.emit()
 		
+	# Проверяем отложенную смену фаз боссов перед ультимейтами и окончанием хода
+	if not _pending_phase_bosses.is_empty():
+		_process_pending_phase_transitions()
+
+	# Талант Диады: проверка исцеления союзников при падении ХП
+	var dyad_unit := get_dyad_unit()
+	if dyad_unit != null and dyad_unit.is_alive():
+		DyadAbilities.check_and_apply_talent_heal(dyad_unit, self)
+		
+	# Тик баффов Диады
+	DyadAbilities.tick_e4_spd_buff(unit)
+	DyadAbilities.tick_technique_buff(unit)
+	
+	# E6 Диады: бафф пробития всех типов сопротивлений союзников
+	var dyad_e6_active := dyad_unit != null and dyad_unit.is_alive() and dyad_unit.eidolon >= 6
+	var katarina_sp := get_katarina_sky_guardian_sprite()
+	var katarina_is_on_field := katarina_sp != null and katarina_sp.is_alive()
+	for a in allies:
+		if a != null:
+			if dyad_e6_active and katarina_is_on_field:
+				a.set_meta("dyad_e6_all_res_pen", 0.20)
+			else:
+				a.remove_meta("dyad_e6_all_res_pen")
+
 	# Проверяем отложенную смену фаз боссов перед ультимейтами и окончанием хода
 	if not _pending_phase_bosses.is_empty():
 		_process_pending_phase_transitions()
@@ -4890,19 +7666,27 @@ func _end_turn(unit: CombatUnit) -> void:
 	# === СТРОГО ВНЕ ВЕТКИ ELSE (В САМОМ КОНЦЕ МЕТОДА _end_turn) ===
 	if not ult_queue.is_empty():
 		await _process_ult_queue()
-		
+
 	turn_ended.emit(unit)
 	action_order_changed.emit()
 	if is_inside_tree() and get_tree():
-		await get_tree().create_timer(0.3).timeout
-		_advance_to_next_turn()	
+		if not TeamConfig.is_test_mode_battle:
+			await get_tree().create_timer(0.3).timeout
+		_advance_to_next_turn()
 
 func force_end_turn() -> void:
 	if current_unit != null:
 		_end_turn(current_unit)
 
 func _check_battle_end() -> bool:
+	if phase == Phase.VICTORY or phase == Phase.DEFEAT:
+		return true
 	if get_living_allies().is_empty():
+		if battle_mode.begins_with("pure_fiction_"):
+			_end_pure_fiction_half("allies_defeated")
+			return true
+		if is_anomaly_simulation_mode():
+			TeamConfig.record_anomaly_score(int(anomaly_simulation_score), get_anomaly_mode_key())
 		phase = Phase.DEFEAT
 		log_message("Поражение...")
 		battle_ended.emit(false)
@@ -4910,6 +7694,36 @@ func _check_battle_end() -> bool:
 
 	if has_pending_phase_boss():
 		return false
+
+	if is_waiting_for_pure_fiction_half2:
+		return false
+	if battle_mode.begins_with("pure_fiction_") and get_living_enemies().is_empty():
+		if pure_fiction_wave < pure_fiction_total_waves:
+			pure_fiction_wave += 1
+			_reset_cycle_av_for_new_wave()
+			enemies.clear()
+			var next_enemies := PureFictionManager.get_wave_enemies(pure_fiction_floor, pure_fiction_wave, pure_fiction_half)
+			for e in next_enemies:
+				_apply_admin_enemy_hp_multiplier(e)
+				enemies.append(e)
+			if pure_fiction_wave == 2:
+				pure_fiction_wave_reserve_pool = PureFictionManager.WAVE2_RESERVE_COUNT
+			elif pure_fiction_wave == 3:
+				pure_fiction_wave_reserve_pool = PureFictionManager.WAVE3_RESERVE_COUNT
+				pure_fiction_boss_hp_score_awarded = 0.0
+				for e in enemies:
+					if e.get_meta("is_pure_fiction_boss", false):
+						pure_fiction_boss_unit = e
+						pure_fiction_boss_max_hp = e.stats.max_hp
+						break
+			log_message("🌊 Чистый вымысел: Волна %d/%d вступает в бой! (Резерв: %d)" % [pure_fiction_wave, pure_fiction_total_waves, pure_fiction_wave_reserve_pool])
+			enemies_reshuffled.emit()
+			action_order_changed.emit()
+			pure_fiction_wave_advanced.emit(pure_fiction_wave, pure_fiction_total_waves)
+			return false
+		else:
+			_end_pure_fiction_half("all_enemies_defeated")
+			return true
 
 	if battle_mode == "level_6" and get_living_enemies().is_empty():
 		if get_living_allies().size() < allies.size():
@@ -4926,9 +7740,11 @@ func _check_battle_end() -> bool:
 	if battle_mode.begins_with("memory_hall_") and get_living_enemies().is_empty():
 		if memory_hall_wave < memory_hall_total_waves:
 			memory_hall_wave += 1
+			_reset_cycle_av_for_new_wave()
 			enemies.clear()
 			var next_enemies := MemoryHallManager.get_wave_enemies(memory_hall_floor, memory_hall_wave, memory_hall_half)
 			for e in next_enemies:
+				_apply_admin_enemy_hp_multiplier(e)
 				enemies.append(e)
 			log_message("🌊 Вторая волна противников вступает в бой! (Волна %d/%d)" % [memory_hall_wave, memory_hall_total_waves])
 			enemies_reshuffled.emit()
@@ -4936,6 +7752,9 @@ func _check_battle_end() -> bool:
 			memory_hall_wave_advanced.emit(memory_hall_wave, memory_hall_total_waves)
 			return false
 		elif battle_mode == "memory_hall_4" and memory_hall_half == 1:
+			if _mh_half1_transition_triggered:
+				return false
+			_mh_half1_transition_triggered = true
 			memory_hall_half1_spent_cycles = get_current_cycles()
 			var rem: int = maxi(0, 28 - memory_hall_half1_spent_cycles)
 			log_message("🎉 Отряд 1 победил! Затрачено циклов: %d. Осталось циклов: %d." % [memory_hall_half1_spent_cycles, rem])
@@ -4944,6 +7763,47 @@ func _check_battle_end() -> bool:
 		else:
 			phase = Phase.VICTORY
 			log_message("🎉 Победа в Зале воспоминаний!")
+			battle_ended.emit(true)
+			return true
+	elif battle_mode.begins_with("stellar_assimilation_") and get_living_enemies().is_empty():
+		if stellar_assimilation_wave < stellar_assimilation_total_waves:
+			stellar_assimilation_wave += 1
+			_reset_cycle_av_for_new_wave()
+			enemies.clear()
+			var next_enemies := StellarAssimilationManager.get_wave_enemies(stellar_assimilation_level, stellar_assimilation_wave)
+			for e in next_enemies:
+				_apply_admin_enemy_hp_multiplier(e)
+				enemies.append(e)
+			log_message("🌊 Звёздная ассимиляция: Волна %d из %d началась!" % [stellar_assimilation_wave, stellar_assimilation_total_waves])
+			enemies_reshuffled.emit()
+			action_order_changed.emit()
+			stellar_assimilation_wave_advanced.emit(stellar_assimilation_wave, stellar_assimilation_total_waves)
+			return false
+		else:
+			phase = Phase.VICTORY
+			log_message("🎉 Победа в Звёздной ассимиляции!")
+			battle_ended.emit(true)
+			return true
+	elif battle_mode.begins_with("candy_party_") and get_living_enemies().is_empty():
+		if candy_party_wave < candy_party_total_waves:
+			candy_party_wave += 1
+			_reset_cycle_av_for_new_wave()
+			enemies.clear()
+			var next_enemies := CandyPartyManager.get_wave_enemies(candy_party_level, candy_party_wave)
+			for e in next_enemies:
+				_apply_admin_enemy_hp_multiplier(e)
+				enemies.append(e)
+			if candy_party_level == 2:
+				CandyPartyManager.apply_stage2_wave_starting_dots(self, enemies)
+			log_message("🍬 Конфетная вечеринка: Волна %d из %d началась!" % [candy_party_wave, candy_party_total_waves])
+			enemies_reshuffled.emit()
+			action_order_changed.emit()
+			candy_party_wave_advanced.emit(candy_party_wave, candy_party_total_waves)
+			candy_party_state_changed.emit(CandyPartyManager.get_hud_state(self))
+			return false
+		else:
+			phase = Phase.VICTORY
+			log_message("🎉 Победа в «Конфетной вечеринке Сары» (Этап %d) за %d циклов!" % [candy_party_level, get_current_cycles()])
 			battle_ended.emit(true)
 			return true
 	elif battle_mode == "fiction" or (battle_mode == "test_env" and TeamConfig.test_submode == "fiction"):
@@ -4965,6 +7825,8 @@ func _check_battle_end() -> bool:
 	return false
 
 func can_player_act() -> bool:
+	if beel_phase2_cinematic_frozen:
+		return false
 	if LevelManager.is_tutorial and phase == Phase.RUNNING and current_unit != null and current_unit.is_ally:
 		return true
 	return _waiting_for_player and phase == Phase.RUNNING
@@ -4972,8 +7834,19 @@ func can_player_act() -> bool:
 func player_basic_attack(target: CombatUnit) -> void:
 	if not can_player_act() or current_unit == null:
 		return
+	if current_unit.id == "sicir" and int(current_unit.get_meta("sicir_collector_stacks", 0)) >= 1:
+		player_enhanced_basic(target)
+		return
+	if current_unit.id == "satomi" and SatomiAbilities.is_in_antimatter_burst(current_unit):
+		player_enhanced_basic(target)
+		return
+	if current_unit.id == "jeff_light_devourer" and JeffLightDevourerAbilities.has_active_listener(self):
+		player_enhanced_basic(target)
+		return
 	action_hit_enemies.clear()
 	_waiting_for_player = false
+	if battle_recorder != null:
+		battle_recorder.record_player_action(current_unit, "basic", target)
 	# --- ИЗОЛЯЦИЯ: Срез изменений от других союзников ---
 	var is_rimes := current_unit.id == "rimes"
 	if not is_rimes:
@@ -4989,7 +7862,10 @@ func player_basic_attack(target: CombatUnit) -> void:
 func player_enhanced_basic(target: CombatUnit) -> void:
 	if not can_player_act() or current_unit == null:
 		return
-	current_attack_action_id += 1
+	if battle_recorder != null and not (current_unit.id == "satomi" and int(current_unit.get_meta("satomi_burst_hit_step", 0)) > 0):
+		battle_recorder.record_player_action(current_unit, "enhanced_basic", target)
+	if not (current_unit.id == "satomi" and int(current_unit.get_meta("satomi_burst_hit_step", 0)) > 0):
+		current_attack_action_id += 1
 		
 	if current_unit.id == "isaac_admin":
 		action_hit_enemies.clear()
@@ -5034,6 +7910,69 @@ func player_enhanced_basic(target: CombatUnit) -> void:
 		finish_attack_recording(current_unit)
 		_end_turn(current_unit)
 		return
+	if current_unit.id == "sara_harbinger":
+		action_hit_enemies.clear()
+		_waiting_for_player = false
+		_last_attacker = current_unit
+		start_attack_recording(current_unit)
+		start_attack_action()
+		SaraHarbingerAbilities.execute_enhanced_basic(current_unit, target, self)
+		finish_attack_action()
+		finish_attack_recording(current_unit)
+		_end_turn(current_unit)
+		return
+	if current_unit.id == "satomi":
+		if not SatomiAbilities.is_in_antimatter_burst(current_unit):
+			log_message("Усиленная базовая атака Сатоми доступна только в состоянии «Выброс антиматерии»!")
+			return
+		var sat_step: int = int(current_unit.get_meta("satomi_burst_hit_step", 0))
+		_waiting_for_player = false
+		_last_attacker = current_unit
+		if sat_step == 0:
+			action_hit_enemies.clear()
+			start_attack_recording(current_unit)
+			start_attack_action()
+		var finished: bool = SatomiAbilities.execute_enhanced_basic_step(current_unit, target, self)
+		if finished:
+			_on_basic_attack_completed(current_unit)
+			finish_attack_action()
+			finish_attack_recording(current_unit)
+			_end_turn(current_unit)
+		else:
+			unit_updated.emit(current_unit)
+			_waiting_for_player = true
+			turn_started.emit(current_unit)
+		return
+	if current_unit.id == "jeff_light_devourer":
+		action_hit_enemies.clear()
+		_waiting_for_player = false
+		_last_attacker = current_unit
+		start_attack_recording(current_unit)
+		start_attack_action()
+		JeffLightDevourerAbilities.execute_enhanced_basic(current_unit, target, self)
+		finish_attack_action()
+		finish_attack_recording(current_unit)
+		_end_turn(current_unit)
+		return
+	if current_unit.id == "musienko_light_devourer":
+		action_hit_enemies.clear()
+		_waiting_for_player = false
+		_last_attacker = current_unit
+		start_attack_recording(current_unit)
+		start_attack_action()
+		MusienkoLightDevourerAbilities.execute_basic_attack(current_unit, target, self)
+		finish_attack_action()
+		finish_attack_recording(current_unit)
+		_end_turn(current_unit)
+		return
+	if current_unit.id == "sicir":
+		action_hit_enemies.clear()
+		_waiting_for_player = false
+		start_attack_action()
+		SicirAbilities.execute_enhanced_basic(current_unit, target, self)
+		finish_attack_action()
+		_end_turn(current_unit)
+		return
 	if current_unit.id != ArseniyAbilities.ID:
 		return
 	if not ArseniyAbilities.is_new_development(current_unit):
@@ -5048,7 +7987,30 @@ func player_enhanced_basic(target: CombatUnit) -> void:
 func player_skill(target: CombatUnit, extra_targets: Array = []) -> void:
 	if not can_player_act() or current_unit == null:
 		return
+	if current_unit.id == "satomi" and not SatomiAbilities.can_use_skill_q(current_unit):
+		log_message("Навыки Сатоми заблокированы в состоянии «Выброс антиматерии»!")
+		return
+	if current_unit.id == "musienko_light_devourer" and not MusienkoLightDevourerAbilities.can_use_skill_q(current_unit, self):
+		log_message("Недостаточно Зеро для Навыка Q Мусиенко • Пожирателя света (нужно 30 Зеро)!")
+		return
+	if current_unit.id == "danil_light_devourer" and not DanilLightDevourerAbilities.can_use_skill_q(current_unit, self):
+		log_message("Недостаточно Зеро для Навыка Q Данила • Пожирателя света (нужно 30 Зеро)!")
+		return
+	if current_unit.id == "sicir":
+		var debt := int(current_unit.get_meta("sicir_debt_stacks", 0))
+		if debt < 4:
+			log_message("Недостаточно Долга (%d/4) для Навыка Q Сицир!" % debt)
+			return
+		if battle_recorder != null:
+			battle_recorder.record_player_action(current_unit, "skill", target)
+		SicirAbilities.execute_skill_q(current_unit, self)
+		unit_updated.emit(current_unit)
+		_waiting_for_player = true
+		turn_started.emit(current_unit)
+		return
 
+	if battle_recorder != null:
+		battle_recorder.record_player_action(current_unit, "skill", target)
 	var costs_sp := true
 	if current_unit.id == ArseniyAbilities.ID and not ArseniyAbilities.skill_q_costs_sp(current_unit):
 		costs_sp = false
@@ -5062,11 +8024,29 @@ func player_skill(target: CombatUnit, extra_targets: Array = []) -> void:
 			costs_sp = false
 	elif current_unit.id == "joan_spirit":
 		costs_sp = false
+	elif current_unit.id == "musienko_light_devourer":
+		costs_sp = false
+	elif current_unit.id == "danil_light_devourer":
+		costs_sp = false
+	elif current_unit.id == "dotseva" and int(current_unit.get_meta("dotseva_fog_turns", 0)) > 0:
+		costs_sp = false
+	elif current_unit.id == "matvey_admin":
+		costs_sp = false
+	elif current_unit.id == "lenskaya_admin":
+		costs_sp = false
+	elif current_unit.id == "rimes_admin":
+		costs_sp = false
 	elif current_unit.id == "dotseva_crimson_tears" and bool(current_unit.get_meta("doceva_tears_zone_active", false)):
 		costs_sp = false
 	elif current_unit.id == "lenskaya_antimatter" and String(current_unit.get_meta("lenskaya_am_stance", "none")) != "none":
 		costs_sp = false
 	elif current_unit.id == "rimes_ascension":
+		costs_sp = false
+	elif current_unit.id == "matvey_sky_guardian" and bool(current_unit.get_meta("enhanced_skill_q_ready", false)):
+		costs_sp = false
+	elif current_unit.id == "kaori_sky_guardian":
+		costs_sp = false
+	elif current_unit.id == "dotseva_sky_guardian":
 		costs_sp = false
 
 	if costs_sp and skill_points < 1:
@@ -5123,12 +8103,14 @@ func player_skill_e(target: CombatUnit) -> void:
 			log_message("Нельзя использовать Навык E: на поле боя нет других живых союзников!")
 			return
 		
+	if battle_recorder != null:
+		battle_recorder.record_player_action(current_unit, "skill_e", target)
 	var costs_sp := 2
 	if current_unit.id == KaoriAbilities.ID and target == (current_unit.get_meta("e_shuriken_target") if current_unit.has_meta("e_shuriken_target") else null):
 		costs_sp = 0
 	elif current_unit.id == "dasha":
 		costs_sp = 2
-	elif current_unit.id == ShojiAbilities.ID:
+	elif current_unit.id == ShojiAbilities.ID or current_unit.id == "rimes_admin":
 		costs_sp = 1
 	elif current_unit.id == "dotseva": # <--- ДОБАВЛЕНО: Доцева в Тумане тратит только 1 ОН
 		var in_fog := int(current_unit.get_meta("dotseva_fog_turns", 0)) > 0
@@ -5180,6 +8162,33 @@ func player_skill_e(target: CombatUnit) -> void:
 		costs_sp = 1 if has_trace_1 else 2
 	elif current_unit.id == "sanguinia":
 		costs_sp = 2
+	elif current_unit.id == "matvey_sky_guardian":
+		if not bool(current_unit.get_meta("memosprites_summoned", false)):
+			log_message("Навык E Матвея недоступен: Духи Памяти не призваны!")
+			return
+		costs_sp = 0
+	elif current_unit.id == "sicir":
+		costs_sp = SicirAbilities.get_skill_e_cost(current_unit, self)
+	elif current_unit.id == "mikhail":
+		if not MikhailAbilities.can_use_skill_e(self):
+			log_message("Навык E Михаила доступен только при активации связи «Предвестники войны» [2] и выше!")
+			return
+		costs_sp = 2
+	elif current_unit.id == "satomi":
+		if not SatomiAbilities.can_use_skill_e(current_unit):
+			log_message("Навык E Сатоми отключён или заблокирован в состоянии «Выброс антиматерии»!")
+			return
+		costs_sp = 0
+	elif current_unit.id == "musienko_light_devourer":
+		if not MusienkoLightDevourerAbilities.can_use_skill_e(current_unit, self):
+			log_message("Недостаточно Зеро для Навыка E Мусиенко • Пожирателя света (нужно 45 Зеро)!")
+			return
+		costs_sp = 0
+	elif current_unit.id == "dotseva_sky_guardian":
+		if skill_points < 2:
+			log_message("Недостаточно ОН!")
+			return
+		costs_sp = 0
 
 	if skill_points < costs_sp:
 		log_message("Недостаточно ОН!")
@@ -5219,14 +8228,25 @@ func player_skill_e(target: CombatUnit) -> void:
 		current_unit.set_meta("inevitable_fall_wrath_skip_tick", true)
 		log_message("Конус «Падение мира неизбежно»: На %s наложен статус «Проявление Гнева» на 3 хода." % current_unit.display_name)
 
+	var _had_beel_curse_e: bool = current_unit != null and int(current_unit.get_meta("beel_curse_e_turns", 0)) > 0
 	action_hit_enemies.clear()
 	set_meta("current_attack_type", "skill_e")
 	_execute_skill_e(current_unit, target)
 	set_meta("current_attack_type", "")
+	if _had_beel_curse_e and current_unit != null:
+		for _be in enemies:
+			if _be != null and _be.is_alive() and _be.id == "beelzebub_devourer":
+				BeelzebubDevourerBoss.trigger_curse_e_counter(_be, current_unit, self)
+				break
 	
 	if not is_rimes:
 		restore_isolation_snapshot()
-		
+
+	if current_unit.id == "matvey_sky_guardian":
+		_waiting_for_player = true
+		turn_started.emit(current_unit)
+		return
+
 	_end_turn(current_unit)
 	if current_unit.id == "naama" and current_unit.get_meta("naama_e4_free_skill", false):
 		current_unit.set_meta("naama_e4_free_skill", false)
@@ -5234,6 +8254,17 @@ func player_skill_e(target: CombatUnit) -> void:
 # НОВАЯ МЕХАНИКА: Добавление ультимейта в моментальную очередь
 func queue_ultimate(unit: CombatUnit) -> void:
 	if not unit.is_ally or not unit.is_alive():
+		return
+	if int(unit.get_meta("beel_starvation_turns", 0)) > 0:
+		log_message("🩸 %s не может использовать Сверхспособность под статусом «Голодание»!" % unit.display_name)
+		return
+	if unit.statuses != null and (unit.statuses.skip_next_turn or unit.statuses.break_status in ["freeze", "imprisonment", "entanglement"]):
+		log_message("⛔ %s не может использовать Сверхспособность под эффектом контроля!" % unit.display_name)
+		return
+	if bool(unit.get_meta("charmed_by_naama", false)):
+		log_message("💋 %s не может использовать Сверхспособность под «Очарованием Наамы»!" % unit.display_name)
+		return
+	if unit in ult_queue or active_ult_unit == unit:
 		return
 	
 	# След 3 Арсения Админа: Если союзник тратит > 200 Энергии на ульту
@@ -5257,11 +8288,22 @@ func queue_ultimate(unit: CombatUnit) -> void:
 	if unit.id == "joan_spirit":
 		var in_spirit: bool = bool(unit.get_meta("joan_spirit_form", false))
 		var wishes: int = int(unit.get_meta("joan_last_wish", 0))
-		var required: int = 8 if in_spirit else 12 # Было 10, стало 8
+		var required: int = 8 if in_spirit else 12
 		if wishes < required:
 			return
+		# Немедленно списываем стаки Желаний при постановке в очередь ульты
+		if not in_spirit:
+			unit.set_meta("joan_last_wish", 0)
+			unit.energy = 0.0
+		else:
+			unit.set_meta("joan_last_wish", maxi(0, wishes - 8))
+			unit.energy = float(unit.get_meta("joan_last_wish", 0))
+		unit_updated.emit(unit)
 		costs_energy = false
 		
+	if unit.id == "satomi" and not SatomiAbilities.can_use_ultimate(unit):
+		log_message("Сверхспособность Сатоми заблокирована в состоянии «Выброс антиматерии»!")
+		return
 	if unit.id == "velzebul":
 		var hearts: int = int(unit.get_meta("velzebul_sinful_hearts", 0))
 		if hearts < 4:
@@ -5312,10 +8354,9 @@ func queue_ultimate(unit: CombatUnit) -> void:
 	if _waiting_for_player:
 		_waiting_for_player = false
 		
-	if not _is_processing_ult_queue:
+	if not _is_processing_ult_queue and not _is_moon_maiden_acting:
 		_process_ult_queue()
 		
-# НОВАЯ МЕХАНИКА: Пошаговая обработка прерываний из очереди Сверхспособностей
 # НОВАЯ МЕХАНИКА: Пошаговая обработка прерываний из очереди Сверхспособностей
 func _process_ult_queue() -> void:
 	if _is_processing_ult_queue:
@@ -5327,9 +8368,12 @@ func _process_ult_queue() -> void:
 		if phase != Phase.RUNNING:
 			ult_queue.clear()
 			_is_processing_ult_queue = false
+			active_ult_unit = null
+			ult_queue_finished.emit()
 			return
 			
 		var unit: CombatUnit = ult_queue.pop_front()
+		active_ult_unit = unit
 		current_attack_action_id += 1
 		log_message("⚡ Активация Сверхспособности %s из очереди!" % unit.display_name)
 		
@@ -5349,7 +8393,15 @@ func _process_ult_queue() -> void:
 			cutin_watchdog -= 0.05
 		
 		# 2. И только ПОТОМ, после кат-сцены — выбор цели (если Сверхспособность требует цели)
-		var requires_target := unit.id in ["arseniy", "pusenkov", "kaori", "shoji", "vika", "rimes", "isaac", "musienko", "valramors", "arseniy_admin", "katarina"] or (unit.id == "lenskaya_antimatter" and String(unit.get_meta("lenskaya_am_ult_choice", "supernova")) == "supernova")
+		var requires_target := unit.id in [
+			"arseniy", "pusenkov", "kaori", "shoji", "vika", "rimes",
+			"isaac", "musienko", "joan", "valramors", "arseniy_admin",
+			"katarina", "isaac_admin", "lenskaya_sky_guardian", "marina",
+			"sara_admin", "naama", "sanguinia", "lenskaya", "velzebul",
+			"dasha", "dasha_admin", "danill", "milena", "dotseva",
+			"dotseva_crimson_tears", "rimes_ascension", "dyad", "pusenkov_sky_guardian",
+			"dotseva_sky_guardian", "naama_light_devourer", "danil_light_devourer", "matvey_admin", "lenskaya_admin", "rimes_admin"
+		] or (unit.id == "lenskaya_antimatter" and String(unit.get_meta("lenskaya_am_ult_choice", "supernova")) == "supernova") or (unit.id == "matvey_sky_guardian" and bool(unit.get_meta("memosprites_summoned", false)))
 		if requires_target and target == null:
 			set_meta("is_selecting_ult_target", true)
 			ult_targeting_requested.emit(unit)
@@ -5357,11 +8409,25 @@ func _process_ult_queue() -> void:
 			while has_meta("is_selecting_ult_target") and get_meta("is_selecting_ult_target"):
 				if not is_inside_tree() or not get_tree():
 					break
-				await get_tree().create_timer(0.1).timeout
+				if get_tree() and not TeamConfig.is_test_mode_battle:
+					await get_tree().create_timer(0.1).timeout
+				else:
+					break
 				
 			if unit.has_meta("ult_target"):
 				target = unit.get_meta("ult_target")
 				unit.remove_meta("ult_target")
+		
+		# Защитная подстраховка: если цель не выбрана, но ультимейт направленный
+		if requires_target and target == null:
+			if unit.id == "dotseva_sky_guardian":
+				target = DotsevaSkyGuardianAbilities.pick_best_ally(unit, self)
+			elif unit.id == "naama_light_devourer":
+				target = NaamaLightDevourerAbilities.pick_best_ult_target(unit, self)
+			else:
+				var fallback_enemies := get_living_enemies()
+				if not fallback_enemies.is_empty():
+					target = fallback_enemies[0]
 		
 		# 3. Выполнение Сверхспособности
 		_execute_ultimate(unit, target)
@@ -5382,17 +8448,23 @@ func _process_ult_queue() -> void:
 		if target:
 			unit_updated.emit(target)
 			
-		if is_inside_tree() and get_tree():
+		if is_inside_tree() and get_tree() and not TeamConfig.is_test_mode_battle:
 			await get_tree().create_timer(0.6).timeout
+		active_ult_unit = null
 		
 	_is_processing_ult_queue = false
+	ult_queue_finished.emit()
+	active_ult_unit = null
 	
-	if current_unit and current_unit.is_ally and phase == Phase.RUNNING:
-		_waiting_for_player = true 
-	
-	# Строка evaluate_feel_my_presence(unit) ОТСЮДА УДАЛЕНА
+	var _is_auto_special_unit: bool = current_unit != null and current_unit.id in ["moon_maiden", "jeff_chorus_event", "sanguinia_prep", "sanguinia_settlement"]
+	if current_unit and current_unit.is_ally and not _is_auto_special_unit and phase == Phase.RUNNING:
+		if current_unit is Memosprite:
+			_waiting_for_player = bool(current_unit.has_meta("ego_ready_for_reality"))
+		else:
+			_waiting_for_player = true 
 	
 	unit_updated.emit(current_unit)
+	ult_queue_finished.emit()
 	
 func player_ultimate(target: CombatUnit = null) -> void:
 	if not can_player_act() or current_unit == null:
@@ -5417,6 +8489,9 @@ func player_ultimate(target: CombatUnit = null) -> void:
 		return
 	if current_unit.id == ArseniyAbilities.ID and not ArseniyAbilities.is_new_development(current_unit):
 		log_message("Сверхспособность доступна только в «Новой разработке»!")
+		return
+	if current_unit.id == "satomi" and not SatomiAbilities.can_use_ultimate(current_unit):
+		log_message("Сверхспособность Сатоми заблокирована в состоянии «Выброс антиматерии»!")
 		return
 	_waiting_for_player = false
 	if costs_energy:
@@ -5727,6 +8802,48 @@ func _execute_basic_attack(attacker: CombatUnit, target: CombatUnit) -> void:
 			RimesAscensionAbilities.execute_basic_attack(attacker, target, self)
 		"sanguinia":
 			SanguiniaAbilities.execute_basic_attack(attacker, target, self)
+		"sara_harbinger":
+			SaraHarbingerAbilities.execute_basic_attack(attacker, target, self)
+		"satomi":
+			if SatomiAbilities.is_in_antimatter_burst(attacker):
+				SatomiAbilities.execute_enhanced_basic(attacker, target, self)
+			else:
+				SatomiAbilities.execute_basic_attack(attacker, target, self)
+		"jeff_light_devourer":
+			if JeffLightDevourerAbilities.has_active_listener(self):
+				JeffLightDevourerAbilities.execute_enhanced_basic(attacker, target, self)
+			else:
+				JeffLightDevourerAbilities.execute_basic_attack(attacker, target, self)
+		"musienko_light_devourer":
+			MusienkoLightDevourerAbilities.execute_basic_attack(attacker, target, self)
+		"naama_light_devourer":
+			NaamaLightDevourerAbilities.execute_basic_attack(attacker, target, self)
+		"danil_light_devourer":
+			DanilLightDevourerAbilities.execute_basic_attack(attacker, target, self)
+		"matvey_sky_guardian":
+			MatveySkyGuardianAbilities.execute_basic_attack(attacker, target, self)
+		"matvey_admin":
+			MatveyAdminAbilities.execute_basic_attack(attacker, target, self)
+		"lenskaya_admin":
+			LenskayaAdminAbilities.execute_basic_attack(attacker, target, self)
+		"rimes_admin":
+			RimesAdminAbilities.execute_basic_attack(attacker, target, self)
+		"kaori_sky_guardian":
+			KaoriSkyGuardianAbilities.execute_basic_attack(attacker, target, self)
+		"pusenkov_sky_guardian":
+			PusenkovSkyGuardianAbilities.execute_basic_attack(attacker, target, self)
+		"dyad":
+			DyadAbilities.execute_basic_attack(attacker, target, self)
+		"sicir":
+			var sicir_col := int(attacker.get_meta("sicir_collector_stacks", 0))
+			if sicir_col >= 1:
+				SicirAbilities.execute_enhanced_basic(attacker, target, self)
+			else:
+				SicirAbilities.execute_basic_attack(attacker, target, self)
+		"mikhail":
+			MikhailAbilities.execute_basic_attack(attacker, target, self)
+		"dotseva_sky_guardian":
+			DotsevaSkyGuardianAbilities.execute_basic_attack(attacker, target, self)
 			
 			
 	finish_attack_action()
@@ -5736,6 +8853,7 @@ func _execute_basic_attack(attacker: CombatUnit, target: CombatUnit) -> void:
 		if jeff and jeff.is_alive() and jeff.get_meta("jeff_make_noise_active", false):
 			jeff.set_meta("jeff_make_noise_active", false)
 			JeffAbilities.trigger_talent_fua(jeff, target, self)
+	_on_basic_attack_completed(attacker)
 	finish_attack_recording(attacker)
 		
 func _execute_skill(attacker: CombatUnit, target: CombatUnit, extra_targets: Array = []) -> void:
@@ -5921,18 +9039,11 @@ func _execute_skill(attacker: CombatUnit, target: CombatUnit, extra_targets: Arr
 		# Внутри _execute_skill() -> match attacker.id -> "dotseva":
 		# Внутри _execute_skill() -> match attacker.id:
 		"dotseva":
-			if target == null or target.is_ally:
-				log_message("Выберите врага!")
-				return
-				
-			# Кэшируем соседей до нанесения урона
-			var adjacent := get_adjacent_enemies(target)
-			
 			var in_fog := int(attacker.get_meta("dotseva_fog_turns", 0)) > 0
 			var stacks := int(attacker.get_meta("dotseva_calibration_stacks", 0))
 			
 			if in_fog:
-				# Усиленный навык Q (1 ОН): наносит всем (Калибровка * 10)% СА + 250
+				# Усиленный навык Q (1 ОН): наносит всем (Калибровка * 10)% СА + 350
 				var mult := (float(stacks) * 10.0) / 100.0
 				var living := get_living_enemies()
 				var hit_count := 0
@@ -5953,7 +9064,18 @@ func _execute_skill(attacker: CombatUnit, target: CombatUnit, extra_targets: Arr
 					log_message("След Доцевой: получено +%d стаков Калибровки за %d пораженных целей." % [hit_count, hit_count])
 					
 				gain_energy_with_err(attacker, 30.0)
+				log_message("🔷 Усиленный Навык Q: Доцева нанесла урон всем врагам в Тумане.")
 			else:
+				if target == null or target.is_ally:
+					var living := get_living_enemies()
+					if not living.is_empty():
+						target = living[0]
+					else:
+						log_message("Выберите врага!")
+						return
+						
+				# Кэшируем соседей до нанесения урона
+				var adjacent := get_adjacent_enemies(target)
 				# ИСПРАВЛЕНО: Обычный навык Q (1 ОН): 165% СА + 300 центру, 80% СА + 50 соседям
 				
 				# Центр (выбранный противник)
@@ -6050,6 +9172,38 @@ func _execute_skill(attacker: CombatUnit, target: CombatUnit, extra_targets: Arr
 			RimesAscensionAbilities.execute_skill_q(attacker, self)
 		"sanguinia":
 			SanguiniaAbilities.execute_skill_q(attacker, target, self)
+		"sara_harbinger":
+			SaraHarbingerAbilities.execute_skill_q(attacker, self)
+		"satomi":
+			SatomiAbilities.execute_skill_q(attacker, self)
+		"jeff_light_devourer":
+			JeffLightDevourerAbilities.execute_skill_q(attacker, target, self)
+		"musienko_light_devourer":
+			MusienkoLightDevourerAbilities.execute_skill_q(attacker, target, self)
+		"naama_light_devourer":
+			NaamaLightDevourerAbilities.execute_skill_q(attacker, target, self)
+		"danil_light_devourer":
+			DanilLightDevourerAbilities.execute_skill_q(attacker, target, self)
+		"matvey_sky_guardian":
+			MatveySkyGuardianAbilities.execute_skill_q(attacker, target, self)
+		"matvey_admin":
+			MatveyAdminAbilities.execute_skill_q(attacker, target, self)
+		"lenskaya_admin":
+			LenskayaAdminAbilities.execute_skill_q(attacker, self)
+		"rimes_admin":
+			RimesAdminAbilities.execute_skill_q(attacker, target, self)
+		"kaori_sky_guardian":
+			KaoriSkyGuardianAbilities.execute_skill_q(attacker, target, self)
+		"pusenkov_sky_guardian":
+			PusenkovSkyGuardianAbilities.execute_skill_q(attacker, target, self)
+		"dyad":
+			DyadAbilities.execute_skill_q(attacker, self)
+		"sicir":
+			SicirAbilities.execute_skill_q(attacker, self)
+		"mikhail":
+			MikhailAbilities.execute_skill_q(attacker, target, self)
+		"dotseva_sky_guardian":
+			DotsevaSkyGuardianAbilities.execute_skill_q(attacker, target, self)
 	if attacker != null and attacker.has_meta("velzebul_seal_proc_action"):
 		attacker.remove_meta("velzebul_seal_proc_action")
 	finish_attack_action()
@@ -6063,6 +9217,7 @@ func _execute_skill_e(attacker: CombatUnit, target: CombatUnit) -> void:
 			return
 
 	current_attack_action_id += 1
+	_last_attacker = attacker
 	start_attack_recording(attacker)
 	start_attack_action()
 	if attacker != null:
@@ -6174,6 +9329,7 @@ func _execute_skill_e(attacker: CombatUnit, target: CombatUnit) -> void:
 				var current_turns_t := int(target.get_meta("shoji_burn_turns", 0))
 				target.set_meta("shoji_burn_stacks", 1)
 				target.set_meta("shoji_burn_turns", maxi(current_turns_t, 3))
+				notify_debuff_applied(target, attacker)
 				log_message("%s получил Горение Сёдзи на 3 хода." % target.display_name)
 			
 			# Наложение Горения на соседей (Базовый шанс 100%)
@@ -6187,6 +9343,7 @@ func _execute_skill_e(attacker: CombatUnit, target: CombatUnit) -> void:
 						var current_turns_a := int(adj.get_meta("shoji_burn_turns", 0))
 						adj.set_meta("shoji_burn_stacks", 1)
 						adj.set_meta("shoji_burn_turns", maxi(current_turns_a, 3))
+						notify_debuff_applied(adj, attacker)
 						log_message("Сосед %s получил Горение Сёдзи на 3 хода." % adj.display_name)
 			gain_energy_with_err(attacker, 15.0)
 		"dasha":
@@ -6342,17 +9499,61 @@ func _execute_skill_e(attacker: CombatUnit, target: CombatUnit) -> void:
 			RimesAscensionAbilities.execute_skill_e(attacker, self)
 		"sanguinia":
 			SanguiniaAbilities.execute_skill_e(attacker, target, self)
+		"sara_harbinger":
+			SaraHarbingerAbilities.execute_skill_e(attacker, self, target)
+		"satomi":
+			SatomiAbilities.execute_skill_e(attacker, self)
+		"jeff_light_devourer":
+			JeffLightDevourerAbilities.execute_skill_e(attacker, self)
+		"musienko_light_devourer":
+			MusienkoLightDevourerAbilities.execute_skill_e(attacker, target, self)
+		"naama_light_devourer":
+			NaamaLightDevourerAbilities.execute_skill_e(attacker, target, self)
+		"danil_light_devourer":
+			DanilLightDevourerAbilities.execute_skill_e(attacker, target, self)
+		"matvey_sky_guardian":
+			MatveySkyGuardianAbilities.execute_skill_e(attacker, self)
+		"matvey_admin":
+			MatveyAdminAbilities.execute_skill_e(attacker, self)
+		"lenskaya_admin":
+			LenskayaAdminAbilities.execute_skill_e(attacker, self)
+		"rimes_admin":
+			RimesAdminAbilities.execute_skill_e(attacker, target, self)
+		"kaori_sky_guardian":
+			KaoriSkyGuardianAbilities.execute_skill_e(attacker, self)
+		"pusenkov_sky_guardian":
+			PusenkovSkyGuardianAbilities.execute_skill_e(attacker, self)
+		"dyad":
+			DyadAbilities.execute_skill_e(attacker, self)
+		"sicir":
+			SicirAbilities.execute_skill_e(attacker, self)
+		"mikhail":
+			MikhailAbilities.execute_skill_e(attacker, target, self)
+		"dotseva_sky_guardian":
+			DotsevaSkyGuardianAbilities.execute_skill_e(attacker, self)
 	if attacker != null and attacker.has_meta("is_casting_skill_e"):
 		attacker.remove_meta("is_casting_skill_e")
+	if candy_party_level == 4 and attacker != null and attacker.is_ally:
+		CandyPartyManager.on_skill_e_used(self, attacker)
 	finish_attack_action()
 	finish_attack_recording(attacker)
 			
 func _execute_ultimate(attacker: CombatUnit, target: CombatUnit) -> void:
+	if battle_recorder != null and attacker != null and attacker.is_ally:
+		battle_recorder.record_player_action(attacker, "ultimate", target)
+	SicirAbilities.on_ally_ultimate_used(attacker, self)
 	start_attack_recording(attacker)
 	start_attack_action()
 	set_meta("current_action_key", "ultimate") # ДОБАВЛЕНО: Фиксируем каст ультимейта на менеджере
 	attacker.set_meta("is_casting_ultimate", true)
 	_last_attacker = attacker
+
+	# Вельзевул • Пожиратель Света: Сверхспособность НЕ-Памяти восстанавливает +7% Насыщения и даёт +1 Желание
+	if attacker != null and attacker.is_ally and attacker.path != CombatConstants.Path.REMEMBRANCE:
+		if beel_satiety_active:
+			modify_beelzebub_satiety(7.0, "Сверхспособность %s" % attacker.display_name)
+		if moon_prayer_unlocked and not moon_prayer_scripted_locked:
+			add_moon_prayer_charge(1, "Сверхспособность %s" % attacker.display_name)
 
 	# Хор Человечества: +1 заряд за применение Сверхспособности
 	if chorus_unlocked and attacker.is_ally:
@@ -6420,11 +9621,16 @@ func _execute_ultimate(attacker: CombatUnit, target: CombatUnit) -> void:
 		log_message("Конус «Первые минуты войны»: %s восстановил 20%% макс. ХП (%d) после Сверхспособности." % [attacker.display_name, int(heal_amt)])
 	
 	# --- СЕТ ИССЛЕДОВАТЕЛЯ БУДУЩЕГО (4ч) ---
+	# Срабатывает при Сверхспособности типа [Поддержка] (НЕ [Усиление]!) или выборе другого союзника целью,
+	# а также для командных щитовиков/хилеров (Данилл, Джефф).
 	if attacker.is_ally and attacker.has_meta("set_bereft_future_4"):
+		var ult_type: String = get_action_type(attacker, "ultimate")
 		var targets_ally: bool = false
-		if target != null and target.is_ally and target != attacker:
+		if ult_type == "support":
 			targets_ally = true
-		elif attacker.id in ["danill", "milena", "jeff", "sara_admin"]:
+		elif target != null and target.is_ally and target != attacker:
+			targets_ally = true
+		elif attacker.id in ["danill", "jeff", "rimes_admin"]:
 			targets_ally = true
 			
 		if targets_ally:
@@ -6502,7 +9708,7 @@ func _execute_ultimate(attacker: CombatUnit, target: CombatUnit) -> void:
 
 	# Конус «Повреждённое сохранение»: использование Сверхспособности на союзнике даёт статус «Погружение» на 3 хода
 	if attacker.get_meta("light_cone_id", "") == "corrupted_save":
-		var targets_ally: bool = (target != null and target.is_ally) or attacker.id in ["danill", "milena", "jeff", "sara_admin", "sara"]
+		var targets_ally: bool = (target != null and target.is_ally) or get_action_type(attacker, "ultimate") == "support" or attacker.id in ["danill", "milena", "jeff", "sara_admin", "sara", "dotseva_sky_guardian", "naama_light_devourer"]
 		if targets_ally:
 			attacker.set_meta("immersion_turns", 3)
 			attacker.set_meta("immersion_skip_tick", true)
@@ -6513,6 +9719,30 @@ func _execute_ultimate(attacker: CombatUnit, target: CombatUnit) -> void:
 		attacker.set_meta("refactoring_turns", 3)
 		attacker.set_meta("refactoring_skip_tick", true)
 		log_message("⚙ Конус «Момент, когда падают сервера»: %s получил статус «Рефакторинг» на 3 хода!" % attacker.display_name)
+
+	# Конус «Общение, в которое я верила»: после Сверхспособности активирует статус «Новая жизнь»
+	if attacker.get_meta("light_cone_id", "") == "communication_i_believed_in":
+		attacker.set_meta("new_life_active", true)
+		attacker.set_meta("new_life_basic_count", 0)
+		log_message("⚡ Конус «Общение, в которое я верила»: %s активировал статус «Новая жизнь» (2 базовые атаки -> продвижение 50%%)!" % attacker.display_name)
+		unit_updated.emit(attacker)
+
+	# Конус «Беспечные деньки»: бафф СА всех союзников на 20% на 1 ход
+	if attacker.get_meta("light_cone_id", "") == "carefree_days":
+		for ally in allies:
+			if ally != null and ally.is_alive():
+				ally.set_meta("carefree_days_team_atk_turns", 1)
+				ally.set_meta("carefree_days_team_atk_buff", 0.20)
+				ally.set_meta("carefree_days_team_atk_skip_tick", ally == attacker or ally == current_unit)
+		log_message("🕊 Конус «Беспечные деньки»: %s применил Сверхспособность! СА всех союзников повышена на +20%% на 1 ход." % attacker.display_name)
+
+	# Конус «Неугасающая звезда»: смена статуса «День» на «Ночь» после первого применения Сверхспособности
+	if attacker.get_meta("light_cone_id", "") == "unfading_star":
+		if String(attacker.get_meta("unfading_star_mode", "")) == "day":
+			attacker.set_meta("unfading_star_mode", "night")
+			attacker.remove_speed_modifier(0.14, 0.0)
+			action_order_changed.emit()
+			log_message("⭐ Конус «Неугасающая звезда»: %s впервые применил Сверхспособность! Статус «День» сменился на «Ночь» (Урон пробития и суперпробития владельца и духа памяти +15%% до конца боя)." % attacker.display_name)
 	
 	# --- СЕТЫ РЕЛИКВИЙ ПРИ АКТИВАЦИИ СВЕРХСПОСОБНОСТИ ---
 	
@@ -6621,6 +9851,7 @@ func _execute_ultimate(attacker: CombatUnit, target: CombatUnit) -> void:
 					var current_turns := int(enemy.get_meta("shoji_burn_turns", 0))
 					enemy.set_meta("shoji_burn_stacks", 1)
 					enemy.set_meta("shoji_burn_turns", maxi(current_turns, 2))
+					notify_debuff_applied(enemy, attacker)
 					log_message("%s получил Горение Сёдзи на 2 хода." % enemy.display_name)
 				
 				# 3. Наносим прямой урон Сверхспособности Сёдзи
@@ -6753,23 +9984,59 @@ func _execute_ultimate(attacker: CombatUnit, target: CombatUnit) -> void:
 						
 			gain_energy_with_err(attacker, 5.0)
 		"naama":
-			NaamaAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				NaamaAbilities.execute_ultimate(attacker, target, self)
 		"lenskaya":
-			LenskayaAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				LenskayaAbilities.execute_ultimate(attacker, target, self)
 		"rimes":
-			RimesAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				RimesAbilities.execute_ultimate(attacker, target, self)
 		"isaac":
-			IsaacAbilities.execute_ultimate(attacker, target, self)
+			if target == null:
+				var living_allies := get_living_allies()
+				target = living_allies[0] if not living_allies.is_empty() else attacker
+			if target != null:
+				IsaacAbilities.execute_ultimate(attacker, target, self)
 		"keloist":
-			KeloistAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				KeloistAbilities.execute_ultimate(attacker, target, self)
 		"musienko":
-			MusienkoAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				MusienkoAbilities.execute_ultimate(attacker, target, self)
 		"joan":
-			JoanAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				JoanAbilities.execute_ultimate(attacker, target, self)
 		"jeff":
-			JeffAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				JeffAbilities.execute_ultimate(attacker, target, self)
 		"valramors":
-			ValramorsAbilities.execute_ultimate(attacker, target, self)
+			if target == null or target.is_ally:
+				var living := get_living_enemies()
+				target = living[0] if not living.is_empty() else null
+			if target != null:
+				ValramorsAbilities.execute_ultimate(attacker, target, self)
 		"joan_spirit":
 			JoanSpiritAbilities.execute_ultimate(attacker, self)
 		"isaac_admin":
@@ -6810,6 +10077,42 @@ func _execute_ultimate(attacker: CombatUnit, target: CombatUnit) -> void:
 			RimesAscensionAbilities.execute_ultimate(attacker, self)
 		"sanguinia":
 			SanguiniaAbilities.execute_ultimate(attacker, self)
+		"sara_harbinger":
+			SaraHarbingerAbilities.execute_ultimate(attacker, self)
+		"satomi":
+			SatomiAbilities.execute_ultimate(attacker, self)
+		"jeff_light_devourer":
+			JeffLightDevourerAbilities.execute_ultimate(attacker, self)
+		"musienko_light_devourer":
+			MusienkoLightDevourerAbilities.execute_ultimate(attacker, target, self)
+		"naama_light_devourer":
+			NaamaLightDevourerAbilities.execute_ultimate(attacker, target, self)
+		"danil_light_devourer":
+			DanilLightDevourerAbilities.execute_ultimate(attacker, target, self)
+		"matvey_sky_guardian":
+			MatveySkyGuardianAbilities.execute_ultimate(attacker, target, self)
+		"matvey_admin":
+			MatveyAdminAbilities.execute_ultimate(attacker, target, self)
+		"lenskaya_admin":
+			LenskayaAdminAbilities.execute_ultimate(attacker, self)
+		"rimes_admin":
+			RimesAdminAbilities.execute_ultimate(attacker, target, self)
+			gain_energy_with_err(attacker, 5.0)
+		"kaori_sky_guardian":
+			KaoriSkyGuardianAbilities.execute_ultimate(attacker, self)
+		"pusenkov_sky_guardian":
+			PusenkovSkyGuardianAbilities.execute_ultimate(attacker, target, self)
+		"dyad":
+			if attacker.has_meta("dyad_ult_already_executed"):
+				attacker.remove_meta("dyad_ult_already_executed")
+			else:
+				DyadAbilities.execute_ultimate(attacker, target, self)
+		"sicir":
+			SicirAbilities.execute_ultimate(attacker, self)
+		"mikhail":
+			MikhailAbilities.execute_ultimate(attacker, self)
+		"dotseva_sky_guardian":
+			DotsevaSkyGuardianAbilities.execute_ultimate(attacker, target, self)
 	if attacker.get_meta("light_cone_id", "") == "history_soaked_in_blood":
 		attacker.remove_meta("blood_soaked_hit_targets")
 		if bool(attacker.get_meta("blood_soaked_ult_triggered", false)):
@@ -6850,7 +10153,24 @@ func _spend_skill_points(amount: int) -> void:
 	skill_points_changed.emit(skill_points)
 
 func get_action_preview() -> Array:
-	return ActionValueSystem.preview_turn_order(get_all_units(), 10)
+	var living: Array[CombatUnit] = []
+	var active_u: CombatUnit = current_unit if phase == Phase.RUNNING else null
+
+	for u in get_all_units():
+		if u != null and u.is_alive() and not bool(u.get_meta("hide_from_action_order", false)):
+			if not living.has(u):
+				living.append(u)
+
+	living.sort_custom(func(a: CombatUnit, b: CombatUnit) -> bool:
+		var av_a: float = (0.0 if a.has_meta("sanguinia_extra_turn_after_current") else a.base_action_value) if a == active_u else a.action_value
+		var av_b: float = (0.0 if b.has_meta("sanguinia_extra_turn_after_current") else b.base_action_value) if b == active_u else b.action_value
+		if absf(av_a - av_b) < 0.001:
+			if a.is_ally != b.is_ally:
+				return a.is_ally
+		return av_a < av_b
+	)
+
+	return living
 
 func get_extra_crit_dmg(attacker: CombatUnit) -> float:
 	if attacker.is_ally:
@@ -6938,14 +10258,22 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		var act_type := get_action_type(attacker, cur_action_key, tag_override)
 		var target_to_debuff := target
 		
-		# Если атака бьет по площади, находим врага с наибольшим текущим ХП
+		# Если атака бьет по площади, находим цель с наибольшим текущим ХП (под Голоданием — среди поражаемых союзников!)
 		if act_type == "blast" or act_type == "group" or act_type == "bounce":
-			var living := get_living_enemies()
-			var highest_hp: float = 0.0
-			for enemy in living:
-				if enemy.is_alive() and enemy.stats.hp > highest_hp:
-					highest_hp = enemy.stats.hp
-					target_to_debuff = enemy
+			if bool(get_meta("is_starvation_basic", false)) and target != null and target.is_ally:
+				var hit_allies: Array[CombatUnit] = get_blast_targets(target)
+				var highest_ally_hp: float = 0.0
+				for ha in hit_allies:
+					if ha != null and ha.is_alive() and ha != attacker and ha.stats.hp > highest_ally_hp:
+						highest_ally_hp = ha.stats.hp
+						target_to_debuff = ha
+			else:
+				var living := get_living_enemies()
+				var highest_hp: float = 0.0
+				for enemy in living:
+					if enemy.is_alive() and enemy.stats.hp > highest_hp:
+						highest_hp = enemy.stats.hp
+						target_to_debuff = enemy
 					
 		if target_to_debuff:
 			var valramors := get_valramors_unit()
@@ -6959,7 +10287,7 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 			else:
 				log_message("💨 Промах! «Передача порчи» на %s не наложилась перед ударом из-за сопротивления." % target_to_debuff.display_name)
 
-	var is_fua: bool = (tag_override == "Бонус-атака" or tag_override == "FollowUp" or tag_override == "dotseva_fua" or tag_override == "lenskaya_fua" or tag_override == "lenskaya_true_fua" or tag_override == "debtor_proc" or tag_override == "sanguinia_true_fua" or bool(get_meta("is_sanguinia_guest_fua", false)))
+	var is_fua: bool = (tag_override == "Бонус-атака" or tag_override == "FollowUp" or tag_override == "sicir_kneecap_fua" or tag_override == "sicir_talent_fua" or tag_override.ends_with("_fua") or tag_override == "dotseva_fua" or tag_override == "lenskaya_fua" or tag_override == "lenskaya_true_fua" or tag_override == "debtor_proc" or tag_override == "sanguinia_true_fua" or bool(get_meta("is_sanguinia_guest_fua", false)))
 	
 	# --- 1. РАСЧЕТ БАЗОВОГО УРОНА ---
 	# Базовый урон = Множитель способности * Характеристика + Дополнительный урон
@@ -7000,6 +10328,11 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	if attacker.id == "vika" and attacker.has_meta("vika_e_atk_buff"):
 		vika_flat = float(attacker.get_meta("vika_e_atk_buff", 0.0))
 	
+	var pusenkov_sg := get_pusenkov_sky_guardian_unit()
+	if pusenkov_sg != null and pusenkov_sg.is_alive() and attacker.is_ally:
+		if int(pusenkov_sg.get_meta("pusenkov_gleam_of_dreams_turns", 0)) > 0:
+			extra_atk_flat += pusenkov_sg.stats.atk * 0.15 + 220.0
+	
 	var valramors_debuff_pct: float = 0.0
 	if attacker != null and attacker.has_meta("valramors_talent_turns") and int(attacker.get_meta("valramors_talent_turns", 0)) > 0:
 		valramors_debuff_pct = -0.15
@@ -7030,6 +10363,20 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		var gold_stacks: int = int(js_unit.get_meta("joan_gold_remnants", 0))
 		stat_multiplier += float(gold_stacks) * 0.04
 
+	# Талант Михаила: +2% СА за каждый уровень Лидерства
+	if attacker != null and attacker.has_meta("mikhail_leadership_stacks"):
+		var l_st: int = int(attacker.get_meta("mikhail_leadership_stacks", 0))
+		if l_st > 0:
+			stat_multiplier += float(l_st) * 0.02
+
+	# Конус «Течение крови»: +5% СА за стак бонус-атак (макс 14)
+	if attacker != null and attacker.has_meta("flow_of_blood_atk_pct"):
+		stat_multiplier += float(attacker.get_meta("flow_of_blood_atk_pct", 0.0))
+
+	# Звёздный проводник Матвей • Хранитель небес: СА всех духов памяти +30% ([2]) / +45% ([3])
+	if attacker is Memosprite and get_radiance_count() >= 2 and get_chosen_star_guide() == "matvey_sky_guardian":
+		stat_multiplier += 0.45 if get_radiance_count() >= 3 else 0.30
+
 	# Планарный сет: Сияющий Детройт (+12% СА если Скорость >= 120)
 	if attacker.has_meta("has_set_detroit") and attacker.stats.get_effective_spd() >= 120.0:
 		stat_multiplier += 0.12
@@ -7059,6 +10406,8 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	# Бафф статуса «Пылающее солнце» (+40% СА)
 	if attacker.has_meta("blazing_sun_turns") and int(attacker.get_meta("blazing_sun_turns", 0)) > 0:
 		stat_multiplier += 0.40
+	if attacker != null and int(attacker.get_meta("jeff_caress_atk_turns", 0)) > 0:
+		stat_multiplier += 0.20 * float(clampi(int(attacker.get_meta("jeff_caress_atk_stacks", 0)), 0, 2))
 
 	# Бафф Таланта Сёдзи (+50% СА на 2 хода при сбросе 90 Векторов)
 	if attacker.has_meta("shoji_swan_atk_turns") and int(attacker.get_meta("shoji_swan_atk_turns", 0)) > 0:
@@ -7079,6 +10428,10 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	# Бафф Силы Атаки команды от Навыка E «Хранитель Ничто»
 	if attacker.has_meta("lenskaya_am_team_atk_turns") and int(attacker.get_meta("lenskaya_am_team_atk_turns", 0)) > 0:
 		extra_atk_flat += float(attacker.get_meta("lenskaya_am_team_atk_boost", 0.0))
+		
+	# Бафф Силы Атаки команды от светового конуса «Беспечные деньки» (+20% на 1 ход)
+	if attacker.has_meta("carefree_days_team_atk_turns") and int(attacker.get_meta("carefree_days_team_atk_turns", 0)) > 0:
+		stat_multiplier += float(attacker.get_meta("carefree_days_team_atk_buff", 0.20))
 		
 	# Бафф Силы Атаки союзникам Антиматерии от Следа 3 Вельзевул (+10% за каждое сердце, макс +40%)
 	var velz_t3_unit := get_velzebul_unit()
@@ -7144,6 +10497,22 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		if MarinaSkyGuardianAbilities.is_in_skill_q_link(attacker, marina_sg_unit, self):
 			crit_rate_sum += float(marina_sg_unit.get_meta("marina_sk_link_crit_rate", 0.0))
 
+	# Сара • Предвестница войны: Эйдолон 1 (+20% КШ другим союзникам при 30 стаках Погружения)
+	var sara_h_cr_u := get_sara_harbinger_unit()
+	if sara_h_cr_u and sara_h_cr_u.is_alive() and sara_h_cr_u.eidolon >= 1:
+		if int(sara_h_cr_u.get_meta("sara_immersion_stacks", 0)) >= 30:
+			if attacker != null and attacker.is_ally and attacker != sara_h_cr_u and attacker.id != "sara_harbinger":
+				crit_rate_sum += 0.20
+
+	var s_chk := get_sicir_unit()
+	if attacker == s_chk and s_chk != null and s_chk.is_alive() and SicirAbilities.is_zone_active(s_chk) and s_chk.eidolon >= 2:
+		crit_rate_sum += 0.60
+
+	if attacker != null and attacker.id == "musienko_light_devourer":
+		MusienkoLightDevourerAbilities.sync_dynamic_auras(attacker, self)
+		if attacker.eidolon >= 2:
+			crit_rate_sum += MusienkoLightDevourerAbilities.get_e2_crit_rate_bonus(attacker)
+
 	var base_damage: float = mult * final_scaling_stat + flat_additional_damage
 	if base_damage_override >= 0.0:
 		base_damage = base_damage_override
@@ -7154,23 +10523,60 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		attack_element = int(attacker.get_meta("current_attack_element"))
 	
 	var elem_dmg_bonus: float = 0.0
+	var owner_unit: CombatUnit = (attacker as Memosprite).owner if attacker is Memosprite else null
 	match attack_element:
 		CombatConstants.Element.PHYSICAL:
 			elem_dmg_bonus = float(attacker.get_meta("relic_phys_dmg_bonus", 0.0))
+			if elem_dmg_bonus == 0.0 and owner_unit != null:
+				elem_dmg_bonus = float(owner_unit.get_meta("relic_phys_dmg_bonus", 0.0))
 		CombatConstants.Element.QUANTUM:
 			elem_dmg_bonus = float(attacker.get_meta("relic_quantum_dmg_bonus", 0.0))
+			if elem_dmg_bonus == 0.0 and owner_unit != null:
+				elem_dmg_bonus = float(owner_unit.get_meta("relic_quantum_dmg_bonus", 0.0))
 		CombatConstants.Element.ICE:
 			elem_dmg_bonus = float(attacker.get_meta("relic_ice_dmg_bonus", 0.0))
+			if elem_dmg_bonus == 0.0 and owner_unit != null:
+				elem_dmg_bonus = float(owner_unit.get_meta("relic_ice_dmg_bonus", 0.0))
 		CombatConstants.Element.FIRE:
 			elem_dmg_bonus = float(attacker.get_meta("relic_fire_dmg_bonus", 0.0))
+			if elem_dmg_bonus == 0.0 and owner_unit != null:
+				elem_dmg_bonus = float(owner_unit.get_meta("relic_fire_dmg_bonus", 0.0))
 		CombatConstants.Element.WIND:
 			elem_dmg_bonus = float(attacker.get_meta("relic_wind_dmg_bonus", 0.0))
+			if elem_dmg_bonus == 0.0 and owner_unit != null:
+				elem_dmg_bonus = float(owner_unit.get_meta("relic_wind_dmg_bonus", 0.0))
 		CombatConstants.Element.LIGHTNING:
 			elem_dmg_bonus = float(attacker.get_meta("relic_lightning_dmg_bonus", 0.0))
+			if elem_dmg_bonus == 0.0 and owner_unit != null:
+				elem_dmg_bonus = float(owner_unit.get_meta("relic_lightning_dmg_bonus", 0.0))
 		CombatConstants.Element.IMAGINARY:
 			elem_dmg_bonus = float(attacker.get_meta("relic_imaginary_dmg_bonus", 0.0))
+			if elem_dmg_bonus == 0.0 and owner_unit != null:
+				elem_dmg_bonus = float(owner_unit.get_meta("relic_imaginary_dmg_bonus", 0.0))
 
 	var dmg_boost_sum: float = attacker.stats.damage_bonus + elem_dmg_bonus + element_bonus + extra_damage_bonus
+	if int(attacker.get_meta("naama_ld_non_ld_dmg_turns", 0)) > 0:
+		dmg_boost_sum += 0.30
+	if int(attacker.get_meta("naama_ld_e1_turns", 0)) > 0:
+		dmg_boost_sum += 0.50
+	if int(attacker.get_meta("naama_ld_trace3_dmg_turns", 0)) > 0:
+		dmg_boost_sum += 0.30
+	var sg_id: String = get_chosen_star_guide()
+	if sg_id != "":
+		var sg_has_candy := false
+		for ally in allies:
+			if ally != null and ally.is_alive() and ally.id == sg_id and ally.get_meta("light_cone_id", "") == "my_favorite_candy":
+				sg_has_candy = true
+				break
+		if sg_has_candy:
+			var is_remembrance_attacker := false
+			if attacker is Memosprite:
+				var m_owner: CombatUnit = (attacker as Memosprite).owner
+				is_remembrance_attacker = m_owner != null and m_owner.path == CombatConstants.Path.REMEMBRANCE
+			elif attacker.path == CombatConstants.Path.REMEMBRANCE:
+				is_remembrance_attacker = true
+			if is_remembrance_attacker:
+				dmg_boost_sum += 0.30
 	if attacker is Memosprite:
 		if get_radiance_count() >= 2 and get_chosen_star_guide() == "marina_sky_guardian":
 			dmg_boost_sum += 0.30 if get_radiance_count() >= 3 else 0.20
@@ -7181,20 +10587,46 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 			if t3_st > 0:
 				dmg_boost_sum += float(t3_st) * 0.05
 	
-	# Талант Раймса • Восхождение: +20% наносимого урона за стак (до 3 раз) для Раймса и Лап
+	# Бафф умения «Тучи прочь» (+80% наносимого урона)
+	if attacker != null and attacker.has_meta("clouds_away_dmg_buff_turns") and int(attacker.get_meta("clouds_away_dmg_buff_turns", 0)) > 0:
+		dmg_boost_sum += float(attacker.get_meta("clouds_away_dmg_buff_val", 0.80))
+
+	# Эйдолон 1 Матвея: когда активен Хикари, урон всех союзников и их духов +30%
+	var matvey_e1_ref := MatveySkyGuardianAbilities.get_matvey_unit(self)
+	if matvey_e1_ref and matvey_e1_ref.is_alive() and matvey_e1_ref.eidolon >= 1 and attacker != null and attacker.is_ally:
+		if String(matvey_e1_ref.get_meta("active_memosprite", "rimes")) == "hikari":
+			dmg_boost_sum += 0.30
+
+	# Талант Раймса • Восхождение: +15% наносимого урона за стак (до 3 раз) для Раймса и Лап
 	var rimes_asc_dmg_u := get_rimes_ascension_unit()
 	if rimes_asc_dmg_u and rimes_asc_dmg_u.is_alive():
 		var is_rimes_or_paws := (attacker == rimes_asc_dmg_u) or (attacker is Memosprite and (attacker as Memosprite).owner == rimes_asc_dmg_u)
 		if is_rimes_or_paws:
 			var t_stacks: int = int(rimes_asc_dmg_u.get_meta("talent_dmg_stacks", 0))
 			if t_stacks > 0:
-				dmg_boost_sum += float(t_stacks) * 0.20
+				dmg_boost_sum += float(t_stacks) * 0.15
 	
 	# Конус «Нити мнемы»: +8% наносимого урона за каждый стак Почитания памяти (макс 4)
 	if attacker.has_meta("mnema_reverence_stacks"):
 		var mnema_stk := int(attacker.get_meta("mnema_reverence_stacks", 0))
 		if mnema_stk > 0:
 			dmg_boost_sum += float(mnema_stk) * 0.08
+
+	# Сара • Предвестница войны: Базовая/Усиленная базовая +5% за стак Таланта (макс 10)
+	if attacker != null and attacker.id == "sara_harbinger":
+		var cur_a_key := String(get_meta("current_attack_type", ""))
+		if tag_override in ["Basic", "basic", "EnhancedBasic", "enhanced_basic"] or cur_a_key in ["basic", "enhanced_basic"]:
+			var b_stacks := int(attacker.get_meta("sara_basic_talent_stacks", 0))
+			if b_stacks > 0:
+				dmg_boost_sum += float(b_stacks) * 0.05
+		# Талант «Погружение»: +1.5% наносимого урона за каждый уровень (макс 30)
+		var imm_st := int(attacker.get_meta("sara_immersion_stacks", 0))
+		if imm_st > 0:
+			dmg_boost_sum += float(imm_st) * 0.015
+
+	# Эйдолон 2 Михаила: +10% урона по противникам с ослаблениями
+	if attacker != null and attacker.id == "mikhail" and attacker.eidolon >= 2 and target != null and get_unit_debuff_count(target) > 0:
+		dmg_boost_sum += 0.10
 	
 	var final_is_ultimate: bool = is_ultimate or (get_meta("current_action_key", "") == "ultimate")
 	# --- СВЕТОВЫЕ КОНУСЫ: БАФФЫ НАНОСИМОГО УРОНА ---
@@ -7250,6 +10682,21 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		dmg_boost_sum += 0.20
 	
 	
+	# Конус «Течение крови»: Урон Базовой и Усиленной Базовой атаки по целям с пониженной СА +60%
+	if lc_equipped == "flow_of_blood":
+		var is_basic_attack: bool = (tag_override == "Basic" or tag_override == "basic" or tag_override == "EnhancedBasic" or tag_override == "enhanced_basic" or cur_act_key == "basic" or cur_act_key == "enhanced_basic")
+		if is_basic_attack and not final_is_ultimate and not is_fua:
+			var has_atk_reduction: bool = false
+			if target != null:
+				if target.statuses != null and target.statuses.atk_buff_percent < 0.0:
+					has_atk_reduction = true
+				elif int(target.get_meta("sicir_zone_atk_debuff_count", 0)) > 0:
+					has_atk_reduction = true
+				elif target.has_meta("atk_reduction") or target.has_meta("atk_down"):
+					has_atk_reduction = true
+			if has_atk_reduction:
+				dmg_boost_sum += 0.60
+
 	# Палящий взор: +30% урона следующего Навыка Е
 	if attacker.get_meta("light_cone_id", "") == "scorching_gaze":
 		var cur_atk_type := String(get_meta("current_attack_type", ""))
@@ -7318,13 +10765,27 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 					if int(ally.get_meta("save_world_plan_stacks", 0)) >= 10:
 						dmg_boost_sum += 0.20
 						break
-			if battle_mode == "level_18":
+			if battle_mode == "level_18" or battle_mode == "level_31":
 				dmg_boost_sum += 0.35
+			elif battle_mode == "level_36":
+				var has_slave := false
+				for e in enemies:
+					if e != null and e.is_alive() and e.id == "antimatter_slave":
+						has_slave = true
+						break
+				if has_slave:
+					dmg_boost_sum += 0.45
 
 	if attacker.has_meta("sanguinia_talent_dmg_boost"):
 		dmg_boost_sum += float(attacker.get_meta("sanguinia_talent_dmg_boost", 1.00))
 	if attacker.has_meta("sanguinia_e2_dmg_turns") and int(attacker.get_meta("sanguinia_e2_dmg_turns", 0)) > 0:
 		dmg_boost_sum += float(attacker.get_meta("sanguinia_e2_dmg_buff", 0.60))
+
+	# Талант Пусенкова: +50% урона Рауни за стак (до 3 стаков)
+	if attacker.id == "rauni_memosprite" or bool(attacker.get_meta("is_rauni", false)):
+		var rauni_stacks: int = int(attacker.get_meta("pusenkov_talent_dmg_stacks", 0))
+		if rauni_stacks > 0 and int(attacker.get_meta("pusenkov_talent_dmg_turns", 0)) > 0:
+			dmg_boost_sum += float(rauni_stacks) * 0.50
 
 	if attacker.has_meta("set_chaos_4") and (attacker.stats.hp / attacker.stats.max_hp) < 0.50:
 		dmg_boost_sum += 0.20
@@ -7426,6 +10887,14 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		
 	if attacker.has_meta("level19_dmg_buff"):
 		dmg_boost_sum += float(attacker.get_meta("level19_dmg_buff", 0.0))
+	if attacker.has_meta("level29_dmg_buff"):
+		dmg_boost_sum += float(attacker.get_meta("level29_dmg_buff", 0.0))
+	if attacker.has_meta("level39_dmg_buff"):
+		dmg_boost_sum += float(attacker.get_meta("level39_dmg_buff", 0.0))
+	if battle_mode == "level_31" and (attacker is Memosprite or bool(attacker.get_meta("is_memosprite", false))):
+		dmg_boost_sum += 0.35
+	if battle_mode == "level_28" and attacker.is_ally and (attack_element == CombatConstants.Element.QUANTUM or attack_element == CombatConstants.Element.ICE):
+		dmg_boost_sum += 0.35
 
 	if battle_mode == "level_20" and attacker != null and attacker.is_ally and target != null and target.id == "masked_silhouette":
 		var mask_broken := int(target.get_meta("mask_layers", 0)) <= 0
@@ -7491,10 +10960,19 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	if attacker != null and attacker.is_ally and attacker.has_meta("ice_reflection_bonus") and int(attacker.get_meta("ice_reflection_buff_turns", 0)) > 0 and (attacker.element == CombatConstants.Element.ICE or element_bonus > 0.0):
 		dmg_boost_sum += float(attacker.get_meta("ice_reflection_bonus", 0.15))
 
+	# Чистый вымысел: Какофония «Потенциал» (+50% урон сверхспособности первого союзника во время Всплеска)
+	if battle_mode.begins_with("pure_fiction_") and pure_fiction_is_surge and pure_fiction_active_cacophony == "potential":
+		if is_ultimate and attacker != null and not allies.is_empty() and attacker == allies[0]:
+			dmg_boost_sum += 0.50
+
+	# Чистый вымысел: Какофония «Экспозиция» (+1% за каждый стак DoT во время Всплеска)
+	if battle_mode.begins_with("pure_fiction_") and pure_fiction_is_surge and pure_fiction_active_cacophony == "exposition" and (tag_override == "DoT" or tag_override == "dot"):
+		dmg_boost_sum += float(pure_fiction_dot_buff_stacks) * 0.01
+
 	var outgoing_dmg_boost_mult: float = 1.0 + dmg_boost_sum
 	
 	# --- УНИВЕРСАЛЬНАЯ СИСТЕМА БИНАРНОГО УРОНА (КОНСОЛЬ) ---
-	var is_binary: bool = (tag_override == "Binary" or tag_override == "binary" or (attacker != null and attacker.has_meta("is_binary_attack")))
+	var is_binary: bool = (tag_override == "Binary" or tag_override == "binary" or tag_override == "BinaryGroup" or tag_override == "lenskaya_am_e2_proc" or (attacker != null and attacker.has_meta("is_binary_attack")))
 	if attacker != null and attacker.id == "lenskaya_antimatter" and attacker.eidolon >= 6:
 		is_binary = true
 	var isaac_admin_ref := get_isaac_admin_unit()
@@ -7512,6 +10990,14 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 			dmg_boost_sum += 0.25
 			outgoing_dmg_boost_mult = 1.0 + dmg_boost_sum
 
+	# Конфетная вечеринка Сары: глобальные бонусы урона (Уровни 4 и 5)
+	if candy_party_level == 4 and attacker != null and attacker.has_meta("candy_engine_e_dmg_boost"):
+		dmg_boost_sum += float(attacker.get_meta("candy_engine_e_dmg_boost", 0.0))
+		outgoing_dmg_boost_mult = 1.0 + dmg_boost_sum
+	elif candy_party_level == 5 and attacker != null and attacker.is_ally:
+		dmg_boost_sum += 2.00
+		outgoing_dmg_boost_mult = 1.0 + dmg_boost_sum
+
 	# Е6 Айзека / Е6 Сёдзи: Весь урон всех союзников конвертируется в Бинарный
 	if ((isaac_admin_ref and isaac_admin_ref.is_alive() and isaac_admin_ref.eidolon >= 6) or (shoji_swan_ref and shoji_swan_ref.is_alive() and shoji_swan_ref.eidolon >= 6)) and attacker != null and attacker.is_ally:
 		is_binary = true
@@ -7526,6 +11012,10 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		# Аномалия 15 уровня: Бинарный урон увеличен на +30%
 		if battle_mode == "level_15" and attacker != null and attacker.is_ally:
 			binary_boost += 0.30
+		if candy_party_level == 4 and attacker != null and attacker.is_ally:
+			binary_boost += 0.40
+		elif candy_party_level == 5 and attacker != null and attacker.is_ally:
+			binary_boost += 2.00
 			
 		# Е6 Даши: +30% Бинарного урона на 2 хода
 		if attacker != null and attacker.has_meta("dasha_e6_binary_turns") and int(attacker.get_meta("dasha_e6_binary_turns", 0)) > 0:
@@ -7539,11 +11029,18 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		if attacker != null and attacker.has_meta("faction_console_full_access"):
 			binary_boost += 0.20
 			
-		# 1. Базовый бонус: +1% за каждый Вектор из ОБЩЕГО пула Консоли
-		var cur_vectors: int = get_console_vectors()
-		if attacker != null and attacker.has_meta("sara_override_vectors"):
-			cur_vectors = int(attacker.get_meta("sara_override_vectors", 20))
-		binary_boost += float(cur_vectors) * 0.01
+		# 1. Базовый бонус: +1% за каждый Вектор из ОБЩЕГО пула Консоли (След 3 Ленской ПА отменяет при <=50)
+		if has_console_allies() and not LenskayaAdminAbilities.is_trace3_override_active(self):
+			var cur_vectors: int = get_console_vectors()
+			if attacker != null and attacker.has_meta("sara_override_vectors"):
+				cur_vectors = int(attacker.get_meta("sara_override_vectors", 20))
+			binary_boost += float(cur_vectors) * 0.01
+		binary_boost += LenskayaAdminAbilities.get_team_binary_dmg_bonus(self)
+		binary_boost += RimesAdminAbilities.get_team_binary_dmg_bonus(attacker)
+		binary_boost += RimesAdminAbilities.get_sky_guardian_binary_bonus(attacker, self)
+		
+		# 1b. Талант и След 2 Матвея • Права администратора
+		binary_boost += MatveyAdminAbilities.get_binary_dmg_bonus(attacker, self)
 		
 		# 2. Зона Сары («Среда разработки»)
 		if sara_admin_ref and sara_admin_ref.is_alive() and int(sara_admin_ref.get_meta("sara_dev_env_turns", 0)) > 0:
@@ -7577,6 +11074,10 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		# 8. Сёдзи (Вирус): бонус +40% Бинарного урона при ульте
 		if attacker != null and attacker.has_meta("shoji_swan_ult_virus_bonus"):
 			binary_boost += float(attacker.get_meta("shoji_swan_ult_virus_bonus", 0.40))
+
+		# 8.1 Сёдзи (Вирус): статус «Разрастание» (изменяет наносимый Сёдзи Бинарный урон от -50% до +10%)
+		if attacker != null and attacker.id == "shoji_swan" and attacker.has_meta("shoji_swan_sprawl"):
+			binary_boost += float(attacker.get_meta("shoji_swan_sprawl", 0.0))
 
 		# 9. Е2 Сёдзи (Вирус): союзники наносят +50% Бинарного урона
 		if shoji_swan_ref and shoji_swan_ref.is_alive() and get_shoji_swan_stance() == "virus" and shoji_swan_ref.eidolon >= 2 and attacker != null and attacker.is_ally:
@@ -7634,6 +11135,8 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		crit_dmg_sum += 0.35
 	if attacker.has_meta("isaac_ult_buff_turns") and int(attacker.get_meta("isaac_ult_buff_turns", 0)) > 0:
 		crit_dmg_sum += 0.60
+	if int(attacker.get_meta("matvey_e1_cd_turns", 0)) > 0:
+		crit_dmg_sum += 0.80
 		
 	if sara_admin_ref and sara_admin_ref.is_alive() and attacker.is_ally:
 		if get_console_vectors() >= 30:
@@ -7657,6 +11160,13 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	if marina_sg_unit and marina_sg_unit.is_alive():
 		if MarinaSkyGuardianAbilities.is_in_skill_q_link(attacker, marina_sg_unit, self):
 			crit_dmg_sum += 0.20
+
+	# Сара • Предвестница войны: Эйдолон 1 (+60% КУ всей команде при 30 стаках Погружения)
+	var sara_h_cd_u := get_sara_harbinger_unit()
+	if sara_h_cd_u and sara_h_cd_u.is_alive() and sara_h_cd_u.eidolon >= 1:
+		if int(sara_h_cd_u.get_meta("sara_immersion_stacks", 0)) >= 30:
+			if attacker != null and attacker.is_ally:
+				crit_dmg_sum += 0.60
 	if attacker is Memosprite:
 		var ego_sprite := get_ego_memosprite()
 		if ego_sprite and ego_sprite.is_alive():
@@ -7683,9 +11193,33 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		if has_memosprite_on_field or bool(attacker.get_meta("has_summoned_entity", false)):
 			crit_dmg_sum += 0.32
 
+	# Пусенков • Хранитель небес и дух памяти Рауни (Талант Рауни, След 3, Эйдолон 6)
+	var is_pusenkov_or_rauni := attacker.id == "pusenkov_sky_guardian" or attacker.id in ["rauni", "rauni_memosprite"] or bool(attacker.get_meta("is_rauni", false))
+	if is_pusenkov_or_rauni:
+		var rauni_sp := get_rauni_memosprite()
+		if rauni_sp != null and rauni_sp.is_alive():
+			crit_dmg_sum += 0.40
+		if target != null and target.statuses.toughness_broken:
+			crit_dmg_sum += 0.25
+		var p_unit := get_pusenkov_sky_guardian_unit()
+		if p_unit != null and p_unit.eidolon >= 6 and int(p_unit.get_meta("pusenkov_gleam_of_dreams_turns", 0)) > 0:
+			crit_rate_sum += 0.40
+
 	# Аномалия планарного данжа «Оплот восстания»: Крит. урон отряда +30%
 	if battle_mode == "planar_rebellion_hq" and attacker != null and attacker.is_ally:
 		crit_dmg_sum += 0.30
+
+	# Аномалия планарного данжа «Вечный Элизиум и Трущобы»: Крит. урон +25% при наличии союзников того же Пути
+	if battle_mode == "planar_elysium_slums" and attacker != null and attacker.is_ally:
+		var has_shared_path: bool = false
+		for ally in allies:
+			if ally != null and ally != attacker and ally.is_alive():
+				if not (ally is Memosprite) and not bool(ally.get_meta("is_memosprite", false)):
+					if ally.path == attacker.path:
+						has_shared_path = true
+						break
+		if has_shared_path:
+			crit_dmg_sum += 0.25
 
 	# Аномалия 20 уровня: +50% Крит. урона по Силуэту без маски или в Изоляции
 	if battle_mode == "level_20" and attacker != null and attacker.is_ally and target != null and target.id == "masked_silhouette":
@@ -7693,6 +11227,19 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		var in_isolation: bool = (target.has_meta("rimes_isolated") and bool(target.get_meta("rimes_isolated"))) or (attacker.has_meta("rimes_isolation_target") and attacker.get_meta("rimes_isolation_target") == target)
 		if mask_broken or in_isolation:
 			crit_dmg_sum += 0.50
+
+	# Аномалия 24 Уровня: «Зеркальный резонанс» (+35% Крит. урона на 2 хода)
+	if attacker != null and attacker.has_meta("level24_crit_turns") and int(attacker.get_meta("level24_crit_turns", 0)) > 0:
+		crit_dmg_sum += 0.35
+
+	# Аномалия 36 Уровня: «Кристаллический щит» (+30% Крит. урона на 2 хода)
+	if attacker != null and attacker.has_meta("level36_crit_turns") and int(attacker.get_meta("level36_crit_turns", 0)) > 0:
+		crit_dmg_sum += 0.30
+
+	# Аномалия 57 Уровня: +30% КШ и +60% КУ по пробитым врагам
+	if battle_mode == "level_57" and attacker != null and attacker.is_ally and target != null and target.statuses.toughness_broken:
+		crit_rate_sum += 0.30
+		crit_dmg_sum += 0.60
 
 	# След 1 Катарины: +4% КШ за каждое ослабление на цели (макс 32%)
 	if attacker != null and attacker.id == "katarina" and target != null:
@@ -7706,13 +11253,26 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 			if allow_crit and tag_override != "DoT" and tag_override != "True Damage":
 				force_crit = true
 
+	# Эйдолон 6 Сары • Предвестницы войны: весь урон по цели со статусом «Отбросить прошлое» становится критическим
+	if target != null and target.has_meta("sara_cast_aside_past_turns") and int(target.get_meta("sara_cast_aside_past_turns", 0)) > 0:
+		var sara_h_e6_u := get_sara_harbinger_unit()
+		if sara_h_e6_u and sara_h_e6_u.is_alive() and sara_h_e6_u.eidolon >= 6:
+			if allow_crit and tag_override != "DoT" and tag_override != "True Damage":
+				force_crit = true
+
 	var is_crit: bool = false
 	if allow_crit:
 		is_crit = force_crit or (randf() < crit_rate_sum)
 
+	# Талант Мусиенко • Пожирателя света: весь крит. урон конвертирован в Эффект пробития (на Э2+ крит. урон сохраняется)
+	if attacker != null and attacker.id == "musienko_light_devourer" and attacker.eidolon < 2:
+		crit_dmg_sum = 0.0
+
 	var crit_mult: float = 1.0
 	if is_crit:
-		crit_mult = 1.0 + crit_dmg_sum
+		# Бинарный урон МОЖЕТ быть критическим, но наносит на 50% меньше критического урона (на 4-м этапе Конфетной вечеринки — 100% эффективность!)
+		var effective_crit_dmg: float = (crit_dmg_sum * 0.50) if (is_binary and candy_party_level != 4) else crit_dmg_sum
+		crit_mult = 1.0 + effective_crit_dmg
 
 	# --- 4. МНОЖИТЕЛЬ БЕССИЛИЯ (Weaken) ---
 	var weaken_sum: float = 0.0
@@ -7737,6 +11297,8 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 
 	var def_buff: float = 0.0
 	var def_shred: float = 0.0
+	if target != null and int(target.get_meta("rimes_block_fault_turns", 0)) > 0 and RimesAdminAbilities.is_backup_copy_alive(self):
+		def_shred += 0.15
 	var def_ignore: float = 0.0
 
 	# Если цель защищается и это союзник, учитываем его реликвии на защиту
@@ -7745,6 +11307,8 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	
 	if attacker != null and attacker.has_meta("talent_ignore_20_def"):
 		def_ignore += 0.20
+	if attacker != null and attacker.has_meta("def_ignore_bonus"):
+		def_ignore += float(attacker.get_meta("def_ignore_bonus", 0.0))
 		
 	# Учет прибавок Маски Силуэта на противнике
 	if target.has_meta("silhouette_mask_def_buff"): # ИСПРАВЛЕНО
@@ -7756,6 +11320,8 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		def_buff += 0.10 * float(target.get_meta("danill_talent_stacks", 0))
 	if target.has_meta("danill_trace3_def_buff") and bool(target.get_meta("danill_trace3_def_buff")):
 		def_buff += 0.30
+	if target.has_meta("light_scatters_def_turns") and int(target.get_meta("light_scatters_def_turns", 0)) > 0:
+		def_buff += float(target.get_meta("light_scatters_def_val", 0.40))
 		
 	if js_unit and js_unit.is_alive():
 		# Е6: Вся команда игнорирует 40% защиты врагов
@@ -7823,6 +11389,9 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		if has_any_memo_or_summon or bool(attacker.get_meta("has_summoned_entity", false)):
 			def_ignore += 0.20
 
+	if (battle_mode == "level_26" or battle_mode == "level_38") and attacker != null and attacker.is_ally and (attacker.path == CombatConstants.Path.HUNT or attacker.path == CombatConstants.Path.DESTRUCTION):
+		def_ignore += 0.35
+
 	# Навык Q Катарины: игнорирует 30% защиты цели
 	if attacker != null and attacker.id == "katarina":
 		var cur_atk_type := String(get_meta("current_attack_type", ""))
@@ -7837,6 +11406,10 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	# Антиматерия [1]: Каждые 20 ед. Xaeroh понижают защиту противников на 5%
 	if get_antimatter_count() >= 1:
 		def_shred += minf(0.75, floor(float(get_xaeroh()) / 20.0) * 0.05)
+
+	# Эйдолон 4 Мусиенко • Пожирателя света: в зоне «Молчание Бытия» защита врагов снижена на 30%
+	if target != null and bool(target.get_meta("musienko_ld_e4_def_shred", false)):
+		def_shred += 0.30
 
 	# Сенсорная перегрузка Чистильщика Цитадели (-20% защиты)
 	if target.has_meta("cleaner_def_reduction_turns") and int(target.get_meta("cleaner_def_reduction_turns", 0)) > 0:
@@ -7875,6 +11448,20 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 				is_redemption_active = true
 	if is_redemption_active:
 		def_ignore += 0.30
+
+	# Эйдолон 6 Михаила: союзники с зафиксированным статусом Лидерство игнорируют 20% защиты
+	if attacker != null and bool(attacker.get_meta("mikhail_leadership_locked", false)):
+		var mikhail_u_def := get_mikhail_unit()
+		if mikhail_u_def != null and mikhail_u_def.eidolon >= 6:
+			def_ignore += 0.20
+
+	# Срез защиты от бонус-атаки Сверхспособности Михаила (-20%)
+	if target != null and target.has_meta("mikhail_def_down_turns") and int(target.get_meta("mikhail_def_down_turns", 0)) > 0:
+		def_shred += 0.20
+
+	# Эйдолон 1 Сатоми: в состоянии «Выброс антиматерии» урон игнорирует 15% защиты
+	if attacker != null and attacker.id == "satomi" and attacker.eidolon >= 1 and SatomiAbilities.is_in_antimatter_burst(attacker):
+		def_ignore += 0.15
 
 	var def_multiplier_bracket: float = 0.0
 	if target.is_ally:
@@ -7929,7 +11516,17 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	if rimes_asc_shred_u and rimes_asc_shred_u.is_alive() and int(rimes_asc_shred_u.get_meta("rupture_zone_turns", 0)) > 0:
 		res_shred += 0.20
 
+	# Эйдолон 4 Михаила: «Видение конца» снижает сопр. Мнимому и Электрическому на 10%
+	if target != null and target.has_meta("mikhail_vision_of_end_turns") and int(target.get_meta("mikhail_vision_of_end_turns", 0)) > 0:
+		var mikhail_u_res := get_mikhail_unit()
+		if mikhail_u_res != null and mikhail_u_res.eidolon >= 4:
+			if final_element == CombatConstants.Element.IMAGINARY or final_element == CombatConstants.Element.LIGHTNING:
+				res_shred += 0.10
+
 	var res_pen: float = get_valramors_res_pen(attacker) # Интегрирован След 1 и Е2
+	# Чистый вымысел: Какофония «Экспозиция» (игнорирование 20% всех сопротивлений цели для DoT)
+	if battle_mode.begins_with("pure_fiction_") and pure_fiction_is_surge and pure_fiction_active_cacophony == "exposition" and (tag_override == "DoT" or tag_override == "dot"):
+		res_pen += 0.20
 	if attacker.id == "musienko" and attacker.has_meta("musienko_annihilation_active") and attacker.eidolon >= 2:
 		res_pen += 0.20
 	
@@ -7939,12 +11536,14 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	if attacker.has_meta("sara_ult_res_pen_turns") and int(attacker.get_meta("sara_ult_res_pen_turns", 0)) > 0:
 		res_pen += 0.20
 		
-	# След 3 Сёдзи: в состоянии «Танец» за каждые 2 ед. скорости свыше 110 повышает пробитие сопротивлений 1-го героя на +1% (макс 25%)
+	# След 3 Сёдзи: в состоянии «Танец» не действует на союзников Консоли
 	if shoji_swan_ref and shoji_swan_ref.is_alive() and get_shoji_swan_stance() == "dance":
 		if attacker != null and not allies.is_empty() and attacker == allies[0]:
-			var spd_over: float = maxf(shoji_swan_ref.stats.get_effective_spd() - 110.0, 0.0)
-			var shoji_t3_pen: float = minf(floor(spd_over / 2.0) * 0.01, 0.25)
-			res_pen += shoji_t3_pen
+			var is_console_ally: bool = (FactionSystem.FACTIONS.has("console") and attacker.id in FactionSystem.FACTIONS["console"].members)
+			if not is_console_ally:
+				var spd_over: float = maxf(shoji_swan_ref.stats.get_effective_spd() - 110.0, 0.0)
+				var shoji_t3_pen: float = minf(floor(spd_over / 2.0) * 0.01, 0.25)
+				res_pen += shoji_t3_pen
 		
 	if attacker.has_meta("milena_e1_res_pen"):
 		res_pen += float(attacker.get_meta("milena_e1_res_pen", 0.0))
@@ -7962,13 +11561,37 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		if attacker.has_meta("sanguinia_q_atk_turns") and int(attacker.get_meta("sanguinia_q_atk_turns", 0)) > 0:
 			res_pen += 0.12
 		
+	var sicir_u := get_sicir_unit()
+	if target != null and (target.has_meta("sicir_lead_storm_res_debuff") or target.has_meta("sicir_all_res_reduction")):
+		res_shred += 0.20
+	elif sicir_u != null and sicir_u.is_alive() and SicirAbilities.is_zone_active(sicir_u) and target != null and not target.is_ally:
+		var n_cnt := SicirAbilities.get_nihility_allies_count(self)
+		var has_t1 := bool(sicir_u.get_meta("trace_1_unlocked", false))
+		if not has_t1 or n_cnt >= 3 or sicir_u.eidolon >= 6:
+			res_shred += 0.20
+
+	if attacker != null and attacker.has_meta("res_pen_bonus"):
+		res_pen += float(attacker.get_meta("res_pen_bonus", 0.0))
+
+	# Эйдолон 2 Матвея: Матвей и его духи памяти игнорируют 30% всех сопротивлений
+	var matvey_e2_ref := MatveySkyGuardianAbilities.get_matvey_unit(self)
+	if matvey_e2_ref and matvey_e2_ref.is_alive() and matvey_e2_ref.eidolon >= 2:
+		if attacker == matvey_e2_ref or (attacker is Memosprite and (attacker as Memosprite).owner == matvey_e2_ref):
+			res_pen += 0.30
+
 	var res_multiplier_bracket: float = 1.0 - (base_res - res_shred - res_pen)
 
 	# --- 7. МНОЖИТЕЛЬ СЛАБОСТИ (Vulnerability) ---
 	var vulnerability_sum: float = 0.0
+	if target != null and target.has_meta("scorch_burnout_active"):
+		vulnerability_sum += 0.15
 	if target.statuses.toughness_broken:
 		vulnerability_sum += 0.20
 	vulnerability_sum += target.statuses.damage_taken_bonus
+
+	# Чистый вымысел: Всплеск боевого духа повышает получаемый врагами урон на 50%
+	if battle_mode.begins_with("pure_fiction_") and pure_fiction_is_surge and not target.is_ally:
+		vulnerability_sum += 0.50
 
 	# Статус «Особый гость» Сангинии: получаемый урон бонус-атак повышается на 70% (пока действует этот статус)
 	if is_fua and target != null and (target.has_meta("sanguinia_special_guest_charges") or target.statuses.debuffs.has("sanguinia_special_guest")):
@@ -7985,9 +11608,9 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	if target != null and target.has_meta("lenskaya_am_decomp_turns") and int(target.get_meta("lenskaya_am_decomp_turns", 0)) > 0:
 		vulnerability_sum += float(target.get_meta("lenskaya_am_decomp_vuln", 0.30))
 		
-	# Сёдзи в состоянии «Вирус»: повышает получаемый врагами Бинарный урон на +50%
+	# Сёдзи в состоянии «Вирус»: повышает получаемый врагами Бинарный урон на +40%
 	if is_binary and shoji_swan_ref and shoji_swan_ref.is_alive() and get_shoji_swan_stance() == "virus":
-		vulnerability_sum += 0.50
+		vulnerability_sum += 0.40
 
 	# Уязвимость от Сверхспособности Сёдзи (Танец)
 	if target.has_meta("shoji_swan_dance_vuln_turns") and int(target.get_meta("shoji_swan_dance_vuln_turns", 0)) > 0:
@@ -8006,6 +11629,9 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	# Уязвимость от Навыка E Арсения (+30% к Бинарному урону)
 	if is_binary and target.has_meta("arseniy_binary_vuln_turns") and int(target.get_meta("arseniy_binary_vuln_turns", 0)) > 0:
 		vulnerability_sum += 0.30
+	# Уязвимость от Навыка Q Раймса ПА «Блок-сбой» (+36% к Бинарному урону)
+	if is_binary and int(target.get_meta("rimes_block_fault_turns", 0)) > 0:
+		vulnerability_sum += 0.36
 		
 	# Уязвимость от Следа 3 Арсения (+30% КО ВСЕМУ урону)
 	if target.has_meta("arseniy_trace3_vuln_turns") and int(target.get_meta("arseniy_trace3_vuln_turns", 0)) > 0:
@@ -8013,6 +11639,10 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 
 	if target.has_meta("valramors_ult_vuln_turns") and int(target.get_meta("valramors_ult_vuln_turns", 0)) > 0:
 		vulnerability_sum += 0.20
+
+	# Уязвимость от Навыка Q Пусенкова • Хранителя небес (+15% получаемого урона)
+	if target.has_meta("pusenkov_sg_q_vuln_turns") and int(target.get_meta("pusenkov_sg_q_vuln_turns", 0)) > 0:
+		vulnerability_sum += 0.15
 
 	# Зона «Элизиум» Марины: +30% входящего урона всем врагам
 	if marina_sg_unit and marina_sg_unit.is_alive() and int(marina_sg_unit.get_meta("marina_sk_elysium_zone_turns", 0)) > 0:
@@ -8039,6 +11669,37 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	
 	if target.has_meta("sara_e2_vuln_turns") and int(target.get_meta("sara_e2_vuln_turns", 0)) > 0:
 		vulnerability_sum += 0.30
+
+	# Пожиратели света [4]: Враги с пробитой уязвимостью или Псевдостойкостью получают на 50% больше урона
+	if get_light_devourers_count() >= 4 and target != null and not target.is_ally and (target.statuses.toughness_broken or float(target.get_meta("exo_toughness", 0.0)) > 0.0):
+		vulnerability_sum += 0.50
+
+	# Сара • Предвестница войны: Уязвимость от Базовой атаки (+2% за стак, до 15)
+	if target != null and target.has_meta("sara_vuln_stacks") and int(target.get_meta("sara_vuln_stacks", 0)) > 0:
+		vulnerability_sum += float(target.get_meta("sara_vuln_stacks", 0)) * 0.02
+
+	# Сара • Предвестница войны: Эйдолон 6 по «Отбросить прошлое» (+60% ко всему урону, +40% к Базовым атакам)
+	if target != null and target.has_meta("sara_cast_aside_past_turns") and int(target.get_meta("sara_cast_aside_past_turns", 0)) > 0:
+		var sara_h_e6_v := get_sara_harbinger_unit()
+		if sara_h_e6_v and sara_h_e6_v.is_alive() and sara_h_e6_v.eidolon >= 6:
+			vulnerability_sum += 0.60
+			var cur_atk_key := String(get_meta("current_attack_type", ""))
+			if tag_override in ["Basic", "basic", "EnhancedBasic", "enhanced_basic"] or cur_atk_key in ["basic", "enhanced_basic"]:
+				vulnerability_sum += 0.40
+
+	# Статус «Видение конца» (Михаил): повышает получаемый урон от персонажей пути Небытия на 15%,
+	# а если атакующий персонаж ещё и фракции «Предвестники войны» — дополнительно на +25% (итого +40%).
+	if target != null and target.has_meta("mikhail_vision_of_end_turns") and int(target.get_meta("mikhail_vision_of_end_turns", 0)) > 0:
+		if attacker != null and attacker.is_ally:
+			var eff_atk: CombatUnit = attacker
+			if eff_atk is Memosprite and eff_atk.owner != null:
+				eff_atk = eff_atk.owner
+			if eff_atk.path == CombatConstants.Path.NIHILITY:
+				vulnerability_sum += 0.15
+				if "harbingers_of_war" in FactionSystem.get_unit_factions(eff_atk.id):
+					vulnerability_sum += 0.25
+			elif "harbingers_of_war" in FactionSystem.get_unit_factions(eff_atk.id):
+				vulnerability_sum += 0.25
 
 	# Е4: Слабость к Бинарному урону +20%
 	if is_binary and target.has_meta("binary_vuln_turns") and int(target.get_meta("binary_vuln_turns", 0)) > 0:
@@ -8129,6 +11790,8 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 				dmg_reduction_mult *= (1.0 - 0.20)
 			if target.id == "joan_spirit" and target.get_meta("joan_spirit_form", false):
 				dmg_reduction_mult *= 0.60 # -40% получаемого урона в Форме духа
+			if target.has_meta("rimes_trace3_dmg_red"):
+				dmg_reduction_mult *= (1.0 - float(target.get_meta("rimes_trace3_dmg_red", 0.20))) # -20% получаемого урона Духа памяти Раймса
 	else:
 		if target.id == "void_armored" and target.has_meta("hell_armor") and target.get_meta("hell_armor"):
 			dmg_reduction_mult *= (1.0 - 0.40)
@@ -8152,6 +11815,18 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		# Раймс • Финальный босс: Зона коллапса (-20% входящего урона)
 		if target.id == "rimes_final_boss" and int(target.get_meta("rimes_collapse_zone_stacks", 0)) > 0:
 			dmg_reduction_mult *= 0.80
+
+		# Эйдолон 1 Мусиенко • Пожирателя света: пока активна зона «Молчание Бытия», получаемый урон снижен на 20%
+		if target.id == "musienko_light_devourer" and target.eidolon >= 1 and int(target.get_meta("musienko_ld_zone_turns", 0)) > 0:
+			dmg_reduction_mult *= 0.80
+
+		# Отражение Доцевой: «Зеркальная Оболочка» (-35% обычного урона; Пробитие/Суперпробитие не режет)
+		if target.id == "dotseva_reflection" and bool(target.get_meta("reflection_shell_active", false)):
+			dmg_reduction_mult *= 0.65
+
+		# Дух Эмпирейцев • Доцева (2 фаза): «Небесная Печать» (-25% обычного урона; Пробитие/Суперпробитие не режет)
+		if target.id == "empyrean_spirit_dotseva" and int(target.get_meta("empyrean_seal_stacks", 0)) > 0:
+			dmg_reduction_mult *= 0.75
 			
 
 	# --- 9. МНОЖИТЕЛЬ ПРОБИТОЙ УЯЗВИМОСТИ ---
@@ -8166,27 +11841,74 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 
 	# Сборка финального значения урона
 	var final_damage: float = base_damage * crit_mult * outgoing_dmg_boost_mult * weaken_mult * def_multiplier_bracket * res_multiplier_bracket * vulnerability_mult * dmg_reduction_mult * broken_vulnerability_mult * vika_awakening_mult
+	if sicir_u and sicir_u.is_alive() and attacker != null and attacker.is_ally and attacker.path == CombatConstants.Path.NIHILITY:
+		var nih_cnt := SicirAbilities.get_nihility_allies_count(self)
+		if nih_cnt >= 3 or sicir_u.eidolon >= 6:
+			final_damage *= 1.15
 
 	return {
 		"damage": maxf(0.0, final_damage),
 		"crit": is_crit
 	}
 	
+func get_battlefield_enemies_order() -> Array[CombatUnit]:
+	var velz_unit: CombatUnit = null
+	for enemy in enemies:
+		if enemy != null and enemy.id == "velzebul_boss":
+			velz_unit = enemy
+			break
+
+	if velz_unit != null:
+		var side_enemies: Array[CombatUnit] = []
+		for enemy in enemies:
+			if enemy != null and enemy != velz_unit:
+				side_enemies.append(enemy)
+
+		var total_side: int = side_enemies.size()
+		if total_side == 0:
+			return [velz_unit]
+		var left_count: int = total_side / 2
+		var order: Array[CombatUnit] = []
+		for i in range(left_count):
+			order.append(side_enemies[i])
+		order.append(velz_unit)
+		for i in range(left_count, total_side):
+			order.append(side_enemies[i])
+		return order
+
+	var regular_order: Array[CombatUnit] = []
+	for e in enemies:
+		if e != null:
+			regular_order.append(e)
+	return regular_order
+
+func get_blast_targets(target: CombatUnit) -> Array[CombatUnit]:
+	var result: Array[CombatUnit] = []
+	if target != null and target.is_alive():
+		result.append(target)
+	var adj: Array[CombatUnit] = get_adjacent_allies(target) if (target != null and target.is_ally) else get_adjacent_enemies(target)
+	var starving_attacker: CombatUnit = _last_attacker if bool(get_meta("is_starvation_basic", false)) else null
+	for a in adj:
+		if a != null and a.is_alive() and not (a in result) and a != starving_attacker:
+			result.append(a)
+	return result
+
 func get_adjacent_enemies(target: CombatUnit) -> Array[CombatUnit]:
 	var adjacent: Array[CombatUnit] = []
 	if target == null:
 		return adjacent
-	var idx: int = enemies.find(target)
+	var bf_enemies := get_battlefield_enemies_order()
+	var idx: int = bf_enemies.find(target)
 	if idx >= 0:
 		# Ищем ближайшего живого соседа слева (пропуская погибших)
 		for i in range(idx - 1, -1, -1):
-			if enemies[i].is_alive():
-				adjacent.append(enemies[i])
+			if bf_enemies[i].is_alive():
+				adjacent.append(bf_enemies[i])
 				break
 		# Ищем ближайшего живого соседа справа (пропуская погибших)
-		for i in range(idx + 1, enemies.size()):
-			if enemies[i].is_alive():
-				adjacent.append(enemies[i])
+		for i in range(idx + 1, bf_enemies.size()):
+			if bf_enemies[i].is_alive():
+				adjacent.append(bf_enemies[i])
 				break
 		return adjacent
 	# Страховка: если цель находится среди союзников (например, враг атакует отряд взрывным ударом)
@@ -8303,6 +12025,21 @@ func explode_dots(target: CombatUnit, attacker: CombatUnit, efficiency: float = 
 		log_message("🩸 Взрыв Кровотечения [Взлом] x%d на %s: %d урона (%d%% эфф.)." % [stacks, target.display_name, int(dot * efficiency), int(efficiency * 100.0)])
 		exploded_count += stacks
 
+	# Взрыв «Отбросить прошлое» Сары • Предвестницы войны
+	if target.has_meta("sara_cast_aside_past_turns") and int(target.get_meta("sara_cast_aside_past_turns", 0)) > 0:
+		var sara_h := get_sara_harbinger_unit()
+		var source_unit := sara_h if sara_h != null and sara_h.is_alive() else attacker
+		if source_unit != null:
+			var dot_mult := 0.80 # 80% СА
+			var dot_res: Dictionary = calc_dmg(source_unit, target, dot_mult, 0.0, false, 0.0, 0.0, false, false, "DoT")
+			var dot_dmg: float = float(dot_res.get("damage", 0.0))
+			deal_damage(target, dot_dmg * efficiency, source_unit, CombatConstants.Element.IMAGINARY, false, "DoT")
+			log_message("⏳ Взрыв «Отбросить прошлое» на %s: нанесено %d урона (%d%% эффективности)." % [target.display_name, int(dot_dmg * efficiency), int(efficiency * 100.0)])
+			exploded_count += 1
+			notify_debuff_applied(target, source_unit)
+
+	exploded_count += CandyPartyManager.explode_orbital_dots(target, attacker, self, efficiency)
+
 	return exploded_count
 				
 func execute_dasha_bonus_attack(attacker: CombatUnit) -> void:
@@ -8371,6 +12108,11 @@ func _has_abundance_ally() -> bool:
 	return false
 
 func apply_shield(unit: CombatUnit, amount: float, turns: int, source_name: String) -> void:
+	if unit == null or not unit.is_alive():
+		return
+	if is_anomaly_simulation_mode():
+		var hs_mult: float = LevelManager.get_anomaly_cycle_heal_shield_mult(get_current_cycles())
+		amount *= hs_mult
 	if unit.has_meta("relic_shield_strength_pct"):
 		amount *= (1.0 + float(unit.get_meta("relic_shield_strength_pct", 0.0)))
 	var current_val: float = float(unit.get_meta("shield_value", 0.0))
@@ -8390,6 +12132,7 @@ func apply_shield(unit: CombatUnit, amount: float, turns: int, source_name: Stri
 				
 			combat_text_spawned.emit(unit, "Щит: %d" % int(unit.get_meta("shield_value")), Color(0.7, 0.7, 0.7), "", false)
 			unit_updated.emit(unit)
+			_sync_shield_to_memosprite(unit, float(unit.get_meta("shield_value")), turns, source_name)
 			return
 	
 	if amount >= current_val:
@@ -8409,6 +12152,19 @@ func apply_shield(unit: CombatUnit, amount: float, turns: int, source_name: Stri
 			combat_text_spawned.emit(unit, "Щит: %d" % int(current_val), Color(0.7, 0.7, 0.7), "", false)
 			
 	unit_updated.emit(unit)
+	_sync_shield_to_memosprite(unit, amount, turns, source_name)
+
+func _sync_shield_to_memosprite(owner_unit: CombatUnit, amount: float, turns: int, source_name: String) -> void:
+	if owner_unit == null or owner_unit is Memosprite or bool(owner_unit.get_meta("is_memosprite", false)):
+		return
+	if has_meta("in_memosprite_shield_sync") and bool(get_meta("in_memosprite_shield_sync")):
+		return
+	set_meta("in_memosprite_shield_sync", true)
+	if "memosprites" in self:
+		for m in memosprites:
+			if m != null and m.is_alive() and m.owner == owner_unit:
+				apply_shield(m, amount, turns, source_name)
+	remove_meta("in_memosprite_shield_sync")
 	
 # === НАЙДИТЕ И ОБНОВИТЕ ЭТОТ МЕТОД В BATTLE_MANAGER.GD ===
 func update_milena_overtone_spd_buff(_unit: CombatUnit, active: bool) -> void:
@@ -8539,7 +12295,7 @@ func _apply_relic_effects(unit: CombatUnit, relics: Dictionary) -> void:
 					"err":
 						unit.set_meta("relic_err_bonus", float(unit.get_meta("relic_err_bonus", 0.0)) + s_val)
 					"phys_dmg":
-						if unit.element == CombatConstants.Element.PHYSICAL or unit.id == "lenskaya_antimatter":
+						if unit.element == CombatConstants.Element.PHYSICAL or unit.id == "lenskaya_antimatter" or unit.id == "matvey_sky_guardian":
 							unit.set_meta("relic_phys_dmg_bonus", float(unit.get_meta("relic_phys_dmg_bonus", 0.0)) + s_val)
 					"fire_dmg":
 						if unit.element == CombatConstants.Element.FIRE:
@@ -8554,10 +12310,10 @@ func _apply_relic_effects(unit: CombatUnit, relics: Dictionary) -> void:
 						if unit.element == CombatConstants.Element.WIND:
 							unit.set_meta("relic_wind_dmg_bonus", float(unit.get_meta("relic_wind_dmg_bonus", 0.0)) + s_val)
 					"quantum_dmg":
-						if unit.element == CombatConstants.Element.QUANTUM or unit.id == "lenskaya_antimatter":
+						if unit.element == CombatConstants.Element.QUANTUM or unit.id == "lenskaya_antimatter" or unit.id == "matvey_sky_guardian":
 							unit.set_meta("relic_quantum_dmg_bonus", float(unit.get_meta("relic_quantum_dmg_bonus", 0.0)) + s_val)
 					"imaginary_dmg":
-						if unit.element == CombatConstants.Element.IMAGINARY:
+						if unit.element == CombatConstants.Element.IMAGINARY or unit.id == "matvey_sky_guardian":
 							unit.set_meta("relic_imaginary_dmg_bonus", float(unit.get_meta("relic_imaginary_dmg_bonus", 0.0)) + s_val)
 							
 		# 2. Подсчет сетовых бонусов из надетых частей
@@ -8646,7 +12402,7 @@ func _apply_relic_effects(unit: CombatUnit, relics: Dictionary) -> void:
 				"imaginary_dmg": sphere_matched_element = CombatConstants.Element.IMAGINARY
 			
 			if sphere_matched_element != -1:
-				var matches: bool = (unit.element == sphere_matched_element) or (unit.id == "lenskaya_antimatter" and (sphere_matched_element == CombatConstants.Element.PHYSICAL or sphere_matched_element == CombatConstants.Element.QUANTUM))
+				var matches: bool = (unit.element == sphere_matched_element) or (unit.id == "lenskaya_antimatter" and (sphere_matched_element == CombatConstants.Element.PHYSICAL or sphere_matched_element == CombatConstants.Element.QUANTUM)) or (unit.id == "matvey_sky_guardian" and (sphere_matched_element == CombatConstants.Element.PHYSICAL or sphere_matched_element == CombatConstants.Element.QUANTUM or sphere_matched_element == CombatConstants.Element.IMAGINARY))
 				if matches:
 					var meta_key := ""
 					match sphere_matched_element:
@@ -8887,6 +12643,16 @@ func _apply_relic_effects(unit: CombatUnit, relics: Dictionary) -> void:
 		unit.stats.break_effect += 0.16
 		unit.set_meta("has_set_ruins_hq", true)
 
+	# Сет: Вечный Элизиум (+6% СКОР)
+	if planar_set == "eternal_elysium":
+		unit.add_speed_modifier(0.06, 0.0)
+		unit.set_meta("has_set_eternal_elysium", true)
+
+	# Сет: Трущобы Хаэттэ-Таун (+12% СА)
+	if planar_set == "haette_slums":
+		relic_atk_pct += 0.12
+		unit.set_meta("has_set_haette_slums", true)
+
 	# Аномалия данжа «Руины восстания»: +40% Эффекта пробития отряду
 	if battle_mode == "dungeon_rebellion_ruins" and unit.is_ally:
 		unit.stats.break_effect += 0.40
@@ -8910,9 +12676,50 @@ func _apply_relic_effects(unit: CombatUnit, relics: Dictionary) -> void:
 	unit.stats.hp = unit.stats.max_hp
 		
 func _handle_enemy_death_reinforcement(dead_enemy: CombatUnit) -> void:
+	if dead_enemy == null or dead_enemy.is_ally:
+		return
+
+	if battle_mode.begins_with("pure_fiction_"):
+		var idx: int = enemies.find(dead_enemy)
+		if idx == -1:
+			return
+
+		var is_boss: bool = dead_enemy.get_meta("is_pure_fiction_boss", false) or dead_enemy == pure_fiction_boss_unit
+		var is_elite: bool = dead_enemy.get_meta("is_pure_fiction_elite", false)
+
+		# Начисляем 5 ед. Боевого духа за победу над любым противником
+		add_pure_fiction_grit(5)
+
+		if is_boss:
+			pure_fiction_current_score = PureFictionManager.MAX_SCORE_PER_HALF
+			pure_fiction_boss_hp_score_awarded = float(PureFictionManager.SCORE_WAVE3_BOSS_MAX)
+			pure_fiction_score_changed.emit(pure_fiction_current_score, PureFictionManager.MAX_SCORE_PER_HALF)
+			log_message("👑 Босс Чистого вымысла повержен! Достигнут максимум очков (%d)!" % PureFictionManager.MAX_SCORE_PER_HALF)
+			_end_pure_fiction_half("boss_defeated")
+			return
+
+		# Начисляем очки за уничтожение противника
+		add_pure_fiction_kill_score(false, is_elite)
+
+		# Резерв подкрепления: спавним нового противника на освободившийся слот
+		if pure_fiction_wave_reserve_pool > 0 and not is_boss:
+			pure_fiction_wave_reserve_pool -= 1
+			var new_m := PureFictionManager.create_wave_respawn_minion(pure_fiction_floor, pure_fiction_wave, pure_fiction_half, idx)
+			_apply_admin_enemy_hp_multiplier(new_m)
+			enemies[idx] = new_m
+			log_message("📥 Подкрепление вступает в бой на Волне %d! (Осталось в запасе: %d)" % [pure_fiction_wave, pure_fiction_wave_reserve_pool])
+			pure_fiction_enemy_respawned.emit(idx, dead_enemy, new_m)
+			action_order_changed.emit()
+		else:
+			# Резерв исчерпан или это босс - удаляем поверженного врага из списка и оповещаем UI
+			enemies.erase(dead_enemy)
+			pure_fiction_enemy_respawned.emit(idx, dead_enemy, null)
+			action_order_changed.emit()
+		return
+
 	var is_fiction := (battle_mode == "fiction")
 	var is_test_fiction := (battle_mode == "test_env" and TeamConfig.test_submode == "fiction")
-	if (not is_fiction and not is_test_fiction) or dead_enemy.is_ally:
+	if not is_fiction and not is_test_fiction:
 		return
 		
 	fiction_defeated_count += 1
@@ -8934,6 +12741,7 @@ func _handle_enemy_death_reinforcement(dead_enemy: CombatUnit) -> void:
 		else:
 			new_soldier = VoidSoldier.create_unit() # Явно типизирован CombatUnit
 		new_soldier.slot_index = idx # Закрепляем за тем же слотом
+		_apply_admin_enemy_hp_multiplier(new_soldier)
 		
 		# Задаем чистую шкалу AV без хвостов
 		new_soldier.recalculate_action_value()
@@ -9007,6 +12815,19 @@ func _evaluate_planar_start_conditions(unit: CombatUnit) -> void:
 		if cr >= 0.50:
 			unit.set_meta("planar_krasnodar_active", true)
 			log_message("⚡ Сет Краснодара: Крит. Шанс %s на старте боя %.0f%% >= 50%%! Урон ульты и бонус-атак повышен на 15%%." % [unit.display_name, cr * 100.0])
+
+	elif planar_set == "haette_slums":
+		var path_shared: bool = false
+		for ally in allies:
+			if ally != null and ally != unit and ally.is_alive():
+				if not (ally is Memosprite) and not bool(ally.get_meta("is_memosprite", false)):
+					if ally.path == unit.path:
+						path_shared = true
+						break
+		if path_shared:
+			unit.stats.crit_rate += 0.12
+			unit.set_meta("haette_slums_crit_active", true)
+			log_message("🏙 [Трущобы Хаэттэ-Таун] В отряде есть союзник того же Пути (%s)! Крит. шанс %s повышен на +12%%." % [CharacterRegistry.get_path_name(unit.path), unit.display_name])
 
 # === НАЙДИТЕ ЭТОТ МЕТОД В САМОМ НИЗУ BATTLE_MANAGER.GD И ЗАМЕНИТЕ ЕГО ===
 # === ПОЛНОСТЬЮ ЗАМЕНИТЕ ЭТОТ МЕТОД В САМЫЙ НИЗУ BATTLE_MANAGER.GD ===
@@ -9109,6 +12930,24 @@ func get_effective_atk_complete(unit: CombatUnit) -> float:
 	var standard_pct: float = unit.statuses.self_atk_buff_percent + unit.statuses.atk_buff_percent
 	var standard_flat: float = unit.statuses.atk_buff_flat
 	
+	var pusenkov_sg := get_pusenkov_sky_guardian_unit()
+	if pusenkov_sg != null and pusenkov_sg.is_alive() and unit.is_ally:
+		if int(pusenkov_sg.get_meta("pusenkov_gleam_of_dreams_turns", 0)) > 0:
+			standard_flat += pusenkov_sg.stats.atk * 0.15 + 220.0
+
+	var dotseva_sg := get_dotseva_sky_guardian_unit()
+	if dotseva_sg != null and dotseva_sg.is_alive() and unit.is_ally:
+		if int(dotseva_sg.get_meta("dotseva_empyrean_blessing_turns", 0)) > 0:
+			if DotsevaSkyGuardianAbilities.is_sky_guardian(unit):
+				standard_flat += dotseva_sg.stats.atk * 0.30 + 100.0
+
+	if unit.has_meta("dotseva_fallen_star_turns") and int(unit.get_meta("dotseva_fallen_star_turns", 0)) > 0:
+		if DotsevaSkyGuardianAbilities.is_sky_guardian(unit):
+			if dotseva_sg != null and dotseva_sg.is_alive():
+				standard_flat += dotseva_sg.stats.atk * 0.40 + 180.0
+			elif unit.has_meta("dotseva_fallen_star_flat_atk"):
+				standard_flat += float(unit.get_meta("dotseva_fallen_star_flat_atk", 0.0))
+	
 	var lenskaya_t3_pct := 0.0
 	if unit.has_meta("lenskaya_trace3_atk_percent"):
 		lenskaya_t3_pct = float(unit.get_meta("lenskaya_trace3_atk_percent", 0.0))
@@ -9150,6 +12989,11 @@ func get_effective_atk_complete(unit: CombatUnit) -> float:
 	if unit.has_meta("btc_atk_buff_turns") and int(unit.get_meta("btc_atk_buff_turns", 0)) > 0:
 		btc_atk_pct = 0.30
 
+	# Бафф Силы Атаки команды от светового конуса «Беспечные деньки» (+20% на 1 ход)
+	var carefree_days_atk_pct := 0.0
+	if unit.has_meta("carefree_days_team_atk_turns") and int(unit.get_meta("carefree_days_team_atk_turns", 0)) > 0:
+		carefree_days_atk_pct = float(unit.get_meta("carefree_days_team_atk_buff", 0.20))
+
 	# Баффы Силы Атаки от Сангинии Ял (Навык Q, «Готовьтесь...», Эйдолон 4)
 	var sanguinia_atk_pct := 0.0
 	if unit.has_meta("sanguinia_q_atk_turns") and int(unit.get_meta("sanguinia_q_atk_turns", 0)) > 0:
@@ -9159,7 +13003,26 @@ func get_effective_atk_complete(unit: CombatUnit) -> float:
 	if unit.has_meta("sanguinia_e4_atk_turns") and int(unit.get_meta("sanguinia_e4_atk_turns", 0)) > 0:
 		sanguinia_atk_pct += float(unit.get_meta("sanguinia_e4_atk_buff", 0.40))
 
-	var eff_atk: float = s.atk * (1.0 + standard_pct + q_pct + faction_pct + lc_pct_val + lost_edge_bonus + detroit_dynamic_atk_pct + relic_atk_pct_val + milena_overtone_pct + lenskaya_t3_pct + joan_gold_pct + stage_partner_pct + blazing_sun_pct + valramors_debuff_pct + isaac_trace2_pct + shoji_swan_atk_pct + save_world_plan_atk_pct + lenskaya_am_self_atk_pct + velz_t3_pct + btc_atk_pct + sanguinia_atk_pct) + standard_flat + q_flat + vika_flat + milena_flat_atk + keloist_flat_atk_buff_val + relic_flat_atk + dasha_e1_flat + lenskaya_am_team_flat
+	var flow_of_blood_atk_pct := float(unit.get_meta("flow_of_blood_atk_pct", 0.0))
+
+	var matvey_sg_memo_atk_pct := 0.0
+	if unit is Memosprite and get_radiance_count() >= 2 and get_chosen_star_guide() == "matvey_sky_guardian":
+		matvey_sg_memo_atk_pct = 0.45 if get_radiance_count() >= 3 else 0.30
+	var jeff_caress_atk_pct := 0.0
+	if int(unit.get_meta("jeff_caress_atk_turns", 0)) > 0:
+		jeff_caress_atk_pct = 0.20 * float(clampi(int(unit.get_meta("jeff_caress_atk_stacks", 0)), 0, 2))
+
+	var mus_ld_t3_pct := 0.0
+	if unit.id == "musienko_light_devourer":
+		mus_ld_t3_pct = float(unit.get_meta("musienko_ld_trace3_atk_pct", 0.0))
+	var danil_ld_e2_flat := 0.0
+	if unit.id == "danil_light_devourer":
+		danil_ld_e2_flat = float(unit.get_meta("danil_ld_e2_atk_flat", 0.0))
+	var marco_atk_pen := 0.0
+	if int(unit.get_meta("marco_atk_down_turns", 0)) > 0:
+		marco_atk_pen = -float(unit.get_meta("marco_atk_down_pct", 0.15))
+
+	var eff_atk: float = s.atk * (1.0 + standard_pct + q_pct + faction_pct + lc_pct_val + lost_edge_bonus + detroit_dynamic_atk_pct + relic_atk_pct_val + milena_overtone_pct + lenskaya_t3_pct + joan_gold_pct + stage_partner_pct + blazing_sun_pct + valramors_debuff_pct + isaac_trace2_pct + shoji_swan_atk_pct + save_world_plan_atk_pct + lenskaya_am_self_atk_pct + velz_t3_pct + btc_atk_pct + carefree_days_atk_pct + sanguinia_atk_pct + flow_of_blood_atk_pct + matvey_sg_memo_atk_pct + jeff_caress_atk_pct + mus_ld_t3_pct + marco_atk_pen) + standard_flat + q_flat + vika_flat + milena_flat_atk + keloist_flat_atk_buff_val + relic_flat_atk + dasha_e1_flat + lenskaya_am_team_flat + danil_ld_e2_flat
 	return eff_atk
 
 func get_sanguinia_unit() -> CombatUnit:
@@ -9457,6 +13320,8 @@ func get_effective_def_complete(unit: CombatUnit) -> float:
 		def_buff_pct += 0.10 * float(unit.get_meta("danill_talent_stacks", 0))
 	if unit.has_meta("danill_trace3_def_buff") and bool(unit.get_meta("danill_trace3_def_buff")):
 		def_buff_pct += 0.30
+	if unit.has_meta("light_scatters_def_turns") and int(unit.get_meta("light_scatters_def_turns", 0)) > 0:
+		def_buff_pct += float(unit.get_meta("light_scatters_def_val", 0.40))
 		
 	return base_def * (1.0 + relic_def_pct_val + def_buff_pct)
 
@@ -9518,12 +13383,15 @@ func get_action_type(unit: CombatUnit, action_key: String, tag_override: String 
 				if unit.charge_comp != null and unit.charge_comp.current_charge >= 4.0:
 					return "group"
 				return "bounce"
-			"ego_sprite":
-				if bool(unit.get_meta("use_reality", false)):
-					return "blast"
-				return "group"
+			"ego", "ego_sprite":
+				return "blast"
 			"moon_maiden":
 				return "group"
+			"kiki_memosprite", "kiki":
+				return "blast"
+			"katarina_sky_guardian_memosprite", "katarina_sky_guardian":
+				var owner_u: CombatUnit = unit.owner if (unit is Memosprite and (unit as Memosprite).owner != null) else (unit.get_meta("owner_unit") if unit.has_meta("owner_unit") else null)
+				return "group" if (owner_u != null and owner_u.eidolon >= 6) else "blast"
 		return "group"
 		
 	match unit.id:
@@ -9531,7 +13399,7 @@ func get_action_type(unit: CombatUnit, action_key: String, tag_override: String 
 			match action_key:
 				"basic": return "single"
 				"skill_q": return "group"
-				"skill_e": return "debuff"
+				"skill_e": return "group"
 				"ultimate": return "group"
 		"sara":
 			match action_key:
@@ -9552,7 +13420,7 @@ func get_action_type(unit: CombatUnit, action_key: String, tag_override: String 
 		"pusenkov":
 			match action_key:
 				"basic": return "single"
-				"skill_q": return "self_buff"
+				"skill_q": return "debuff"
 				"skill_e": return "single"
 				"ultimate": return "debuff"
 		"kaori":
@@ -9702,6 +13570,117 @@ func get_action_type(unit: CombatUnit, action_key: String, tag_override: String 
 				"skill_q": return "heal"
 				"skill_e": return "group"
 				"ultimate": return "support"
+		"sara_harbinger":
+			match action_key:
+				"basic": return "single"
+				"enhanced_basic": return "blast"
+				"skill_q": return "group"
+				"skill_e": return "bounce"
+				"ultimate": return "group"
+		"satomi":
+			match action_key:
+				"basic": return "single"
+				"enhanced_basic": return "blast"
+				"skill_q": return "group"
+				"skill_e": return "group"
+				"ultimate": return "self_buff"
+		"jeff_light_devourer":
+			match action_key:
+				"basic": return "single"
+				"enhanced_basic": return "blast"
+				"skill_q": return "ally"
+				"skill_e": return "support"
+				"ultimate": return "group"
+		"musienko_light_devourer":
+			match action_key:
+				"basic": return "single"
+				"enhanced_basic": return "blast"
+				"skill_q": return "group"
+				"skill_e": return "blast"
+				"ultimate": return "self_buff"
+		"dotseva_sky_guardian":
+			match action_key:
+				"basic": return "single"
+				"skill_q": return "support"
+				"skill_e": return "self_buff"
+				"ultimate": return "support"
+		"naama_light_devourer":
+			match action_key:
+				"basic": return "single"
+				"skill_q": return "self_buff"
+				"skill_e": return "group"
+				"ultimate": return "support"
+		"danil_light_devourer":
+			match action_key:
+				"basic": return "single"
+				"skill_q": return "single"
+				"skill_e": return "ally"
+				"ultimate": return "group"
+		"sicir":
+			match action_key:
+				"basic": return "single"
+				"enhanced_basic": return "blast"
+				"skill_q": return "single"
+				"skill_e": return "support"
+				"ultimate": return "single"
+		"mikhail":
+			match action_key:
+				"basic": return "single"
+				"skill_q": return "blast"
+				"skill_e": return "single"
+				"ultimate": return "group"
+		"rimes_ascension":
+			match action_key:
+				"basic": return "single"
+				"skill_q": return "group"
+				"skill_e": return "support"
+				"ultimate": return "group"
+		"shoji_swan":
+			match action_key:
+				"basic": return "single"
+				"skill_q":
+					var stance := get_shoji_swan_stance()
+					return "group" if stance != "virus" else "blast"
+				"skill_e": return "group"
+				"ultimate": return "blast"
+		"katarina":
+			match action_key:
+				"basic", "skill_q": return "single"
+				"skill_e": return "self_buff"
+				"ultimate": return "group" if unit.eidolon >= 2 else "blast"
+		"lenskaya_sky_guardian":
+			match action_key:
+				"basic", "skill_e": return "single"
+				"skill_q": return "debuff"
+				"ultimate": return "self_buff"
+		"dotseva_crimson_tears":
+			match action_key:
+				"basic": return "single"
+				"skill_q":
+					var zone_active: bool = bool(unit.get_meta("doceva_tears_zone_active", false))
+					return "blast" if zone_active else "group"
+				"skill_e", "ultimate": return "support"
+		"velzebul":
+			match action_key:
+				"basic": return "single"
+				"skill_q": return "group"
+				"skill_e": return "blast" if bool(unit.get_meta("velzebul_e_enhanced", false)) else "single"
+				"ultimate": return "group"
+		"kaori_sky_guardian":
+			match action_key:
+				"basic", "skill_q": return "single"
+				"skill_e": return "self_buff"
+				"ultimate": return "group"
+		"pusenkov_sky_guardian":
+			match action_key:
+				"basic", "skill_q", "ultimate": return "single"
+				"skill_e": return "self_buff"
+		"dyad":
+			match action_key:
+				"basic": return "single"
+				"skill_q": return "heal"
+				"skill_e": return "self_buff"
+				"ultimate": return "single"
 	return "single"
 
 func check_nihility_allies_e2() -> bool:
@@ -9891,6 +13870,10 @@ static func get_unit_active_dots(unit: CombatUnit) -> Array[String]:
 	if unit.has_meta("hacked_bleed_stacks") and int(unit.get_meta("hacked_bleed_stacks", 0)) > 0:
 		var b_st: int = int(unit.get_meta("hacked_bleed_stacks", 0))
 		dots.append("Кровотечение [Взлом] x%d" % b_st)
+
+	# 10. Отбросить прошлое Сары (Предвестница войны)
+	if unit.has_meta("sara_cast_aside_past_turns") and int(unit.get_meta("sara_cast_aside_past_turns", 0)) > 0:
+		dots.append("Отбросить прошлое")
 		
 	return dots
 
@@ -9967,9 +13950,16 @@ func _grant_feel_presence_stack(unit: CombatUnit, category_key: String, category
 					ally.set_meta("feel_presence_team_crit", true)
 					unit_updated.emit(ally)
 
+func has_console_allies() -> bool:
+	for ally in allies:
+		if ally != null and ally.is_ally and not (ally is Memosprite):
+			if FactionSystem.FACTIONS.has("console") and ally.id in FactionSystem.FACTIONS["console"].members:
+				return true
+	return false
+
 # Единый центральный метод добавления Векторов Консоли (интегрирован со всеми талантами)
 func add_console_vectors(amount: int) -> void:
-	if amount <= 0:
+	if not has_console_allies() or amount <= 0:
 		return
 	
 	var shoji_u := get_shoji_swan_unit()
@@ -9981,6 +13971,8 @@ func add_console_vectors(amount: int) -> void:
 		sara_buffered_vectors += amount
 		set_console_vectors(100) # Жесткая фиксация на 100
 		log_message("🛡 Буфер Сары: +%d Векторов записано в буфер (всего в буфере: %d, пул зафиксирован на 100)." % [amount, sara_buffered_vectors])
+		if candy_party_level == 4:
+			CandyPartyManager.on_vectors_gained(self, amount)
 		return
 		
 	var cur := get_console_vectors()
@@ -10017,6 +14009,21 @@ func add_console_vectors(amount: int) -> void:
 		isaac_u.set_meta("isaac_admin_e_unlocked", true)
 		log_message("🔓 [ROOT ACCESS]: Накоплено 50 Векторов! Навык Е Айзека разблокирован.")
 
+	var matvey_adm_u := MatveyAdminAbilities.get_matvey_admin_unit(self)
+	if peak_val >= 50 and matvey_adm_u and matvey_adm_u.is_alive() and not bool(matvey_adm_u.get_meta("matvey_admin_e_unlocked", false)):
+		matvey_adm_u.set_meta("matvey_admin_e_unlocked", true)
+		log_message("🔓 [ADMIN ACCESS]: Накоплено 50 Векторов! Навык Е Матвея разблокирован навсегда.")
+
+	var lenskaya_adm_u := LenskayaAdminAbilities.get_lenskaya_admin_unit(self)
+	if peak_val >= 140 and lenskaya_adm_u and lenskaya_adm_u.is_alive() and not bool(lenskaya_adm_u.get_meta("lenskaya_admin_e_unlocked", false)):
+		lenskaya_adm_u.set_meta("lenskaya_admin_e_unlocked", true)
+		log_message("🔓 [ANTIVIRUS ROOT]: Накоплено 140 Векторов! Навык Е Ленской разблокирован навсегда.")
+
+	var rimes_adm_u := RimesAdminAbilities.get_rimes_admin_unit(self)
+	if peak_val >= 55 and rimes_adm_u and rimes_adm_u.is_alive() and not bool(rimes_adm_u.get_meta("rimes_admin_e_unlocked", false)):
+		rimes_adm_u.set_meta("rimes_admin_e_unlocked", true)
+		log_message("🔓 [BACKUP READY]: Накоплено 55 Векторов! Навык Е Раймса разблокирован навсегда.")
+
 	if peak_val >= 80 and dasha_adm and dasha_adm.is_alive() and not bool(dasha_adm.get_meta("dasha_admin_e_unlocked", false)):
 		dasha_adm.set_meta("dasha_admin_e_unlocked", true)
 		log_message("🔓 [SYSTEM UNLOCKED]: Накоплено 80 Векторов! Навык Е Даши разблокирован навсегда.")
@@ -10040,15 +14047,21 @@ func add_console_vectors(amount: int) -> void:
 		set_console_vectors(new_val)
 		unit_updated.emit(shoji_u)
 		action_order_changed.emit()
+		if candy_party_level == 4:
+			CandyPartyManager.on_vectors_gained(self, amount)
 		return
 
 	# ПРИОРИТЕТ 2: ТАЛАНТ САРЫ (ПОРОГ 100) — ТОЛЬКО ЕСЛИ СЁДЗИ НЕТ ИЛИ ОНА МЕРТВА
 	if not shoji_active and sara and sara.is_alive() and sara_talent_cooldown == 0 and new_val >= 100:
 		activate_sara_talent(new_val - 100)
+		if candy_party_level == 4:
+			CandyPartyManager.on_vectors_gained(self, amount)
 		return
 
 	set_console_vectors(new_val)
 	log_message("⚡ [КОНСОЛЬ]: Пул Векторов: %d (+%d)." % [new_val, amount])
+	if candy_party_level == 4:
+		CandyPartyManager.on_vectors_gained(self, amount)
 		
 	# 4. Талант Айзека (>101 Вектор)
 	if isaac_u and isaac_u.is_alive():
@@ -10060,7 +14073,10 @@ func add_console_vectors(amount: int) -> void:
 			log_message("💥 ТАЛАНТ АДМИНИСТРАТОРА: 101 Вектор превышен! Мгновенная атака 400%% СА (-101 Вектор).")
 			IsaacAdminAbilities.trigger_talent_overload_attack(isaac_u if isaac_u else allies[0], self)
 		
-	# 5. Талант Арсения (>150 Векторов)
+	# 5. Талант Х.И.К.И. (>=120 Векторов -> немедленное действие и ДДоС-атака, приоритет выше Арсения 150!)
+	MatveyAdminAbilities.check_hiki_vector_advance(self)
+
+	# 6. Талант Арсения (>150 Векторов)
 	var ars := get_arseniy_admin_unit()
 	if ars and ars.is_alive():
 		ArseniyAdminAbilities.check_overload_talent(ars, self)
@@ -10074,16 +14090,25 @@ func get_isaac_admin_unit() -> CombatUnit:
 	
 # Получение общего пула Векторов Консоли
 func get_console_vectors() -> int:
+	if not has_console_allies():
+		return 0
 	return int(get_meta("console_vectors", 0))
 
 # Установка общего пула Векторов Консоли
-# Установка общего пула Векторов Консоли
 func set_console_vectors(val: int) -> void:
+	if not has_console_allies():
+		set_meta("console_vectors", 0)
+		for ally in allies:
+			ally.set_meta("console_vectors", 0)
+		return
 	set_meta("console_vectors", val)
 	# Синхронизируем значение для карточек союзников в UI
 	for ally in allies:
 		ally.set_meta("console_vectors", val)
 		
+	# ТАЛАНТ Х.И.К.И. (120+ Векторов) — приоритет ниже Айзека (101), но ВЫШЕ Арсения (150)!
+	MatveyAdminAbilities.check_hiki_vector_advance(self)
+
 	# ТАЛАНТ АРСЕНИЯ АДМИНА: Проверка перегрузки 150+ Векторов
 	var ars := get_arseniy_admin_unit()
 	if ars and ars.is_alive():
@@ -10163,7 +14188,7 @@ func activate_sara_talent(excess: int) -> void:
 	sara_buffered_vectors = excess
 	set_console_vectors(100) # Фиксируем на 100
 	
-	log_message("🛡 ТАЛАНТ САРЫ: Пул зафиксирован на 100! Записано в буфер: +%d Векторов. Продвижение действий союзников Консоли на 100%!" % excess)
+	log_message("🛡 ТАЛАНТ САРЫ: Пул зафиксирован на 100! Записано в буфер: +%d Векторов. Продвижение действий союзников Консоли на 100%%!" % excess)
 	for ally in allies:
 		if ally.is_alive() and ally.id in FactionSystem.FACTIONS["console"].members:
 			ally.advance_action(100.0)
@@ -10206,6 +14231,9 @@ func set_xaeroh(val: int) -> void:
 	set_meta("antimatter_xaeroh", clamped_val)
 	for ally in allies:
 		ally.set_meta("antimatter_xaeroh", clamped_val)
+	var mus_ld_sync := get_musienko_light_devourer_unit()
+	if mus_ld_sync != null and mus_ld_sync.is_alive():
+		MusienkoLightDevourerAbilities.sync_dynamic_auras(mus_ld_sync, self)
 	xaeroh_changed.emit(clamped_val)
 
 func add_xaeroh(amount: int) -> void:
@@ -10220,12 +14248,14 @@ func add_xaeroh(amount: int) -> void:
 			if adv_pct > 0.0:
 				lam.advance_action(adv_pct)
 				log_message("🌌 Эйдолон 1 Ленской: получено +%d Xaeroh -> продвижение действия на %d%%!" % [gained, int(adv_pct)])
+		DanilLightDevourerAbilities.on_zero_gained(gained, self)
 
 func spend_xaeroh(amount: int, spender: CombatUnit = null) -> bool:
 	var cur := get_xaeroh()
 	if cur < amount:
 		return false
 	set_xaeroh(cur - amount)
+	set_meta("action_spent_xaeroh", true)
 	if get_antimatter_count() >= 2 and spender != null and spender.is_alive():
 		var tens: int = int(floor(float(amount) / 10.0))
 		if tens > 0:
@@ -10233,6 +14263,18 @@ func spend_xaeroh(amount: int, spender: CombatUnit = null) -> bool:
 			spender.set_meta("antimatter_crit_dmg_bonus", crit_add)
 			spender.set_meta("antimatter_crit_dmg_turns", 2)
 			log_message("🌌 Антиматерия [2]: %s потратил %d Зеро -> Крит. урон +%d%% на 1 ход!" % [spender.display_name, amount, int(crit_add * 100)])
+
+	# Талант Мусиенко • Пожирателя света: +5% урона пробития на 2 хода за каждые 15 потраченных Зеро (до 10 стаков)
+	var mus_ld_sp := get_musienko_light_devourer_unit()
+	if mus_ld_sp != null and mus_ld_sp.is_alive():
+		MusienkoLightDevourerAbilities.on_zero_spent(mus_ld_sp, amount, self)
+	# Талант Наамы • Пожирательницы света: трата Зеро -> +5 энергии потратившему и Нааме, +5 Зеро команде
+	NaamaLightDevourerAbilities.on_ally_zero_spent(spender, amount, self)
+	# Талант Данила • Пожирателя света: трата Зеро -> Данил восстанавливает 15% от потраченных Зеро в энергию
+	DanilLightDevourerAbilities.on_zero_spent(amount, self)
+
+	# Дух Эмпирейцев • Доцева (2 фаза): трата 30+ Зеро снимает 1 заряд «Небесной Печати»
+	EmpyreanSpiritDotsevaBoss.on_zero_spent(amount, spender, self)
 
 	# Световой конус «Выход из-за кулис»: При трате Зеро владелец восстанавливает 20% от потраченных Зеро и получает +30% СА на 1 ход (не стакается)
 	for ally in allies:
@@ -10276,6 +14318,22 @@ func is_antimatter_member(unit: CombatUnit) -> bool:
 		return false
 	return FactionSystem.FACTIONS.has("antimatter") and unit.id in FactionSystem.FACTIONS["antimatter"].members
 
+func get_light_devourers_count() -> int:
+	var c: int = 0
+	for ally in allies:
+		if ally != null and FactionSystem.FACTIONS.has("light_devourers") and ally.id in FactionSystem.FACTIONS["light_devourers"].members:
+			c += 1
+	return c
+
+func is_light_devourers_member(unit: CombatUnit) -> bool:
+	if unit == null:
+		return false
+	if FactionSystem.FACTIONS.has("light_devourers") and unit.id in FactionSystem.FACTIONS["light_devourers"].members:
+		return true
+	if unit is Memosprite and (unit as Memosprite).owner != null:
+		return FactionSystem.FACTIONS.has("light_devourers") and (unit as Memosprite).owner.id in FactionSystem.FACTIONS["light_devourers"].members
+	return false
+
 # --- ФРАКЦИИ «ХРАНИТЕЛИ НЕБЕС» И «СВЕЧЕНИЕ» ---
 
 func get_sky_guardians_count() -> int:
@@ -10288,34 +14346,50 @@ func get_sky_guardians_count() -> int:
 func get_radiance_count() -> int:
 	var count: int = 0
 	for ally in allies:
-		if ally != null and ally.is_alive() and FactionSystem.FACTIONS.has("radiance") and ally.id in FactionSystem.FACTIONS["radiance"].members:
-			count += 1
+		if ally != null and ally.is_alive():
+			if FactionSystem.FACTIONS.has("radiance") and ally.id in FactionSystem.FACTIONS["radiance"].members:
+				count += 1
+			if ally.get_meta("light_cone_id", "") == "my_favorite_candy":
+				count += 1
 	return count
 
 func set_chosen_star_guide(guide_id: String) -> void:
 	set_meta("chosen_star_guide", guide_id)
-	var guide_name := "Марина • Хранитель небес" if guide_id == "marina_sky_guardian" else "Ленская • Хранитель небес"
+	var guide_name := "Марина • Хранитель небес"
+	if guide_id == "lenskaya_sky_guardian":
+		guide_name = "Ленская • Хранитель небес"
+	elif guide_id == "matvey_sky_guardian":
+		guide_name = "Матвей • Хранитель небес"
 	log_message("🌟 Звёздным проводником фракции «Свечение» выбран(а): %s!" % guide_name)
 	for ally in allies:
-		if ally != null and ally.is_alive():
-			unit_updated.emit(ally)
+		if ally != null:
+			ally.set_meta("chosen_star_guide", guide_id)
+			if ally.is_alive():
+				unit_updated.emit(ally)
+	for memo in memosprites:
+		if memo != null:
+			memo.set_meta("chosen_star_guide", guide_id)
+			if memo.is_alive():
+				unit_updated.emit(memo)
 
 func get_chosen_star_guide() -> String:
 	if has_meta("chosen_star_guide"):
 		return String(get_meta("chosen_star_guide"))
 	# По умолчанию, если выбор еще не сделан (например, в headless-тестах):
 	for ally in allies:
-		if ally != null and ally.is_alive() and (ally.id == "marina_sky_guardian" or ally.id == "lenskaya_sky_guardian"):
+		if ally != null and ally.is_alive() and (ally.id == "marina_sky_guardian" or ally.id == "lenskaya_sky_guardian" or ally.id == "matvey_sky_guardian"):
 			return ally.id
 	return ""
 
 func is_moon_maiden_active() -> bool:
-	return get_sky_guardians_count() > 0
+	return get_sky_guardians_count() > 0 or moon_maiden_prayer_summoned
 
 func init_moon_maiden() -> void:
 	moon_maiden = CombatUnit.new()
 	moon_maiden.id = "moon_maiden"
 	moon_maiden.display_name = "Дева луны"
+	moon_maiden.element = CombatConstants.Element.WIND
+	moon_maiden.path = CombatConstants.Path.REMEMBRANCE
 	moon_maiden.stats.max_hp = 1.0
 	moon_maiden.stats.hp = 1.0
 	moon_maiden.stats.spd = 60.0
@@ -10344,6 +14418,24 @@ func get_lenskaya_sky_guardian_unit() -> CombatUnit:
 			return ally
 	return null
 
+func get_matvey_sky_guardian_unit() -> CombatUnit:
+	for ally in allies:
+		if ally != null and ally.is_alive() and ally.id == "matvey_sky_guardian":
+			return ally
+	return null
+
+func get_dotseva_sky_guardian_unit() -> CombatUnit:
+	for ally in allies:
+		if ally != null and ally.is_alive() and ally.id == "dotseva_sky_guardian":
+			return ally
+	return null
+
+func get_dyad_unit() -> CombatUnit:
+	for ally in allies:
+		if ally != null and ally.is_alive() and ally.id == "dyad":
+			return ally
+	return null
+
 func has_lenskaya_sky_guardian_unit() -> bool:
 	return get_lenskaya_sky_guardian_unit() != null
 
@@ -10359,8 +14451,73 @@ func get_antimatter_paws_sprite() -> Memosprite:
 		return RimesAscensionAbilities.get_paws_sprite(r_asc, self)
 	return null
 
+func get_kaori_sky_guardian_unit() -> CombatUnit:
+	for ally in allies:
+		if ally != null and ally.is_alive() and ally.id == "kaori_sky_guardian":
+			return ally
+	return null
+
+func get_kiki_memosprite() -> Memosprite:
+	var kaori := get_kaori_sky_guardian_unit()
+	if kaori != null:
+		return KaoriSkyGuardianAbilities.get_kiki_sprite(kaori, self)
+	return null
+
+func get_pusenkov_sky_guardian_unit() -> CombatUnit:
+	for ally in allies:
+		if ally != null and ally.is_alive() and ally.id == "pusenkov_sky_guardian":
+			return ally
+	return null
+
+func get_rauni_memosprite() -> Memosprite:
+	var pusenkov := get_pusenkov_sky_guardian_unit()
+	if pusenkov != null:
+		return PusenkovSkyGuardianAbilities.get_rauni_sprite(pusenkov, self)
+	return null
+
+func get_sicir_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "sicir":
+			return a
+	return null
+
+func get_mikhail_unit() -> CombatUnit:
+	for a in allies:
+		if a != null and a.id == "mikhail":
+			return a
+	return null
+
+func add_sp(amount: int = 1) -> void:
+	skill_points = mini(skill_points + amount, CombatConstants.MAX_SKILL_POINTS)
+	skill_points_changed.emit(skill_points)
+
+
+func get_katarina_sky_guardian_sprite() -> Memosprite:
+	var dyad := get_dyad_unit()
+	if dyad != null:
+		return DyadAbilities.get_katarina_sprite(dyad, self)
+	return null
+
 func _execute_moon_maiden_turn() -> void:
-	log_message("🌙 [ХОД ДЕВЫ ЛУНЫ] Накоплено ударов: %d" % moon_maiden_hits)
+	_is_moon_maiden_acting = true
+	if moon_maiden != null:
+		moon_maiden.set_meta("custom_cutin_action_title", "Благословение безликой богини")
+		if not TeamConfig.is_test_mode_battle:
+			set_meta("is_playing_ult_cutin", true)
+			ultimate_started.emit(moon_maiden)
+			var cutin_watchdog := 5.0
+			while has_meta("is_playing_ult_cutin") and bool(get_meta("is_playing_ult_cutin")):
+				if not is_inside_tree() or not get_tree() or cutin_watchdog <= 0.0:
+					remove_meta("is_playing_ult_cutin")
+					break
+				await get_tree().create_timer(0.05).timeout
+				cutin_watchdog -= 0.05
+
+	log_message("🌙 [ХОД ДЕВЫ ЛУНЫ: БЛАГОСЛОВЕНИЕ БЕЗЛИКОЙ БОГИНИ] Накоплено ударов: %d" % moon_maiden_hits)
+	# Талант Диады: Когда Дева луны совершает действие, а Диада способна сражаться, отряд восстанавливает 1 ОН
+	var dyad_u := get_dyad_unit()
+	if dyad_u != null and dyad_u.is_alive():
+		DyadAbilities.on_moon_maiden_action(dyad_u, self)
 	# 1. Продвигает действия всех союзников на 40%
 	for ally in allies:
 		if ally.is_alive():
@@ -10376,6 +14533,8 @@ func _execute_moon_maiden_turn() -> void:
 			total_atk += ally.stats.atk
 			total_hp += ally.stats.max_hp
 	var hit_dmg: float = (total_atk * 0.07) + (total_hp * 0.02)
+	if battle_mode == "level_48":
+		hit_dmg *= 1.50
 	
 	start_attack_action()
 	for i in range(moon_maiden_hits):
@@ -10386,6 +14545,19 @@ func _execute_moon_maiden_turn() -> void:
 			deal_damage(enemy, hit_dmg, moon_maiden, -1, false, "moon_maiden")
 	finish_attack_action()
 	
+	if battle_mode == "level_42":
+		for ally in allies:
+			if ally.is_alive():
+				gain_energy_with_err(ally, 5.0 * float(moon_maiden_hits))
+		log_message("🌙 Аномалия 42 Уровня: Дева луны восстановила %d энергии союзникам!" % int(5 * moon_maiden_hits))
+
+	if battle_mode == "level_48":
+		for ally in allies:
+			if ally.is_alive() and ((FactionSystem.FACTIONS.has("sky_guardians") and ally.id in FactionSystem.FACTIONS["sky_guardians"].members) or ally is Memosprite):
+				ally.advance_action(30.0)
+		log_message("🌙 Аномалия 48 Уровня: Хранители и Духи Памяти продвинуты на 30%!")
+		action_order_changed.emit()
+
 	# 3. При 2+ участниках Хранителей небес: восстанавливает всем союзникам 15% макс. энергии
 	if get_sky_guardians_count() >= 2:
 		for ally in allies:
@@ -10393,10 +14565,30 @@ func _execute_moon_maiden_turn() -> void:
 				gain_energy_with_err(ally, ally.max_energy * 0.15)
 		log_message("🌙 Дева луны восстанавливает всем союзникам 15% макс. энергии!")
 		
+	# Совместная атака Матвея и его духов (След 2)
+	MatveySkyGuardianAbilities.on_moon_maiden_action(self)
+
+	if battle_mode == "level_75":
+		for a75 in get_all_allies_and_memosprites(true):
+			if a75 != null and a75.is_alive():
+				a75.advance_action(15.0)
+		log_message("⚡ Аномалия 75 Уровня: Дева луны дополнительно продвигает всех союзников на 15%!")
+		action_order_changed.emit()
+
+	# Вельзевул • Пожиратель Света: действия Девы луны повышают Насыщение на 20%
+	if beel_satiety_active:
+		modify_beelzebub_satiety(BeelzebubDevourerBoss.SATIETY_GAIN_MOON_MAIDEN, "Дева луны")
+
 	# 4. Сброс количества ударов до 1
 	moon_maiden_hits = 1
 	moon_maiden_hits_changed.emit(moon_maiden_hits)
 	
+	_is_moon_maiden_acting = false
+	if not ult_queue.is_empty() and not _is_processing_ult_queue and phase == Phase.RUNNING:
+		_process_ult_queue()
+		if _is_processing_ult_queue and is_inside_tree() and get_tree() and not TeamConfig.is_test_mode_battle:
+			await ult_queue_finished
+
 	# 5. Завершение хода Девы луны
 	_end_turn(moon_maiden)
 
@@ -10417,6 +14609,23 @@ func player_memosprite_reality(sprite: Memosprite, target: CombatUnit) -> void:
 	sprite.remove_meta("ego_ready_for_reality")
 	MarinaSkyGuardianAbilities.execute_ego_reality(sprite, target, self)
 	MarinaSkyGuardianAbilities.check_other_memosprite_action(sprite, self)
+	_end_turn(sprite)
+
+func player_matvey_memosprite_special(sprite: Memosprite, target: CombatUnit) -> void:
+	if sprite == null or not sprite.is_alive() or target == null:
+		return
+	_waiting_for_player = false
+	if sprite.id in ["rimes_memosprite", "rimes"] or sprite.display_name == "Раймс":
+		MatveySkyGuardianAbilities.execute_rimes_special_skill(sprite, target, self)
+	else:
+		MatveySkyGuardianAbilities.execute_hikari_special_skill(sprite, target, self)
+	_end_turn(sprite)
+
+func player_hiki_ddos(sprite: Memosprite, target: CombatUnit) -> void:
+	if sprite == null or not sprite.is_alive():
+		return
+	_waiting_for_player = false
+	MatveyAdminAbilities.execute_hiki_ddos_attack(sprite, target, self)
 	_end_turn(sprite)
 
 func trigger_immediate_memosprite_turn(sprite: Memosprite) -> void:
@@ -10479,10 +14688,16 @@ func _process_elysium_zone_proc() -> void:
 # --- ХОР ЧЕЛОВЕЧЕСТВА (МЕХАНИКА ПОДДЕРЖКИ ПРОТИВ РАЙМСА) ---
 
 func unlock_chorus_of_humanity() -> void:
+	if is_anomaly_simulation_mode():
+		chorus_unlocked = false
+		chorus_charges_changed.emit(0, false)
+		return
 	chorus_unlocked = true
 	chorus_charges_changed.emit(chorus_charges, chorus_unlocked)
 
 func add_chorus_charge(reason: String = "") -> void:
+	if is_anomaly_simulation_mode():
+		return
 	if not chorus_unlocked:
 		return
 	if chorus_charges < 12:
@@ -10494,8 +14709,10 @@ func add_chorus_charge(reason: String = "") -> void:
 		chorus_charges_changed.emit(chorus_charges, chorus_unlocked)
 
 func activate_chorus_of_humanity(chosen_ally: CombatUnit) -> void:
-	if chorus_charges < 12 or chosen_ally == null or not chosen_ally.is_alive():
+	if is_anomaly_simulation_mode() or chorus_charges < 12 or chosen_ally == null or not chosen_ally.is_alive():
 		return
+	if battle_recorder != null:
+		battle_recorder.record_player_action(chosen_ally, "chorus", chosen_ally)
 	chorus_charges = 0
 	chorus_charges_changed.emit(chorus_charges, chorus_unlocked)
 	
@@ -10533,6 +14750,254 @@ func activate_chorus_of_humanity(chosen_ally: CombatUnit) -> void:
 	
 	chorus_activated.emit(chosen_ally)
 
+# --- ВЕЛЬЗЕВУЛ • ПОЖИРАТЕЛЬ СВЕТА: НАСЫЩЕНИЕ, МОЛИТВА ДЕВЫ ЛУНЫ, ЖЕРТВОПРИНОШЕНИЕ, ГОЛОДАНИЕ ---
+
+func activate_beelzebub_satiety() -> void:
+	beel_satiety = BeelzebubDevourerBoss.SATIETY_MAX
+	beel_satiety_active = true
+	beel_satiety_av_accum = 0.0
+	beel_satiety_changed.emit(beel_satiety, 0.0, true)
+
+func unfreeze_beel_phase2_cinematic() -> void:
+	if not beel_phase2_cinematic_frozen:
+		return
+	beel_phase2_cinematic_frozen = false
+	var boss: CombatUnit = _pending_beel_p2_boss
+	_pending_beel_p2_boss = null
+	if boss != null and boss.is_alive() and phase == Phase.RUNNING:
+		BeelzebubDevourerBoss.execute_turn(boss, allies, self)
+		boss.set_meta("acted_in_phase_transition", true)
+		boss.reset_action_value()
+		action_order_changed.emit()
+		unit_updated.emit(boss)
+		if not _check_battle_end() and not _waiting_for_beel_sacrifice:
+			_advance_to_next_turn()
+	elif phase == Phase.RUNNING:
+		_advance_to_next_turn()
+
+func set_beelzebub_satiety_scripted(val: float) -> void:
+	if not beel_satiety_active:
+		return
+	var prev_val: float = beel_satiety
+	beel_satiety = clampf(val, 0.0, BeelzebubDevourerBoss.SATIETY_MAX)
+	beel_satiety_changed.emit(beel_satiety, beel_satiety - prev_val, true)
+
+func modify_beelzebub_satiety(delta: float, reason: String = "") -> void:
+	if not beel_satiety_active or beel_satiety_scripted_lock:
+		return
+	var prev_val: float = beel_satiety
+	beel_satiety = clampf(beel_satiety + delta, 0.0, BeelzebubDevourerBoss.SATIETY_MAX)
+	var actual_delta: float = beel_satiety - prev_val
+	if reason != "":
+		log_message("🦷 Шкала Насыщения: %+.0f%% (%s) -> %.0f%%" % [delta, reason, beel_satiety])
+	beel_satiety_changed.emit(beel_satiety, actual_delta, true)
+	if beel_satiety <= 0.0 and phase == Phase.RUNNING:
+		log_message("🦷💀 НАСЫЩЕНИЕ ОПУСТИЛОСЬ ДО 0%%! Пасть Вельзевул захлопывается — мгновенное поражение!")
+		if is_anomaly_simulation_mode():
+			TeamConfig.record_anomaly_score(int(anomaly_simulation_score), get_anomaly_mode_key())
+		phase = Phase.DEFEAT
+		_waiting_for_player = false
+		_waiting_for_beel_sacrifice = false
+		beel_satiety_zero_defeat.emit()
+		battle_ended.emit(false)
+
+func unlock_moon_maiden_prayer() -> void:
+	if battle_mode == "anomaly_simulation":
+		moon_prayer_unlocked = false
+		moon_prayer_charges_changed.emit(0, false)
+		return
+	moon_prayer_unlocked = true
+	moon_prayer_charges_changed.emit(moon_prayer_charges, moon_prayer_unlocked)
+
+func add_moon_prayer_charge(amount: int = 1, reason: String = "") -> void:
+	if not moon_prayer_unlocked or battle_mode == "anomaly_simulation":
+		return
+	if moon_prayer_charges < BeelzebubDevourerBoss.MOON_PRAYER_MAX_CHARGES:
+		moon_prayer_charges = mini(BeelzebubDevourerBoss.MOON_PRAYER_MAX_CHARGES, moon_prayer_charges + amount)
+		if reason != "":
+			log_message("🌙 Желание (Молитва Девы луны): +%d (%s) [%d/%d]" % [
+				amount, reason, moon_prayer_charges, BeelzebubDevourerBoss.MOON_PRAYER_MAX_CHARGES
+			])
+		moon_prayer_charges_changed.emit(moon_prayer_charges, moon_prayer_unlocked)
+
+func activate_moon_maiden_prayer(is_scripted_forced: bool = false) -> void:
+	if not moon_prayer_unlocked:
+		return
+	if not is_scripted_forced and (moon_prayer_scripted_locked or moon_prayer_charges < BeelzebubDevourerBoss.MOON_PRAYER_MAX_CHARGES):
+		return
+	if is_scripted_forced:
+		beel_satiety_scripted_lock = false
+		moon_prayer_scripted_locked = false
+		moon_prayer_scripted_hidden = false
+		beel_satiety_av_accum = 0.0
+	moon_prayer_charges = 0
+	moon_prayer_charges_changed.emit(moon_prayer_charges, moon_prayer_unlocked)
+	log_message("🌙✨ АКТИВАЦИЯ ПОМОЩИ «МОЛИТВА ДЕВЫ ЛУНЫ»! Дева луны молится Человечеству!")
+
+	if beel_satiety_active:
+		var sat_gain: float = 50.0 if is_scripted_forced else BeelzebubDevourerBoss.SATIETY_GAIN_MOON_PRAYER
+		modify_beelzebub_satiety(sat_gain, "Молитва Девы луны")
+
+	# Если в отряде нет ни одного Хранителя небес — первое использование Молитвы призывает Деву луны до конца боя (СКР 60)
+	if get_sky_guardians_count() == 0 and not moon_maiden_prayer_summoned:
+		moon_maiden_prayer_summoned = true
+		init_moon_maiden()
+		log_message("🌙✨ В отряде нет Хранителей небес: «Молитва Девы луны» призывает Деву луны на поле боя до конца сражения (базовая скорость 60)!")
+		action_order_changed.emit()
+
+	var sum_atk: float = 0.0
+	var sum_hp: float = 0.0
+	var all_living: Array[CombatUnit] = get_all_allies_and_memosprites(true)
+	for u in all_living:
+		if u != null and u.is_alive():
+			sum_atk += u.stats.atk
+			sum_hp += u.stats.max_hp
+	var hit_dmg: float = (sum_atk * 0.10) + (sum_hp * 0.03)
+
+	current_attack_action_id += 1
+	start_attack_action()
+	log_message("🌙⚔ «Молитва Девы луны» наносит 4 удара по всем врагам (по %d ед. [10%% общей СА + 3%% общего макс. ХП всех союзников и Духов Памяти])!" % int(hit_dmg))
+	for _i in range(4):
+		for e in get_living_enemies():
+			if e != null and e.is_alive():
+				deal_damage(e, hit_dmg, moon_maiden, -1, false, "moon_maiden_prayer")
+	for e in get_living_enemies():
+		if e != null and e.is_alive() and e.id == "beelzebub_devourer":
+			BeelzebubDevourerBoss.shatter_eclipse_stacks(e, "Молитва Девы луны", self)
+	finish_attack_action()
+
+	# Продвижение всех Духов Памяти на 100%, остальных союзников на 40%
+	for u in get_all_allies_and_memosprites(true):
+		if u == null or not u.is_alive():
+			continue
+		if u is Memosprite or bool(u.get_meta("is_memosprite", false)):
+			u.advance_action(100.0)
+		else:
+			u.advance_action(40.0)
+	log_message("⏩ «Молитва Девы луны» продвигает действия всех Духов Памяти на 100%% и остальных союзников на 40%%!")
+	if battle_mode == "level_80":
+		gain_skill_point()
+		gain_skill_point()
+		for a80 in get_all_allies_and_memosprites(true):
+			if a80 != null and a80.is_alive():
+				gain_energy_with_err(a80, 30.0)
+		log_message("⚡ Аномалия 80 Уровня: Молитва Девы луны даёт +2 ОН и +30 ЭН всей команде!")
+	action_order_changed.emit()
+	moon_prayer_activated.emit()
+
+func request_beelzebub_sacrifice(boss: CombatUnit, candidates: Array[CombatUnit]) -> void:
+	if candidates.is_empty():
+		return
+	# В автобое или тестовом режиме (если не включён ручной тест) автоматически выбираем Духа Памяти в приоритете
+	var auto_pick: bool = (TeamConfig.is_test_mode_battle and not bool(get_meta("beel_sacrifice_manual_test", false))) or bool(get_meta("auto_battle_enabled", false))
+	if auto_pick:
+		var chosen: CombatUnit = null
+		for c in candidates:
+			if c != null and c.is_alive() and (c is Memosprite or bool(c.get_meta("is_memosprite", false))):
+				chosen = c
+				break
+		if chosen == null:
+			chosen = candidates[0]
+			for c in candidates:
+				if c != null and c.is_alive() and c.stats.atk < chosen.stats.atk:
+					chosen = c
+		BeelzebubDevourerBoss.execute_sacrifice_kill(boss, chosen, self)
+		return
+
+	_pending_beel_sacrifice_boss = boss
+	_waiting_for_beel_sacrifice = true
+	_waiting_for_player = false
+	beel_sacrifice_requested.emit(boss, candidates)
+
+func resolve_beelzebub_sacrifice(victim: CombatUnit) -> void:
+	if not _waiting_for_beel_sacrifice:
+		return
+	var boss: CombatUnit = _pending_beel_sacrifice_boss
+	_pending_beel_sacrifice_boss = null
+	_waiting_for_beel_sacrifice = false
+	if boss != null and victim != null and victim.is_alive():
+		BeelzebubDevourerBoss.execute_sacrifice_kill(boss, victim, self)
+	if boss != null and not bool(boss.get_meta("acted_in_phase_transition", false)):
+		_end_turn(boss)
+	else:
+		_check_battle_end()
+
+func _pick_starvation_target(attacker: CombatUnit) -> CombatUnit:
+	# 1. В первую очередь союзник со статусом «Голодание» старается атаковать СВОЕГО Духа Памяти
+	var own_sprites: Array[CombatUnit] = []
+	for ms in memosprites:
+		if ms != null and ms.is_alive() and ms.owner == attacker:
+			own_sprites.append(ms)
+	if not own_sprites.is_empty():
+		return own_sprites[randi() % own_sprites.size()]
+	# 2. Иначе случайный живой союзник или Дух Памяти (кроме себя)
+	var others: Array[CombatUnit] = []
+	for u in get_all_allies_and_memosprites(true):
+		if u != null and u.is_alive() and u != attacker:
+			others.append(u)
+	return others[randi() % others.size()] if not others.is_empty() else null
+
+func _execute_starvation_forced_basic(attacker: CombatUnit) -> void:
+	if attacker == null or not attacker.is_alive():
+		return
+	attacker.set_meta("beel_starvation_turns", maxi(0, int(attacker.get_meta("beel_starvation_turns", 0)) - 1))
+	var ally_target := _pick_starvation_target(attacker)
+	if ally_target == null:
+		log_message("🩸 %s страдает от «Голодания», но на поле нет других союзников — ход потерян!" % attacker.display_name)
+		unit_updated.emit(attacker)
+		_end_turn(attacker)
+		return
+
+	log_message("🩸😱 [ГОЛОДАНИЕ] %s теряет рассудок и принудительно атакует союзника %s базовой атакой (-70%% урона)!" % [
+		attacker.display_name, ally_target.display_name
+	])
+	_last_attacker = attacker
+	set_meta("is_starvation_basic", true)
+	# Если у союзника активна особая/усиленная базовая атака — применяем её эффект к союзнику!
+	var used_special_basic: bool = false
+	if attacker.id == "sicir" and int(attacker.get_meta("sicir_collector_stacks", 0)) >= 1:
+		start_attack_action()
+		SicirAbilities.execute_enhanced_basic(attacker, ally_target, self)
+		finish_attack_action()
+		used_special_basic = true
+	elif attacker.id == "velzebul" and bool(attacker.get_meta("velzebul_enhanced_basic_ready", false)):
+		start_attack_action()
+		VelzebulAbilities.execute_enhanced_basic(attacker, ally_target, self)
+		finish_attack_action()
+		used_special_basic = true
+	elif attacker.id == "lenskaya_sky_guardian" and int(attacker.get_meta("lenskaya_sg_enhanced_basic_charges", 0)) > 0:
+		start_attack_action()
+		LenskayaSkyGuardianAbilities.execute_enhanced_basic(attacker, ally_target, self)
+		finish_attack_action()
+		used_special_basic = true
+	elif attacker.id == "sara_harbinger" and bool(attacker.get_meta("sara_harbinger_enhanced_basic_ready", false)):
+		start_attack_action()
+		SaraHarbingerAbilities.execute_enhanced_basic(attacker, ally_target, self)
+		finish_attack_action()
+		used_special_basic = true
+	elif attacker.id == "satomi" and SatomiAbilities.is_in_antimatter_burst(attacker):
+		start_attack_action()
+		SatomiAbilities.execute_enhanced_basic(attacker, ally_target, self)
+		finish_attack_action()
+		used_special_basic = true
+	elif attacker.id == "jeff_light_devourer" and JeffLightDevourerAbilities.has_active_listener(self):
+		start_attack_action()
+		JeffLightDevourerAbilities.execute_enhanced_basic(attacker, ally_target, self)
+		finish_attack_action()
+		used_special_basic = true
+	if not used_special_basic:
+		_execute_basic_attack(attacker, ally_target)
+	remove_meta("is_starvation_basic")
+
+	for _be in enemies:
+		if _be != null and _be.is_alive() and _be.id == "beelzebub_devourer":
+			BeelzebubDevourerBoss.add_eclipse_stack(_be, 1, self)
+			break
+
+	unit_updated.emit(attacker)
+	unit_updated.emit(ally_target)
+	_end_turn(attacker)
+
 func break_enemy_toughness(enemy: CombatUnit, attacker: CombatUnit = null) -> void:
 	if enemy == null or enemy.statuses.toughness_broken:
 		return
@@ -10544,12 +15009,74 @@ func break_enemy_toughness(enemy: CombatUnit, attacker: CombatUnit = null) -> vo
 	on_enemy_toughness_broken(enemy)
 	unit_updated.emit(enemy)
 
+func on_enemy_toughness_shred_hit(enemy: CombatUnit, attacker: CombatUnit, _dealt_tgh: float) -> void:
+	if enemy != null and enemy.id == "corrupted_light_devourer":
+		CorruptedLightDevourerEnemy.on_toughness_shred_hit(enemy, attacker, self)
+
 func on_enemy_toughness_broken(enemy: CombatUnit) -> void:
+	if battle_mode.begins_with("memory_hall_"):
+		add_memory_hall_turbulence_charge(1, "Пробитие уязвимости")
+	if moon_prayer_unlocked:
+		add_moon_prayer_charge(1, "Пробитие уязвимости")
+
 	if enemy != null:
+		enemy.set_meta("broken_delay_count", int(enemy.get_meta("broken_delay_count", 0)) + 1)
+		if JeffGreedBoss.is_gang_member(enemy):
+			JeffGreedBoss.on_gang_member_toughness_broken(enemy, self)
+		if enemy.id == "wrong_survivor":
+			WrongSurvivorEnemy.on_toughness_broken(enemy, self)
+		elif enemy.id == "corrupted_light_devourer":
+			CorruptedLightDevourerEnemy.on_toughness_broken(enemy, self)
+		if enemy.id == "empyrean_mannequin":
+			EmpyreanMannequinEnemy.on_toughness_broken(enemy, self)
+		elif enemy.id == "beelzebub_devourer":
+			BeelzebubDevourerBoss.on_toughness_broken(enemy, self)
+			if battle_mode == "level_78":
+				modify_beelzebub_satiety(10.0, "Аномалия 78 Уровня")
+				for a78 in get_all_allies_and_memosprites(true):
+					if a78 != null and a78.is_alive():
+						gain_energy_with_err(a78, 25.0)
+				log_message("⚡ Аномалия 78 Уровня: Пробитие Вельзевул восстанавливает +10% Насыщения и +25 ЭН команде!")
+		if battle_mode == "level_72":
+			gain_skill_point()
+			for e72 in get_living_enemies():
+				if e72 != null and e72.is_alive():
+					deal_damage(e72, e72.stats.max_hp * 0.12, null, -1, false, "True Damage")
+			log_message("⚡ Аномалия 72 Уровня: Пробитие наносит 12% макс. ХП чистого урона всем врагам и даёт +1 ОН!")
+		if battle_mode == "level_78" and enemy.id == "shoji_vz":
+			gain_skill_point()
+			for a78 in get_all_allies_and_memosprites(true):
+				if a78 != null and a78.is_alive():
+					gain_energy_with_err(a78, 25.0)
+			log_message("⚡ Аномалия 78 Уровня: Пробитие Сёдзи ВЗ восстанавливает +25 ЭН и +1 ОН команде!")
+		if battle_mode == "level_81" and _last_attacker != null and _last_attacker.is_ally and _last_attacker.is_alive():
+			gain_energy_with_err(_last_attacker, 15.0)
+			log_message("⚡ Аномалия 81 Уровня: Пробитие уязвимости восстановило +15 ЭН для %s!" % _last_attacker.display_name)
+		if battle_mode == "level_85" and JeffGreedBoss.is_gang_member(enemy):
+			gain_skill_point()
+			if _last_attacker != null and _last_attacker.is_ally and _last_attacker.is_alive():
+				_last_attacker.advance_action(20.0)
+				action_order_changed.emit()
+			log_message("⚡ Аномалия 85 Уровня: Пробитие Банды Джеффа дало +1 ОН и продвинуло пробившего на 20%!")
+		if battle_mode == "level_88" and enemy.id == "distortion_boss":
+			gain_skill_point()
+			for a88 in get_all_allies_and_memosprites(true):
+				if a88 != null and a88.is_alive():
+					gain_energy_with_err(a88, 25.0)
+			log_message("⚡ Аномалия 88 Уровня: Пробитие Искажения восстановило +25 ЭН и +1 ОН отряду!")
+		if battle_mode == "level_90" and JeffGreedBoss.is_gang_member(enemy):
+			for a90 in get_all_allies_and_memosprites(true):
+				if a90 != null and a90.is_alive():
+					gain_energy_with_err(a90, 15.0)
+			log_message("⚡ Аномалия 90 Уровня: Пробитие Банды Джеффа восстановило +15 ЭН всей команде!")
 		if enemy.id == "antimatter_slave":
 			AntimatterSlave.on_weakness_break(enemy, self)
 		elif enemy.id == "insurgent":
 			Insurgent.on_weakness_break(enemy, self)
+		elif enemy.id == "phantom_mnemoglyph":
+			PhantomMnemoglyph.on_weakness_break(enemy, self)
+		elif enemy.id == "crypt_keeper_wraith":
+			CryptKeeperWraith.on_weakness_break(enemy, self)
 
 	# Аномалия планарного данжа «Оплот восстания»: дополнительный урон в размере 100% базового пробития
 	if battle_mode == "planar_rebellion_hq" and enemy != null and _last_attacker != null and _last_attacker.is_ally:
@@ -10565,6 +15092,211 @@ func on_enemy_toughness_broken(enemy: CombatUnit) -> void:
 		action_order_changed.emit()
 		unit_updated.emit(_last_attacker)
 
+	# Аномалии сюжетных уровней 21–30
+	if battle_mode == "level_22" and enemy != null and enemy.id == "server_virus":
+		if _last_attacker != null and _last_attacker.is_ally:
+			_last_attacker.advance_action(25.0)
+		for ally in allies:
+			if ally != null and ally.is_alive():
+				ally.gain_energy(10.0)
+		log_message("⚡ Аномалия 22 Уровня: Стойкость Вируса пробита! Атакующий продвинут на 25%%, отряд получил +10 энергии!")
+		action_order_changed.emit()
+
+	elif battle_mode == "level_23" and enemy != null and enemy.id == "ortofetamin_horror":
+		log_message("💥 Аномалия 23 Уровня: «Токсичный катализ» активирует DoT-эффекты на всех врагах (+40%% урона)!")
+		for e in enemies:
+			if e != null and e.is_alive():
+				explode_dots(e, _last_attacker, 1.40)
+
+	elif battle_mode == "level_25" and enemy != null:
+		for e in enemies:
+			if e != null and e.is_alive():
+				if e.id == "server_virus" and e.has_meta("server_virus_firewall"):
+					var fw: int = int(e.get_meta("server_virus_firewall", 0))
+					fw = maxi(0, fw - 2)
+					e.set_meta("server_virus_firewall", fw)
+					log_message("⚡ Аномалия 25 Уровня: «Аварийный каскад» сносит 2 слоя Файрвола (осталось: %d)!" % fw)
+					if fw == 0:
+						add_console_vectors(10)
+						e.set_meta("server_virus_breached_turns", 2)
+						unit_updated.emit(e)
+				elif e.id == "ortofetamin_horror":
+					var extra_horror_dmg := e.stats.max_hp * 0.15
+					deal_damage(e, extra_horror_dmg, _last_attacker, CombatConstants.Element.QUANTUM, false, "Аварийный каскад")
+					log_message("💥 Аномалия 25 Уровня: Ужас ортофетамина получил %d чистого урона!" % int(extra_horror_dmg))
+
+	elif battle_mode == "level_26" and enemy != null and enemy.id == "void_boss":
+		gain_skill_point()
+		gain_skill_point()
+		log_message("⚔ Аномалия 26 Уровня: Стойкость Повелителя Бездны сломлена, получено +2 ОН!")
+
+	elif battle_mode == "level_27" and enemy != null:
+		log_message("⚡ Аномалия 27 Уровня: «Биохимический резонанс» накладывает Шок на всех врагов и задерживает их на 20%%!")
+		for e in enemies:
+			if e != null and e.is_alive():
+				e.statuses.break_status = "Шок"
+				e.statuses.break_status_turns = 2
+				e.statuses.break_status_source = "Аномалия 27"
+				e.delay_action(20.0)
+		action_order_changed.emit()
+
+	elif battle_mode == "level_28" and enemy != null:
+		enemy.delay_action(20.0)
+		action_order_changed.emit()
+		log_message("❄ Аномалия 28 Уровня: Действие цели дополнительно задержано на 20%%!")
+
+	elif battle_mode == "level_30" and enemy != null and enemy.id == "shoji_vz":
+		gain_skill_point()
+		gain_skill_point()
+		for ally in allies:
+			if ally != null and ally.is_alive():
+				ally.advance_action(30.0)
+		action_order_changed.emit()
+		log_message("⚡ Аномалия 30 Уровня: Стойкость Сёдзи ВЗ сломлена! Отряд продвинут на 30%%, получено +2 ОН!")
+
+	elif battle_mode == "level_31" and enemy != null and enemy.id == "antimatter_slave":
+		for e in enemies:
+			if e != null and e.is_alive() and e.id == "your_memories":
+				var trans_dmg: float = enemy.stats.max_hp * 0.15
+				deal_damage(e, trans_dmg, _last_attacker, CombatConstants.Element.QUANTUM, false, "Резонанс памяти")
+				log_message("💥 Аномалия 31 Уровня: Пробитие Раба передало %d урона Твоим воспоминаниям!" % int(trans_dmg))
+
+	elif battle_mode == "level_32" and enemy != null:
+		log_message("💥 Аномалия 32 Уровня: «Токсичный катализ» взрывает DoT на всех врагах (+50%% урона)!")
+		for e in enemies:
+			if e != null and e.is_alive():
+				explode_dots(e, _last_attacker, 1.50)
+
+	elif battle_mode == "level_33" and enemy != null:
+		for e in enemies:
+			if e != null and e.is_alive() and e.id == "ortofetamin_horror":
+				var horror_dmg: float = e.stats.max_hp * 0.15
+				deal_damage(e, horror_dmg, _last_attacker, CombatConstants.Element.QUANTUM, false, "Разрушительный резонанс")
+				log_message("💥 Аномалия 33 Уровня: Пробитие нанесло %d чистого урона Ужасу ортофетамина!" % int(horror_dmg))
+
+	elif battle_mode == "level_36" and enemy != null:
+		log_message("🛡 Аномалия 36 Уровня: «Кристаллический щит» — Отряд получает щит (10%% макс. ХП) и +30%% Крит. урона на 2 хода!")
+		for a in allies:
+			if a != null and a.is_alive():
+				apply_shield(a, a.stats.max_hp * 0.10, 2, "Кристаллический щит")
+				a.stats.crit_dmg += 0.30
+
+	elif battle_mode == "level_37" and enemy != null and enemy.is_elite:
+		gain_skill_point()
+		gain_skill_point()
+		for a in allies:
+			if a != null and a.is_alive():
+				a.gain_energy(20.0)
+		log_message("⚡ Аномалия 37 Уровня: Пробитие элиты восстановило 20 энергии всему отряду и 2 ОН!")
+
+	elif battle_mode == "level_40" and enemy != null and enemy.id == "rimes_final_boss":
+		gain_skill_point()
+		gain_skill_point()
+		for a in allies:
+			if a != null and a.is_alive():
+				a.gain_energy(30.0)
+				a.advance_action(50.0)
+		action_order_changed.emit()
+		log_message("⚡ Аномалия 40 Уровня: Стойкость Раймса сломлена! Отряд продвинут на 50%%, получил 30 энергии и 2 ОН!")
+
+	elif battle_mode == "level_41" and enemy != null:
+		log_message("💥 Аномалия 41 Уровня: «Катализатор Пробития» — Волна Суперпробития поражает всех врагов!")
+		for e in enemies:
+			if e != null and e.is_alive() and e != enemy:
+				if not e.statuses.toughness_broken and e.toughness > 0.0:
+					e.toughness = maxf(0.0, e.toughness - 30.0)
+					if e.toughness <= 0.0:
+						ToughnessSystem._trigger_break(_last_attacker if _last_attacker else allies[0], e, self)
+				deal_damage(e, e.stats.max_hp * 0.10, _last_attacker, -1, false, "SuperBreak")
+
+	elif battle_mode == "level_44" and enemy != null:
+		var broken_count := 0
+		for e in enemies:
+			if e != null and e.is_alive() and e.statuses.toughness_broken:
+				broken_count += 1
+		if broken_count >= 2:
+			log_message("⚡ Аномалия 44 Уровня: Цепной Сверхпрорыв задерживает действия всех врагов на 40%!")
+			for e in enemies:
+				if e != null and e.is_alive():
+					e.delay_action(40.0)
+			action_order_changed.emit()
+
+	elif battle_mode == "level_45" and enemy != null and enemy.id == "ortofetamin_horror":
+		log_message("✨ Аномалия 45 Уровня: Пробитие Мутировавшего Ужаса снимает споры и лечит отряд на 20% макс. ХП!")
+		for a in allies:
+			if a != null and a.is_alive():
+				heal_unit(a, a.stats.max_hp * 0.20)
+
+	elif battle_mode == "level_48" and enemy != null:
+		if enemy.id == "masked_silhouette":
+			log_message("🎭 Аномалия 48 Уровня: Маска Силуэта сокрушена! Задержка действия на 50%!")
+			enemy.delay_action(50.0)
+			action_order_changed.emit()
+
+	elif battle_mode == "level_50" and enemy != null:
+		if enemy.id == "kyle_rebel_leader":
+			log_message("👑 Аномалия 50 Уровня: Стойкость Кайла сломлена! Ход задержан на 60%, отряд получает сокрушительный импульс!")
+			enemy.delay_action(60.0)
+			action_order_changed.emit()
+		else:
+			for e in enemies:
+				if e != null and e.is_alive() and e.id == "kyle_rebel_leader":
+					var minion_trans: float = e.stats.max_hp * 0.10
+					deal_damage(e, minion_trans, _last_attacker, CombatConstants.Element.QUANTUM, false, "Эхо мятежа")
+					log_message("💥 Аномалия 50 Уровня: Пробитие миньона передало %d чистого урона Кайлу!" % int(minion_trans))
+
+	elif battle_mode == "level_51" and enemy != null:
+		log_message("⚡ Аномалия 51 Уровня: Пробитие уязвимости продвигает действие союзника на 25% и даёт 1 Очко Навыков!")
+		var breaker = _last_attacker if _last_attacker and _last_attacker.is_alive() else allies[0]
+		breaker.advance_action(25.0)
+		gain_skill_point()
+		action_order_changed.emit()
+
+	elif battle_mode == "level_58" and enemy != null:
+		if enemy.id == "velzebul_boss":
+			log_message("👑 Аномалия 58 Уровня: Стойкость Владычицы Мух сломлена! Рой рассеивается, ход задержан на 60%!")
+			enemy.delay_action(60.0)
+			action_order_changed.emit()
+
+	elif battle_mode == "level_60" and enemy != null:
+		if enemy.id == "chronomaster_boss":
+			log_message("👑 Аномалия 60 Уровня (ФИНАЛ СЕЗОНА): Стойкость Наамы сокрушена! Ход задержан на 80 AV, весь отряд получает 50 энергии и 3 ОН!")
+			enemy.delay_action(80.0)
+			gain_skill_point()
+			gain_skill_point()
+			gain_skill_point()
+			for a in allies:
+				if a != null and a.is_alive():
+					gain_energy_with_err(a, 50.0)
+			action_order_changed.emit()
+
+	elif battle_mode == "level_32" and enemy != null and enemy.id == "antimatter_slave":
+		enemy.set_meta("dmg_reduction", 0.0)
+		for e in enemies:
+			if e != null and e.is_alive():
+				e.delay_action(25.0)
+		action_order_changed.emit()
+		log_message("⚡ Аномалия 32 Уровня: Стойкость Раба Антиматерии сломлена! Защита снята, все враги задержаны на 25%%!")
+
+	elif battle_mode == "level_37" and enemy != null:
+		var burner: CombatUnit = _last_attacker if _last_attacker != null and _last_attacker.is_ally else (allies[0] if not allies.is_empty() else null)
+		if burner != null:
+			burner.advance_action(25.0)
+			action_order_changed.emit()
+			var burn_dot: float = burner.stats.atk * 1.20
+			enemy.set_meta("level37_burn_damage", burn_dot)
+			enemy.set_meta("level37_burn_turns", 2)
+			log_message("🔥 Аномалия 37 Уровня: Пробитие накладывает Горение (%d ед./ход) и продвигает %s на 25%%!" % [int(burn_dot), burner.display_name])
+
+	elif battle_mode == "level_40" and enemy != null and enemy.id == "rimes_final_boss":
+		gain_skill_point()
+		gain_skill_point()
+		for ally in allies:
+			if ally != null and ally.is_alive():
+				ally.advance_action(35.0)
+		action_order_changed.emit()
+		log_message("👑 Аномалия 40 Уровня: Стойкость Владыки Забвения сломлена! Отряд продвинут на 35%%, получено +2 ОН!")
+
 	if not chorus_unlocked or enemy == null:
 		return
 	if enemy.id == "rimes_final_boss":
@@ -10575,6 +15307,19 @@ func on_debuff_applied_to_enemy(enemy: CombatUnit, source_hero: CombatUnit) -> v
 		return
 	if enemy.id == "your_memories":
 		YourMemories.on_debuff_applied_by(source_hero, self)
+	if battle_mode == "level_24" and enemy.id == "your_memories":
+		for a in allies:
+			if a != null and a.is_alive():
+				a.set_meta("level24_crit_turns", 2)
+				a.set_meta("level24_crit_skip_tick", true)
+				unit_updated.emit(a)
+		log_message("🪞 Аномалия 24 Уровня: «Зеркальный резонанс» — Крит. урон отряда увеличен на +35%% на 2 хода!")
+	elif battle_mode == "level_34":
+		for a in allies:
+			if a != null and a.is_alive():
+				a.stats.spd += 15.0
+				gain_energy_with_err(a, 5.0)
+		log_message("⚡ Аномалия 34 Уровня: Ослабление врага ускоряет отряд (+15 СКР) и восстанавливает +5 энергии!")
 
 func count_unique_debuffs(unit: CombatUnit) -> int:
 	return get_unit_debuff_count(unit)
@@ -10617,6 +15362,19 @@ func _create_ally_by_id(c_id: String, eidolon: int) -> CombatUnit:
 		"lenskaya_sky_guardian": return LenskayaSkyGuardianAbilities.create_unit(eidolon)
 		"rimes_ascension": return RimesAscensionAbilities.create_unit(eidolon)
 		"sanguinia": return SanguiniaAbilities.create_unit(eidolon)
+		"kaori_sky_guardian": return KaoriSkyGuardianAbilities.create_unit(eidolon)
+		"pusenkov_sky_guardian": return PusenkovSkyGuardianAbilities.create_unit(eidolon)
+		"dyad": return DyadAbilities.create_unit(eidolon)
+		"sicir": return SicirAbilities.create_unit(eidolon)
+		"mikhail": return MikhailAbilities.create_unit(eidolon)
+		"dotseva_sky_guardian", "dotseva_sg": return DotsevaSkyGuardianAbilities.create_unit(eidolon)
+		"matvey_sky_guardian", "matvey_sg": return MatveySkyGuardianAbilities.create_unit(eidolon)
+		"sara_harbinger": return SaraHarbingerAbilities.create_unit(eidolon)
+		"satomi": return SatomiAbilities.create_unit(eidolon)
+		"jeff_light_devourer": return JeffLightDevourerAbilities.create_unit(eidolon)
+		"musienko_light_devourer": return MusienkoLightDevourerAbilities.create_unit(eidolon)
+		"naama_light_devourer": return NaamaLightDevourerAbilities.create_unit(eidolon)
+		"danil_light_devourer": return DanilLightDevourerAbilities.create_unit(eidolon)
 	return null
 
 func _apply_ally_traces_and_cones(ally: CombatUnit) -> void:
@@ -10682,11 +15440,59 @@ func _apply_ally_traces_and_cones(ally: CombatUnit) -> void:
 		LenskayaAntimatterAbilities.apply_traces(ally, self)
 	elif ally.id == "velzebul":
 		VelzebulAbilities.apply_traces(ally, self)
+	elif ally.id == "sicir":
+		SicirAbilities.apply_traces(ally, self)
+	elif ally.id == "dotseva_sky_guardian":
+		DotsevaSkyGuardianAbilities.apply_traces(ally, self)
 	_init_light_cone_effects(ally)
+
+func get_admin_scaled_hp(base_hp: float) -> float:
+	if not TeamConfig.is_admin_battle:
+		return base_hp
+	var mult: float = maxf(0.1, TeamConfig.admin_enemy_hp_multiplier)
+	if is_equal_approx(mult, 1.0):
+		return base_hp
+	return maxf(1.0, roundf(base_hp * mult))
+
+func _apply_admin_enemy_hp_multiplier(enemy_unit: CombatUnit) -> void:
+	if enemy_unit == null or not TeamConfig.is_admin_battle:
+		return
+	if bool(enemy_unit.get_meta("admin_hp_mult_applied", false)):
+		return
+	var mult: float = maxf(0.1, TeamConfig.admin_enemy_hp_multiplier)
+	if is_equal_approx(mult, 1.0):
+		return
+	enemy_unit.set_meta("admin_hp_mult_applied", true)
+	var scaled_hp: float = get_admin_scaled_hp(enemy_unit.stats.max_hp)
+	enemy_unit.stats.max_hp = scaled_hp
+	enemy_unit.stats.hp = scaled_hp
+
+func _setup_stellar_assimilation_battle() -> void:
+	stellar_assimilation_level = int(battle_mode.trim_prefix("stellar_assimilation_"))
+	stellar_assimilation_wave = 1
+	stellar_assimilation_total_waves = 3 if stellar_assimilation_level >= 5 else 2
+	enemies.clear()
+	var initial_enemies := StellarAssimilationManager.get_wave_enemies(stellar_assimilation_level, 1)
+	for e in initial_enemies:
+		enemies.append(e)
+
+func _setup_candy_party_battle() -> void:
+	var lvl: int = CandyPartyManager.get_level_from_mode(battle_mode)
+	CandyPartyManager.setup_battle_state(self, lvl)
+
+func on_candy_party_weakness_broken(attacker: CombatUnit, target: CombatUnit) -> void:
+	if candy_party_level == 1:
+		CandyPartyManager.on_elite_weakness_broken(self, attacker, target)
+
+func process_candy_party_orbital_dots(target: CombatUnit) -> void:
+	if candy_party_level == 2:
+		CandyPartyManager.process_orbital_dots_on_turn_start(target, self)
 
 # --- ИНТЕГРАЦИЯ РЕЖИМА «ЗАЛ ВОСПОМИНАНИЙ» ---
 
 func _setup_memory_hall_battle() -> void:
+	memory_hall_turbulence_charges = 0
+	_memory_hall_last_cycle = 0
 	match battle_mode:
 		"memory_hall_1":
 			memory_hall_floor = 1
@@ -10705,6 +15511,7 @@ func _setup_memory_hall_battle() -> void:
 			memory_hall_total_waves = 2
 			memory_hall_half = 1
 			memory_hall_half1_spent_cycles = 0
+			_mh_half1_transition_triggered = false
 
 	memory_hall_wave = 1
 	enemies.clear()
@@ -10713,29 +15520,124 @@ func _setup_memory_hall_battle() -> void:
 		enemies.append(e)
 	log_message("⚔ Зал воспоминаний: Этаж %d | Волна 1/%d" % [memory_hall_floor, memory_hall_total_waves])
 
+func add_memory_hall_turbulence_charge(amount: int = 1, reason: String = "") -> void:
+	if not battle_mode.begins_with("memory_hall_"):
+		return
+	memory_hall_turbulence_charges += amount
+	log_message("🌀 Турбулентность Зала: +%d заряд (%s)! Всего: %d" % [amount, reason, memory_hall_turbulence_charges])
+	memory_hall_turbulence_charges_changed.emit(memory_hall_turbulence_charges)
+
+func on_memosprite_summoned(sprite: Memosprite) -> void:
+	if battle_mode.begins_with("memory_hall_"):
+		add_memory_hall_turbulence_charge(3, "Призыв Духа Памяти")
+	if moon_prayer_unlocked:
+		add_moon_prayer_charge(1, "Призыв Духа Памяти")
+	for e in enemies:
+		if e != null and e.is_alive() and e.id == "tutorial_elite":
+			TutorialEliteEnemy.on_memosprite_event(e, sprite, false, self)
+	if battle_mode == "level_71":
+		for a71 in get_all_allies_and_memosprites(true):
+			if a71 != null and a71.is_alive():
+				gain_energy_with_err(a71, 15.0)
+				a71.stats.crit_rate = minf(2.0, a71.stats.crit_rate + 0.15)
+		log_message("⚡ Аномалия 71 Уровня: Призыв Духа Памяти даёт +15 ЭН и +15% КШ всему отряду!")
+	elif battle_mode == "level_73" and sprite != null:
+		sprite.add_speed_modifier(0.20, 0.0)
+		action_order_changed.emit()
+	elif battle_mode == "level_75" and sprite != null:
+		sprite.stats.max_hp *= 1.20
+		sprite.stats.hp = sprite.stats.max_hp
+	elif battle_mode == "level_78" and moon_prayer_unlocked:
+		add_moon_prayer_charge(1, "Аномалия 78 Уровня")
+
+func _execute_memory_hall_turbulence() -> void:
+	if not battle_mode.begins_with("memory_hall_"):
+		return
+	var initial_charges := memory_hall_turbulence_charges
+	log_message("🌀 Действие «Турбулентность зала» в начале цикла! Накоплено зарядов: %d" % initial_charges)
+	if initial_charges <= 0:
+		log_message("🌀 Турбулентность Зала: Нет зарядов для нанесения урона.")
+		return
+
+	var total_dealt: float = 0.0
+	var hits_done: int = 0
+
+	while memory_hall_turbulence_charges > 0:
+		var alive := get_living_enemies()
+		if alive.is_empty():
+			break
+
+		var total_max_hp: float = 0.0
+		for e in alive:
+			if e != null and e.is_alive():
+				total_max_hp += e.stats.max_hp
+
+		if total_max_hp <= 0.0:
+			break
+
+		var dmg_per_hit: float = total_max_hp * 0.01
+		var target: CombatUnit = alive[randi() % alive.size()]
+
+		# Расходуем 1 заряд на каждый отскок
+		memory_hall_turbulence_charges -= 1
+		memory_hall_turbulence_charges_changed.emit(memory_hall_turbulence_charges)
+
+		deal_damage(target, dmg_per_hit, null, -1, false, "Турбулентность (Отскок)")
+		total_dealt += dmg_per_hit
+		hits_done += 1
+		log_message("🌀 Турбулентность Зала (Отскок): Удар %d нанёс %d урона по %s! Осталось зарядов: %d" % [
+			hits_done, int(dmg_per_hit), target.display_name, memory_hall_turbulence_charges
+		])
+
+	memory_hall_turbulence_charges = 0
+	memory_hall_turbulence_charges_changed.emit(0)
+	memory_hall_turbulence_triggered.emit(total_dealt, hits_done)
+	log_message("🌀 Турбулентность Зала: Все заряды израсходованы.")
+
 func setup_memory_hall_team2(team2_data: Array, initiator_id: String) -> void:
+	is_waiting_for_memory_hall_half2 = false
 	memory_hall_half = 2
 	memory_hall_wave = 1
 	memory_hall_total_waves = 2
+	memory_hall_turbulence_charges = 0
+	_memory_hall_last_cycle = 0
 
 	allies.clear()
 	enemies.clear()
 	memosprites.clear()
 	sanguinia_summons.clear()
 	accumulated_av = 0.0
+	current_unit = null
 	skill_points = 3
+	skill_points_changed.emit(skill_points)
 	ult_queue.clear()
 	_is_processing_ult_queue = false
+	active_ult_unit = null
 	action_hit_enemies.clear()
 	dark_seal_holder = null
 	arya_active = false
 	arya_remaining = 0.0
+	damage_tracker.clear()
+	memosprite_damage_tracker.clear()
+	sara_e4_used = false
+
+	# Сброс фракционных метаданных и счетчиков отряда 1
+	remove_meta("active_factions")
+	set_xaeroh(0)
+	set_meta("antimatter_inverted", false)
+	set_console_vectors(0)
+	remove_meta("moon_maiden")
+	remove_meta("moon_maiden_unit")
+	for m_key in ["rimes_duel", "rimes_duel_active", "shoji_swan_active_viruses", "joan_spirit_ult_queued"]:
+		if has_meta(m_key):
+			remove_meta(m_key)
 
 	for member in team2_data:
 		var unit: CombatUnit = _create_ally_by_id(member.get("id", ""), int(member.get("eidolon", 0)))
 		if unit:
 			unit.slot_index = allies.size()
 			unit.set_meta("light_cone_id", member.get("light_cone", ""))
+			unit.display_name = SkinRegistry.get_display_name(unit.id, unit.display_name)
 			var relics_data: Dictionary = member.get("relics", {})
 			_apply_relic_effects(unit, relics_data)
 			allies.append(unit)
@@ -10745,12 +15647,32 @@ func setup_memory_hall_team2(team2_data: Array, initiator_id: String) -> void:
 
 	_apply_faction_synergies()
 
-	enemies = MemoryHallManager.get_wave_enemies(4, 1, 2)
+	enemies = MemoryHallManager.get_wave_enemies(memory_hall_floor, 1, 2)
+	for enemy_unit in enemies:
+		_apply_admin_enemy_hp_multiplier(enemy_unit)
+		enemy_unit.set_meta("base_hp_original", enemy_unit.stats.max_hp)
+		enemy_unit.set_meta("base_atk_original", enemy_unit.stats.atk)
+		enemy_unit.set_meta("base_def_original", enemy_unit.stats.def)
+		enemy_unit.set_meta("base_spd_original", enemy_unit.stats.spd)
+		enemy_unit.recalculate_action_value()
+
+	for ally in allies:
+		ally.recalculate_action_value()
 
 	MemoryHallManager.apply_turbulence(self)
 
 	var eff_init: String = initiator_id if not initiator_id.is_empty() else (allies[0].id if not allies.is_empty() else "")
 	_apply_all_techniques(eff_init)
+
+	# Сёздзи Е4: В начале боя восстанавливает 3 ОН
+	var shoji_u := get_shoji_unit()
+	if shoji_u and shoji_u.eidolon >= 4:
+		skill_points = mini(skill_points + 3, CombatConstants.MAX_SKILL_POINTS)
+		skill_points_changed.emit(skill_points)
+
+	var keloist_unit := get_keloist_unit()
+	if keloist_unit and keloist_unit.is_alive() and keloist_unit.eidolon >= 4:
+		gain_energy_with_err(keloist_unit, 30.0)
 
 	log_message("⚔ Отряд 2 вступает в бой! Волна 1/2. Доступно циклов: %d" % maxi(0, 28 - memory_hall_half1_spent_cycles))
 
@@ -10762,13 +15684,15 @@ func setup_memory_hall_team2(team2_data: Array, initiator_id: String) -> void:
 	_advance_to_next_turn()
 
 func _apply_faction_synergies() -> void:
-	var faction_counts := { "doomed": 0, "chaos": 0, "empyreans": 0, "academy": 0, "console": 0, "antimatter": 0, "sky_guardians": 0, "radiance": 0 }
+	var faction_counts := { "doomed": 0, "chaos": 0, "empyreans": 0, "academy": 0, "console": 0, "antimatter": 0, "sky_guardians": 0, "radiance": 0, "harbingers_of_war": 0, "light_devourers": 0 }
 	for ally in allies:
 		for f_id in FactionSystem.FACTIONS:
 			if ally.id in FactionSystem.FACTIONS[f_id].members:
 				if not faction_counts.has(f_id):
 					faction_counts[f_id] = 0
 				faction_counts[f_id] += 1
+		if ally.get_meta("light_cone_id", "") == "my_favorite_candy":
+			faction_counts["radiance"] = int(faction_counts.get("radiance", 0)) + 1
 				
 	set_meta("active_factions", faction_counts)
 
@@ -10866,3 +15790,340 @@ func _apply_faction_synergies() -> void:
 	var rad_count: int = faction_counts.get("radiance", 0)
 	if rad_count >= 2:
 		log_message("✨ Свечение [%d]: Активирован бонус Звёздного проводника!" % rad_count)
+
+	# 9. ПРЕДВЕСТНИКИ ВОЙНЫ [3]
+	var harbingers_count: int = faction_counts.get("harbingers_of_war", 0)
+	if harbingers_count >= 3:
+		log_message("⚔️ Предвестники войны [3]: Активировано действие «Восстание»! Действия всех противников отложены на 100%, их защита понижена на 60% на 1 ход!")
+		for e in enemies:
+			if e != null and e.is_alive():
+				e.delay_action(100.0)
+				apply_def_reduction(e, "Восстание (Предвестники войны)", 0.60, 1)
+				notify_debuff_applied(e, null)
+
+	# 10. ПОЖИРАТЕЛИ СВЕТА [1 / 2 / 3 / 4]
+	var ld_count: int = faction_counts.get("light_devourers", 0)
+	if ld_count >= 1:
+		var ld_brk_bonus: float = 0.0
+		if ld_count >= 3:
+			ld_brk_bonus = 0.40
+		elif ld_count >= 2:
+			ld_brk_bonus = 0.20
+		if ld_brk_bonus > 0.0:
+			for ally in allies:
+				if is_light_devourers_member(ally):
+					ally.set_meta("light_devourers_break_bonus", ld_brk_bonus)
+		if ld_count >= 4:
+			for e in enemies:
+				if e != null:
+					e.set_meta("light_devourers_t4_active", true)
+		log_message("🌑 Пожиратели света [%d]: Активирована синергия Суперпробития!" % ld_count)
+
+	var satomi_bs := get_satomi_unit()
+	if satomi_bs != null and satomi_bs.is_alive():
+		SatomiAbilities.apply_battle_start(satomi_bs, self)
+	var jeff_ld_bs := get_jeff_light_devourer_unit()
+	if jeff_ld_bs != null and jeff_ld_bs.is_alive():
+		JeffLightDevourerAbilities.apply_battle_start(jeff_ld_bs, self)
+	var mus_ld_bs := get_musienko_light_devourer_unit()
+	if mus_ld_bs != null and mus_ld_bs.is_alive():
+		MusienkoLightDevourerAbilities.apply_battle_start(mus_ld_bs, self)
+	var naama_ld_bs := get_naama_light_devourer_unit()
+	if naama_ld_bs != null and naama_ld_bs.is_alive():
+		NaamaLightDevourerAbilities.apply_battle_start(naama_ld_bs, self)
+	var emp_dot_bs := EmpyreanSpiritDotsevaBoss.get_boss_unit(self)
+	if emp_dot_bs != null and emp_dot_bs.is_alive():
+		EmpyreanSpiritDotsevaBoss.on_battle_start(emp_dot_bs, self)
+
+	var sara_h_bs := get_sara_harbinger_unit()
+	if sara_h_bs != null and sara_h_bs.is_alive() and sara_h_bs.eidolon >= 2:
+		sara_h_bs.set_meta("sara_immersion_stacks", 30)
+		sara_h_bs.stats.crit_rate += 0.20
+		sara_h_bs.energy = minf(sara_h_bs.max_energy, sara_h_bs.energy + 180.0)
+		unit_updated.emit(sara_h_bs)
+		log_message("🌊 [Э2] Сара • Предвестница войны начинает бой с 30 уровнями Погружения и 75%% энергии (+180 ед.)!")
+		if sara_h_bs.eidolon >= 1:
+			log_message("🌊 [Э1] 30 уровней Погружения: Крит. шанс других союзников +20%%, Крит. урон отряда +60%%!")
+
+# --- ИНТЕГРАЦИЯ РЕЖИМА «ЧИСТЫЙ ВЫМЫСЕЛ» (PURE FICTION) ---
+
+func _setup_pure_fiction_battle() -> void:
+	var f_num := 1
+	if battle_mode.begins_with("pure_fiction_"):
+		f_num = int(battle_mode.trim_prefix("pure_fiction_"))
+	pure_fiction_floor = f_num
+	pure_fiction_half = 1
+	pure_fiction_wave = 1
+	pure_fiction_total_waves = 3
+	pure_fiction_wave_reserve_pool = PureFictionManager.WAVE1_RESERVE_COUNT
+	pure_fiction_score_half1 = 0
+	pure_fiction_score_half2 = 0
+	pure_fiction_current_score = 0
+	pure_fiction_boss_hp_score_awarded = 0.0
+	pure_fiction_boss_unit = null
+	pure_fiction_grit = 0
+	pure_fiction_is_surge = false
+	pure_fiction_surge_actions_remaining = 0
+	pure_fiction_surge_av_remaining = 0.0
+	pure_fiction_dot_buff_stacks = 0
+	pure_fiction_cacophony_1 = TeamConfig.pure_fiction_cacophony_1
+	pure_fiction_cacophony_2 = TeamConfig.pure_fiction_cacophony_2
+	pure_fiction_active_cacophony = pure_fiction_cacophony_1
+	is_waiting_for_pure_fiction_half2 = false
+
+	enemies.clear()
+	var initial_enemies := PureFictionManager.get_wave_enemies(pure_fiction_floor, 1, 1)
+	for e in initial_enemies:
+		enemies.append(e)
+
+	pure_fiction_grit_changed.emit(pure_fiction_grit, false)
+	pure_fiction_score_changed.emit(pure_fiction_current_score, PureFictionManager.MAX_SCORE_PER_HALF)
+	log_message("⚔ Запуск режима «Чистый вымысел»: Этаж %d | Половина 1/2" % pure_fiction_floor)
+
+func setup_pure_fiction_team2(team2_data: Array, cacophony: String, initiator_id: String) -> void:
+	is_waiting_for_pure_fiction_half2 = false
+	pure_fiction_half = 2
+	pure_fiction_wave = 1
+	pure_fiction_wave_reserve_pool = PureFictionManager.WAVE1_RESERVE_COUNT
+	pure_fiction_current_score = 0
+	pure_fiction_boss_hp_score_awarded = 0.0
+	pure_fiction_boss_unit = null
+	pure_fiction_active_cacophony = cacophony if not cacophony.is_empty() else pure_fiction_cacophony_2
+	pure_fiction_grit = 0
+	pure_fiction_is_surge = false
+	pure_fiction_surge_actions_remaining = 0
+	pure_fiction_surge_av_remaining = 0.0
+	pure_fiction_dot_buff_stacks = 0
+
+	allies.clear()
+	enemies.clear()
+	memosprites.clear()
+	sanguinia_summons.clear()
+	accumulated_av = 0.0
+	current_unit = null
+	skill_points = 3
+	skill_points_changed.emit(skill_points)
+	ult_queue.clear()
+	_is_processing_ult_queue = false
+	active_ult_unit = null
+	action_hit_enemies.clear()
+	dark_seal_holder = null
+	arya_active = false
+	arya_remaining = 0.0
+	damage_tracker.clear()
+	memosprite_damage_tracker.clear()
+	sara_e4_used = false
+
+	remove_meta("active_factions")
+	set_xaeroh(0)
+	set_meta("antimatter_inverted", false)
+	set_console_vectors(0)
+	remove_meta("moon_maiden")
+	remove_meta("moon_maiden_unit")
+	for m_key in ["rimes_duel", "rimes_duel_active", "shoji_swan_active_viruses", "joan_spirit_ult_queued"]:
+		if has_meta(m_key):
+			remove_meta(m_key)
+
+	for member in team2_data:
+		var unit: CombatUnit = _create_ally_by_id(member.get("id", ""), int(member.get("eidolon", 0)))
+		if unit:
+			unit.slot_index = allies.size()
+			unit.set_meta("light_cone_id", member.get("light_cone", ""))
+			unit.display_name = SkinRegistry.get_display_name(unit.id, unit.display_name)
+			var relics_data: Dictionary = member.get("relics", {})
+			_apply_relic_effects(unit, relics_data)
+			allies.append(unit)
+
+	for ally in allies:
+		_apply_ally_traces_and_cones(ally)
+
+	_apply_faction_synergies()
+
+	enemies = PureFictionManager.get_wave_enemies(pure_fiction_floor, 1, 2)
+	for enemy_unit in enemies:
+		_apply_admin_enemy_hp_multiplier(enemy_unit)
+		enemy_unit.set_meta("base_hp_original", enemy_unit.stats.max_hp)
+		enemy_unit.set_meta("base_atk_original", enemy_unit.stats.atk)
+		enemy_unit.set_meta("base_def_original", enemy_unit.stats.def)
+		enemy_unit.set_meta("base_spd_original", enemy_unit.stats.spd)
+		enemy_unit.recalculate_action_value()
+
+	for ally in allies:
+		ally.recalculate_action_value()
+
+	var eff_init: String = initiator_id if not initiator_id.is_empty() else (allies[0].id if not allies.is_empty() else "")
+	_apply_all_techniques(eff_init)
+
+	pure_fiction_grit_changed.emit(pure_fiction_grit, false)
+	pure_fiction_score_changed.emit(pure_fiction_current_score, PureFictionManager.MAX_SCORE_PER_HALF)
+	log_message("⚔ Отряд 2 Чистого вымысла вступает в бой! Половина 2/2 | Волна 1/3")
+
+	phase = Phase.RUNNING
+	enemies_reshuffled.emit()
+	action_order_changed.emit()
+	if not allies.is_empty():
+		turn_started.emit(allies[0])
+	_advance_to_next_turn()
+
+func add_pure_fiction_grit(amount: int) -> void:
+	if not battle_mode.begins_with("pure_fiction_") or pure_fiction_is_surge:
+		return
+	pure_fiction_grit = mini(PureFictionManager.MAX_GRIT, pure_fiction_grit + amount)
+	pure_fiction_grit_changed.emit(pure_fiction_grit, false)
+	log_message("🔥 Боевой дух: %d / %d (+%d)" % [pure_fiction_grit, PureFictionManager.MAX_GRIT, amount])
+	if pure_fiction_grit >= PureFictionManager.MAX_GRIT:
+		trigger_pure_fiction_surge()
+
+func trigger_pure_fiction_surge() -> void:
+	if pure_fiction_is_surge:
+		return
+	pure_fiction_is_surge = true
+	pure_fiction_surge_av_remaining = PureFictionManager.SURGE_DURATION_AV
+	pure_fiction_surge_actions_remaining = 0
+	pure_fiction_grit = PureFictionManager.MAX_GRIT
+	pure_fiction_grit_changed.emit(pure_fiction_grit, true)
+	pure_fiction_surge_triggered.emit()
+	log_message("💥 АКТИВИРОВАН «ВСПЛЕСК БОЕВОГО ДУХА»!")
+	log_message("  ↳ Длительность: 100 единиц действия (AV)!")
+	log_message("  ↳ Продвижение всех союзников на 100%!")
+	log_message("  ↳ Получаемый противниками урон повышен на 50%!")
+
+	for ally in allies:
+		if ally and ally.is_alive():
+			ally.action_value = 0.0
+	if current_unit != null and current_unit.is_ally:
+		current_unit.set_meta("pure_fiction_surge_advance_pending", true)
+	action_order_changed.emit()
+
+	match pure_fiction_active_cacophony:
+		"potential":
+			if not allies.is_empty() and allies[0] and allies[0].is_alive():
+				allies[0].energy = allies[0].max_energy
+				allies[0].energy_changed.emit(allies[0])
+				log_message("⚡ Какофония «Потенциал»: Сверхспособность %s активирована!" % allies[0].display_name)
+				unit_updated.emit(allies[0])
+		"empathy":
+			for ally in allies:
+				if ally and ally.is_alive():
+					var bonus := ally.stats.max_hp * 0.30
+					ally.stats.max_hp += bonus
+					ally.stats.hp += bonus
+					ally.set_meta("pure_fiction_empathy_bonus", bonus)
+					unit_updated.emit(ally)
+			log_message("🛡 Какофония «Эмпатия»: Макс. ХП союзников +30%, входящий урон распределяется поровну!")
+		"exposition":
+			pure_fiction_dot_buff_stacks = 0
+			log_message("🩸 Какофония «Экспозиция»: Периодический урон игнорирует 20% сопротивлений цели!")
+
+func _end_pure_fiction_surge() -> void:
+	pure_fiction_is_surge = false
+	pure_fiction_grit = 0
+	pure_fiction_surge_av_remaining = 0.0
+	pure_fiction_surge_actions_remaining = 0
+	if pure_fiction_active_cacophony == "empathy":
+		for ally in allies:
+			if ally and ally.has_meta("pure_fiction_empathy_bonus"):
+				var bonus: float = float(ally.get_meta("pure_fiction_empathy_bonus", 0.0))
+				ally.remove_meta("pure_fiction_empathy_bonus")
+				ally.stats.max_hp = maxf(1.0, ally.stats.max_hp - bonus)
+				ally.stats.hp = minf(ally.stats.hp, ally.stats.max_hp)
+				unit_updated.emit(ally)
+	pure_fiction_dot_buff_stacks = 0
+	pure_fiction_grit_changed.emit(pure_fiction_grit, false)
+	action_order_changed.emit()
+	log_message("💨 Всплеск боевого духа завершился.")
+
+func _process_pure_fiction_skill_attack(attacker: CombatUnit) -> void:
+	if not battle_mode.begins_with("pure_fiction_"):
+		return
+	if attacker == null or not attacker.is_ally:
+		return
+
+	var hits_count := action_hit_enemies.size()
+	var grit_to_add: int = (hits_count * PureFictionManager.GRIT_PER_HIT_SKILL) if hits_count > 0 else PureFictionManager.GRIT_PER_HIT_SKILL
+	add_pure_fiction_grit(grit_to_add)
+
+	if action_hit_enemies.is_empty():
+		return
+
+	var fixed_dmg := PureFictionManager.get_fixed_damage_amount(pure_fiction_floor, pure_fiction_is_surge)
+	var targets_to_deal: Array[CombatUnit] = []
+	if pure_fiction_is_surge:
+		for enemy in action_hit_enemies:
+			if enemy and enemy.is_alive() and not enemy in targets_to_deal:
+				targets_to_deal.append(enemy)
+			var adjacent := get_adjacent_enemies(enemy)
+			for adj in adjacent:
+				if adj and adj.is_alive() and not adj in targets_to_deal:
+					targets_to_deal.append(adj)
+		if not targets_to_deal.is_empty():
+			log_message("💥 Всплеск боевого духа: дополнительный фиксированный урон (%d) по целям и соседям!" % int(fixed_dmg))
+	else:
+		for enemy in action_hit_enemies:
+			if enemy and enemy.is_alive() and not enemy in targets_to_deal:
+				targets_to_deal.append(enemy)
+		if not targets_to_deal.is_empty():
+			log_message("🌊 Мощный прилив: дополнительный фиксированный урон (%d) по атакованным целям!" % int(fixed_dmg))
+
+	for t in targets_to_deal:
+		deal_damage(t, fixed_dmg, attacker, attacker.element, false, "True Damage")
+
+func add_pure_fiction_kill_score(is_boss: bool = false, is_elite: bool = false) -> void:
+	if not battle_mode.begins_with("pure_fiction_"):
+		return
+	if is_boss:
+		var remain_boss_score := PureFictionManager.SCORE_WAVE3_BOSS_MAX - int(pure_fiction_boss_hp_score_awarded)
+		if remain_boss_score > 0:
+			pure_fiction_current_score = mini(PureFictionManager.MAX_SCORE_PER_HALF, pure_fiction_current_score + remain_boss_score)
+			pure_fiction_boss_hp_score_awarded = float(PureFictionManager.SCORE_WAVE3_BOSS_MAX)
+			pure_fiction_score_changed.emit(pure_fiction_current_score, PureFictionManager.MAX_SCORE_PER_HALF)
+		return
+
+	if pure_fiction_wave == 1:
+		pure_fiction_current_score = mini(10000, pure_fiction_current_score + PureFictionManager.SCORE_WAVE1_KILL)
+	elif pure_fiction_wave == 2:
+		var pts := PureFictionManager.SCORE_WAVE2_ELITE_KILL if is_elite else PureFictionManager.SCORE_WAVE2_MINION_KILL
+		pure_fiction_current_score = mini(20000, pure_fiction_current_score + pts)
+	else:
+		pure_fiction_current_score = mini(PureFictionManager.MAX_SCORE_PER_HALF, pure_fiction_current_score + PureFictionManager.SCORE_WAVE3_MINION_KILL)
+	pure_fiction_score_changed.emit(pure_fiction_current_score, PureFictionManager.MAX_SCORE_PER_HALF)
+
+func _end_pure_fiction_half(reason: String) -> void:
+	if is_waiting_for_pure_fiction_half2:
+		return
+	if pure_fiction_half == 1:
+		pure_fiction_score_half1 = pure_fiction_current_score
+		is_waiting_for_pure_fiction_half2 = true
+		log_message("🎉 Половина 1 Чистого вымысла завершена (%s)! Набрано очков: %d / %d" % [
+			reason, pure_fiction_score_half1, PureFictionManager.MAX_SCORE_PER_HALF
+		])
+		pure_fiction_half1_cleared.emit(pure_fiction_score_half1)
+	else:
+		pure_fiction_score_half2 = pure_fiction_current_score
+		var total_score: int = pure_fiction_score_half1 + pure_fiction_score_half2
+		var stars := PureFictionManager.calculate_stars(total_score)
+
+		var old_stars: int = TeamConfig.get_pure_fiction_floor_stars(pure_fiction_floor)
+		if stars > old_stars:
+			TeamConfig.pure_fiction_stars["floor_%d" % pure_fiction_floor] = stars
+			TeamConfig.pure_fiction_stars[str(pure_fiction_floor)] = stars
+		elif not TeamConfig.pure_fiction_stars.has("floor_%d" % pure_fiction_floor):
+			TeamConfig.pure_fiction_stars["floor_%d" % pure_fiction_floor] = stars
+			TeamConfig.pure_fiction_stars[str(pure_fiction_floor)] = stars
+
+		TeamConfig.pure_fiction_scores[str(pure_fiction_floor)] = {
+			"half1": pure_fiction_score_half1,
+			"half2": pure_fiction_score_half2,
+			"total": total_score
+		}
+
+		if stars >= 1 and pure_fiction_floor < 4 and TeamConfig.pure_fiction_unlocked_floor < pure_fiction_floor + 1:
+			TeamConfig.pure_fiction_unlocked_floor = pure_fiction_floor + 1
+
+		TeamConfig.save_game()
+
+		phase = Phase.VICTORY
+		log_message("🏆 Чистый вымысел Этап %d завершён! Очки: %d + %d = %d (Звёзд: %d★)" % [
+			pure_fiction_floor, pure_fiction_score_half1, pure_fiction_score_half2, total_score, stars
+		])
+		battle_ended.emit(total_score >= 40000)

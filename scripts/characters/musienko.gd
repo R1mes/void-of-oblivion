@@ -69,10 +69,10 @@ static func trigger_talent_fua(unit: CombatUnit, bm: BattleManager) -> void:
 	var heal_amt: float = unit.stats.max_hp * 0.30
 	bm.heal_unit(unit, heal_amt)
 	
-	# Наносит 160% от макс. ХП всем противникам
+	# Наносит 140% от макс. ХП всем противникам
 	var living: Array[CombatUnit] = bm.get_living_enemies()
 	for enemy in living:
-		var res: Dictionary = bm.calc_dmg(unit, enemy, 1.60, 0.0, false, 0.0, 0.0, false, true, "Бонус-атака")
+		var res: Dictionary = bm.calc_dmg(unit, enemy, 1.40, 0.0, false, 0.0, 0.0, false, true, "Бонус-атака")
 		bm.deal_damage(enemy, res.damage, unit, unit.element, res.crit, "Бонус-атака")
 		ToughnessSystem.apply_weakness_hit(unit, enemy, bm, 1.0)
 		
@@ -158,30 +158,30 @@ static func execute_basic_attack(attacker: CombatUnit, target: CombatUnit, bm: B
 		tag = "Бонус-атака"
 		
 	if in_anni:
-		# Улучшенная базовая: 140% макс. ХП центральной цели, 90% соседям
+		# Улучшенная базовая: 115% макс. ХП центральной цели, 60% соседям
 		var adjacent: Array[CombatUnit] = bm.get_adjacent_enemies(target)
 		
-		var res_c: Dictionary = bm.calc_dmg(attacker, target, 1.30, 0.0, false, 0.0, 0.0, false, true, tag)
+		var res_c: Dictionary = bm.calc_dmg(attacker, target, 1.15, 0.0, false, 0.0, 0.0, false, true, tag)
 		bm.deal_damage(target, res_c.damage, attacker, attacker.element, res_c.crit, tag)
 		ToughnessSystem.apply_weakness_hit(attacker, target, bm, 1.0)
 		
 		for adj in adjacent:
 			if adj.is_alive():
-				var res_a: Dictionary = bm.calc_dmg(attacker, adj, 0.70, 0.0, false, 0.0, 0.0, false, true, tag)
+				var res_a: Dictionary = bm.calc_dmg(attacker, adj, 0.60, 0.0, false, 0.0, 0.0, false, true, tag)
 				bm.deal_damage(adj, res_a.damage, attacker, attacker.element, res_a.crit, tag)
 				ToughnessSystem.apply_weakness_hit(attacker, adj, bm, 0.5)
 				
 		register_annihilation_action(attacker, "EnhancedBasic", bm)
 	else:
-		# Обычная: 120% макс. ХП
-		var res: Dictionary = bm.calc_dmg(attacker, target, 1.00, 0.0, false, 0.0, 0.0, false, true, tag)
+		# Обычная: 80% макс. ХП
+		var res: Dictionary = bm.calc_dmg(attacker, target, 0.80, 0.0, false, 0.0, 0.0, false, true, tag)
 		bm.deal_damage(target, res.damage, attacker, attacker.element, res.crit, tag)
 		ToughnessSystem.apply_weakness_hit(attacker, target, bm, 1.0)
 		
 	bm.gain_skill_point()
 	bm.gain_energy_with_err(attacker, 20.0)
 
-# НАВЫК Q (Обычный 220% СА / Улучшенный 300% СА + срез защиты −25%)
+# НАВЫК Q (Обычный 180% / Улучшенный 240% + срез защиты −25%)
 static func execute_skill_q(attacker: CombatUnit, target: CombatUnit, extra_targets: Array, bm: BattleManager) -> void:
 	consume_talent_hp(attacker, bm)
 	
@@ -189,8 +189,8 @@ static func execute_skill_q(attacker: CombatUnit, target: CombatUnit, extra_targ
 	var tag: String = "Skill"
 	
 	if in_anni:
-		# Улучшенный Q (1 ОН): 300% макс. ХП, снижает защиту на 25% до конца Аннигиляции
-		var res: Dictionary = bm.calc_dmg(attacker, target, 3.00, 0.0, false, 0.0, 0.0, false, true, tag)
+		# Улучшенный Q (1 ОН): 240% макс. ХП, снижает защиту на 25% до конца Аннигиляции
+		var res: Dictionary = bm.calc_dmg(attacker, target, 2.40, 0.0, false, 0.0, 0.0, false, true, tag)
 		bm.deal_damage(target, res.damage, attacker, attacker.element, res.crit, tag)
 		ToughnessSystem.apply_weakness_hit(attacker, target, bm, 1.0)
 		
@@ -198,8 +198,8 @@ static func execute_skill_q(attacker: CombatUnit, target: CombatUnit, extra_targ
 		
 		register_annihilation_action(attacker, "EnhancedSkillQ", bm)
 	else:
-		# Обычный Q: 220% макс. ХП. Если текущее ХП цели < 40% — урон повышен на 30%
-		var mult: float = 2.20
+		# Обычный Q: 180% макс. ХП. Если текущее ХП цели < 40% — урон повышен на 30%
+		var mult: float = 1.80
 		if target.stats.hp / target.stats.max_hp < 0.40:
 			mult *= 1.30
 			bm.log_message("Навык Q Мусиенко: ХП цели < 40%%! Урон повышен на +30%%.")
@@ -234,7 +234,7 @@ static func execute_skill_e(attacker: CombatUnit, target: CombatUnit, bm: Battle
 	bm.unit_updated.emit(attacker)
 	bm.action_order_changed.emit()
 
-# СВЕРХСПОСОБНОСТЬ (Лечит на 20% ХП, наносит 350% центру, 180% соседям, Казнь центра при <10% ХП)
+# СВЕРХСПОСОБНОСТЬ (Лечит на 20% ХП, наносит 200% центру, 130% соседям, Казнь центра при <10% ХП)
 static func execute_ultimate(attacker: CombatUnit, target: CombatUnit, bm: BattleManager) -> void:
 	consume_talent_hp(attacker, bm)
 	
@@ -244,15 +244,15 @@ static func execute_ultimate(attacker: CombatUnit, target: CombatUnit, bm: Battl
 	
 	var adjacent: Array[CombatUnit] = bm.get_adjacent_enemies(target)
 	
-	# Центр (350% макс. ХП)
-	var res_c: Dictionary = bm.calc_dmg(attacker, target, 3.30, 0.0, false, 0.0, 0.0, true)
+	# Центр (200% макс. ХП)
+	var res_c: Dictionary = bm.calc_dmg(attacker, target, 2.00, 0.0, false, 0.0, 0.0, true)
 	bm.deal_damage(target, res_c.damage, attacker, attacker.element, res_c.crit, "Ultimate")
 	ToughnessSystem.apply_weakness_hit(attacker, target, bm, 1.5)
 	
-	# Соседи (180% макс. ХП)
+	# Соседи (130% макс. ХП)
 	for adj in adjacent:
 		if adj.is_alive():
-			var res_a: Dictionary = bm.calc_dmg(attacker, adj, 1.70, 0.0, false, 0.0, 0.0, true)
+			var res_a: Dictionary = bm.calc_dmg(attacker, adj, 1.30, 0.0, false, 0.0, 0.0, true)
 			bm.deal_damage(adj, res_a.damage, attacker, attacker.element, res_a.crit, "Ultimate")
 			ToughnessSystem.apply_weakness_hit(attacker, adj, bm, 1.0)
 			

@@ -48,7 +48,7 @@ func sync_from_cloud() -> void:
 			TeamConfig.coins = int(cloud_data.get("coins", TeamConfig.coins))
 			TeamConfig.shine = int(cloud_data.get("shine", TeamConfig.shine))
 			TeamConfig.relic_shards = int(cloud_data.get("relic_shards", TeamConfig.relic_shards))
-			TeamConfig.current_level_progress = int(cloud_data.get("current_level_progress", TeamConfig.current_level_progress))
+			TeamConfig.current_level_progress = maxi(TeamConfig.current_level_progress, int(cloud_data.get("current_level_progress", TeamConfig.current_level_progress)))
 			TeamConfig.gacha_5star_pity = int(cloud_data.get("gacha_5star_pity", TeamConfig.gacha_5star_pity))
 			TeamConfig.gacha_4star_pity = int(cloud_data.get("gacha_4star_pity", TeamConfig.gacha_4star_pity))
 			TeamConfig.gacha_guaranteed_featured = bool(cloud_data.get("gacha_guaranteed_featured", TeamConfig.gacha_guaranteed_featured))

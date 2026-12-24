@@ -1,6 +1,9 @@
 class_name MemospriteSystem
 extends RefCounted
 
+const KaoriSkyGuardianAbilities = preload("res://scripts/characters/kaori_sky_guardian.gd")
+const MatveySkyGuardianAbilities = preload("res://scripts/characters/matvey_sky_guardian.gd")
+
 enum TargetScope {
 	SELF,
 	SINGLE_ALLY,
@@ -32,6 +35,22 @@ static func summon(owner: CombatUnit, definition: MemospriteDefinition, bm: Batt
 			_apply_burned_page_if_equipped(owner, existing, bm)
 			if existing.has_meta("paws_despawn_handled"):
 				existing.remove_meta("paws_despawn_handled")
+			if owner != null:
+				for elem_meta in [
+					"relic_phys_dmg_bonus", "relic_quantum_dmg_bonus", "relic_ice_dmg_bonus",
+					"relic_fire_dmg_bonus", "relic_wind_dmg_bonus", "relic_lightning_dmg_bonus",
+					"relic_imaginary_dmg_bonus", "relic_dmg_bonus", "relic_elemental_type"
+				]:
+					if owner.has_meta(elem_meta):
+						existing.set_meta(elem_meta, owner.get_meta(elem_meta))
+			# Наследование активного щита владельца при воскрешении
+			if owner != null and owner.has_meta("shield_value") and float(owner.get_meta("shield_value", 0.0)) > 0.0:
+				var sh_val: float = float(owner.get_meta("shield_value", 0.0))
+				var sh_turns: int = int(owner.get_meta("shield_turns", 0))
+				var sh_src: String = String(owner.get_meta("shield_source", "Щит"))
+				bm.apply_shield(existing, sh_val, sh_turns, sh_src)
+			if bm != null and bm.has_method("on_memosprite_summoned"):
+				bm.on_memosprite_summoned(existing)
 			bm.action_order_changed.emit()
 			bm.unit_updated.emit(existing)
 			return existing
@@ -63,6 +82,28 @@ static func summon(owner: CombatUnit, definition: MemospriteDefinition, bm: Batt
 		])
 		_apply_burned_page_if_equipped(owner, sprite, bm)
 		_apply_bloom_defender_if_equipped(owner, bm)
+		if bm.battle_mode == "level_42":
+			sprite.stats.spd *= 1.40
+			sprite._base_spd *= 1.40
+			sprite.recalculate_action_value()
+		if bm.battle_mode == "level_52":
+			sprite.stats.spd *= 1.50
+			sprite._base_spd *= 1.50
+			sprite.recalculate_action_value()
+		if bm.battle_mode == "level_46":
+			sprite.stats.crit_rate += 0.30
+			sprite.stats.crit_dmg += 0.80
+		
+		# Наследование активного щита владельца
+		if owner != null and owner.has_meta("shield_value") and float(owner.get_meta("shield_value", 0.0)) > 0.0:
+			var sh_val: float = float(owner.get_meta("shield_value", 0.0))
+			var sh_turns: int = int(owner.get_meta("shield_turns", 0))
+			var sh_src: String = String(owner.get_meta("shield_source", "Щит"))
+			bm.apply_shield(sprite, sh_val, sh_turns, sh_src)
+
+		if bm.has_method("on_memosprite_summoned"):
+			bm.on_memosprite_summoned(sprite)
+
 		bm.action_order_changed.emit()
 		bm.unit_updated.emit(sprite)
 
@@ -118,6 +159,8 @@ static func defeat(sprite: Memosprite, bm: BattleManager = null) -> void:
 	if sprite == null:
 		return
 	sprite.defeat()
+	if sprite.owner != null and sprite.owner.id == "matvey_sky_guardian":
+		MatveySkyGuardianAbilities.on_memosprite_died(sprite, bm)
 	if sprite.owner != null and sprite.owner.has_meta("set_bloom_defender_2") and bool(sprite.owner.get_meta("bloom_defender_spd_active", false)):
 		sprite.owner.remove_speed_modifier(0.06, 0.0)
 		sprite.owner.set_meta("bloom_defender_spd_active", false)
@@ -172,6 +215,8 @@ static func consume_charge(sprite: Memosprite, amount: float) -> bool:
 
 static func advance_action(sprite: Memosprite, percentage: float, bm: BattleManager = null) -> void:
 	if sprite != null and sprite.is_alive():
+		if bool(sprite.get_meta("is_rauni", false)) or (sprite.definition != null and (not sprite.definition.appears_in_action_order or sprite.definition.speed_mode == MemospriteDefinition.SpeedMode.ZERO)):
+			return
 		sprite.advance_action(percentage)
 		if bm != null:
 			bm.log_message("⏩ Действие Духа Памяти %s продвинуто на %.0f%%!" % [sprite.display_name, percentage])
@@ -269,14 +314,35 @@ static func process_turn(sprite: Memosprite, bm: BattleManager) -> void:
 
 	# Если под контролем
 	if sprite.statuses.skip_next_turn:
-		sprite.statuses.skip_next_turn = false
-		bm.log_message("❄ %s пропускает ход (Контроль)!" % sprite.display_name)
-		bm._end_turn(sprite)
-		return
+		if MatveySkyGuardianAbilities.is_olymp_zone_active(bm):
+			sprite.statuses.skip_next_turn = false
+			sprite.statuses.skip_next_turn_source = ""
+			sprite.remove_meta("charmed_by_naama")
+			bm.log_message("🏛 Зона «Олимп»: Дух Памяти %s защищен от эффектов контроля!" % sprite.display_name)
+		elif KaoriSkyGuardianAbilities.check_kiki_cc_attempt(sprite, bm):
+			sprite.statuses.skip_next_turn = false
+			sprite.statuses.skip_next_turn_source = ""
+			sprite.remove_meta("charmed_by_naama")
+		else:
+			sprite.statuses.skip_next_turn = false
+			var reason := sprite.statuses.skip_next_turn_source if sprite.statuses.skip_next_turn_source != "" else "Контроль"
+			sprite.statuses.skip_next_turn_source = ""
+			sprite.remove_meta("charmed_by_naama")
+			bm.log_message("❄ %s пропускает ход (%s)!" % [sprite.display_name, reason])
+			bm.unit_updated.emit(sprite)
+			bm._end_turn(sprite)
+			return
 
 	# Динамическое обновление статов от владельца при необходимости
 	if sprite.definition and sprite.definition.inheritance_mode == MemospriteDefinition.InheritanceMode.DYNAMIC:
 		sprite.apply_stat_inheritance()
+
+	# Обработка хода Катарины: Хранителя небес (Навигационный сигнал)
+	if sprite.definition != null and sprite.definition.id == "katarina_sky_guardian":
+		var DyadClass = load("res://scripts/characters/dyad.gd")
+		if DyadClass != null and DyadClass.on_katarina_turn_start(sprite, bm):
+			bm._end_turn(sprite)
+			return
 
 	# Выполнение действия через AI
 	if sprite.ai_controller != null:

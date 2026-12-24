@@ -31,6 +31,11 @@ static func select_target_default(_sprite: Memosprite, bm: BattleManager) -> Com
 	var enemies := bm.get_living_enemies()
 	if enemies.is_empty():
 		return null
+	# Кики: отдает предпочтение противникам со статусом Тысячегранная призма
+	if _sprite != null and (_sprite.id == "kiki_memosprite" or bool(_sprite.get_meta("is_kiki", false))):
+		for e in enemies:
+			if e != null and e.is_alive() and e.has_meta("kaori_prism"):
+				return e
 	# По умолчанию выбираем цель с наименьшим текущим процентом HP
 	var best: CombatUnit = enemies[0]
 	var min_ratio := best.get_hp_ratio()

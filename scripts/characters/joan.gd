@@ -101,6 +101,11 @@ static func execute_skill_e(attacker: CombatUnit, target: CombatUnit, bm: Battle
 
 # СВЕРХСПОСОБНОСТЬ (Одиночная атака — 200% СА, получение 1 стака Ликёра)
 static func execute_ultimate(attacker: CombatUnit, target: CombatUnit, bm: BattleManager) -> void:
+	if target == null:
+		var enemies := bm.get_living_enemies()
+		if enemies.is_empty():
+			return
+		target = enemies[0]
 	var res := bm.calc_dmg(attacker, target, 2.00, 0.0, false, 0.0, 0.0, true, true, "Ultimate")
 	bm.deal_damage(target, res.damage, attacker, attacker.element, res.crit, "Ultimate")
 	bm.apply_weakness_hit_and_delay(attacker, target, bm, 2.0) # ИСПРАВЛЕНО (вместо ToughnessSystem)

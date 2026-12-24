@@ -101,6 +101,8 @@ static func _execute_phase_1(enemy: CombatUnit, allies: Array, bm: BattleManager
 	var turn: int = int(enemy.get_meta("turn_count", 0)) + 1
 	enemy.set_meta("turn_count", turn)
 
+	var was_delayed: bool = enemy.consume_heavy_cc_or_delay()
+
 	# Восстановление стаков Завесы раз в 4 хода
 	if turn > 1 and turn % 4 == 0:
 		enemy.set_meta("rebellion_veil_stacks", 3)
@@ -108,8 +110,11 @@ static func _execute_phase_1(enemy: CombatUnit, allies: Array, bm: BattleManager
 		bm.log_message("🛡 %s восстанавливает «Завесу восстания» (3 стака, -45%% входящего урона)!" % enemy.display_name)
 		bm.unit_updated.emit(enemy)
 
+	if was_delayed:
+		bm.log_message("👑⚡ КАЙЛ ВЫХОДИТ ИЗ ЗАДЕРЖКИ! Лидер восстания немедленно сокрушает врагов высшей силой!")
+		_execute_tyrants_execution(enemy, allies, bm)
 	# Раз в 3 хода — «Казнь тиранов» (Special), иначе чередование
-	if turn % 3 == 0:
+	elif turn % 3 == 0:
 		_execute_tyrants_execution(enemy, allies, bm)
 	elif turn % 2 == 0:
 		_execute_call_of_rebellion(enemy, allies, bm)
@@ -176,13 +181,16 @@ static func _execute_tyrants_execution(enemy: CombatUnit, allies: Array, bm: Bat
 # --- ПЕРЕХОД ВО 2-Ю ФАЗУ ---
 static func start_phase_2(enemy: CombatUnit, bm: BattleManager) -> void:
 	enemy.set_meta("phase", 2)
-	enemy.stats.max_hp = 400000.0
-	enemy.stats.hp = 400000.0
-	enemy.set_meta("base_hp_original", 400000.0)
-	enemy.stats.atk = 2700.0
-	enemy.set_meta("base_atk_original", 2700.0)
-	enemy.stats.def = 1050.0
-	enemy.set_meta("base_def_original", 1050.0)
+	var p2_hp: float = bm.get_admin_scaled_hp(float(enemy.get_meta("phase_2_hp", 400000.0)))
+	var p2_atk: float = float(enemy.get_meta("phase_2_atk", 2700.0))
+	var p2_def: float = float(enemy.get_meta("phase_2_def", 1050.0))
+	enemy.stats.max_hp = p2_hp
+	enemy.stats.hp = p2_hp
+	enemy.set_meta("base_hp_original", p2_hp)
+	enemy.stats.atk = p2_atk
+	enemy.set_meta("base_atk_original", p2_atk)
+	enemy.stats.def = p2_def
+	enemy.set_meta("base_def_original", p2_def)
 	enemy.stats.spd = 106.0
 	enemy.set_meta("base_spd_original", 106.0)
 	enemy.statuses.toughness_broken = false
@@ -190,7 +198,7 @@ static func start_phase_2(enemy: CombatUnit, bm: BattleManager) -> void:
 	enemy.set_meta("turn_p2_count", 0)
 	enemy.set_meta("rebellion_veil_stacks", 3)
 	enemy.set_meta("boss_dmg_reduction", 0.45)
-	bm.log_message("👑🚩 Кайл взывает к ядру сингулярности: «Триумвират восстания»! Фаза 2 началась (400 000 ХП)!")
+	bm.log_message("👑🚩 Кайл взывает к ядру сингулярности: «Триумвират восстания»! Фаза 2 началась (%d ХП)!" % int(p2_hp))
 	bm.unit_updated.emit(enemy)
 
 # --- ФАЗА 2 ---
@@ -198,13 +206,18 @@ static func _execute_phase_2(enemy: CombatUnit, allies: Array, bm: BattleManager
 	var turn: int = int(enemy.get_meta("turn_p2_count", 0)) + 1
 	enemy.set_meta("turn_p2_count", turn)
 
+	var was_delayed: bool = enemy.consume_heavy_cc_or_delay()
+
 	if turn > 1 and turn % 4 == 0:
 		enemy.set_meta("rebellion_veil_stacks", 3)
 		enemy.set_meta("boss_dmg_reduction", 0.45)
 		bm.log_message("🛡 %s восстанавливает «Завесу восстания» (3 стака, -45%% входящего урона)!" % enemy.display_name)
 		bm.unit_updated.emit(enemy)
 
-	if turn % 3 == 0:
+	if was_delayed:
+		bm.log_message("👑⚡ КАЙЛ ВЫХОДИТ ИЗ ЗАДЕРЖКИ! Лидер восстания немедленно выносит Ультимативный приговор!")
+		_execute_ultimate_verdict(enemy, allies, bm)
+	elif turn % 3 == 0:
 		_execute_ultimate_verdict(enemy, allies, bm)
 	elif turn % 2 == 0:
 		_execute_crush_shackles(enemy, allies, bm)
@@ -277,7 +290,8 @@ static func _execute_ultimate_verdict(enemy: CombatUnit, allies: Array, bm: Batt
 		bm.log_message("  ⚔ Вдохновение памятью: Крит. урон всех союзников повышен на +25%% на 2 хода!")
 		for a in allies:
 			if a is CombatUnit and a.is_alive():
-				a.stats.crit_dmg += 0.25
+				if not a.has_meta("kyle_crit_buff_turns") or int(a.get_meta("kyle_crit_buff_turns", 0)) <= 0:
+					a.stats.crit_dmg += 0.25
 				a.set_meta("kyle_crit_buff_turns", 2)
 				bm.unit_updated.emit(a)
 	else:

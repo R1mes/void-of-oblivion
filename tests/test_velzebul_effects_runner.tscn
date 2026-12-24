@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_runner_velzebul_effects"]
+
+[ext_resource type="Script" path="res://tests/test_velzebul_effects.gd" id="1_velz_test"]
+
+[node name="TestVelzebulEffectsRunner" type="Node"]
+script = ExtResource("1_velz_test")

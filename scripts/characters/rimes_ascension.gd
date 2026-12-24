@@ -18,7 +18,7 @@ static func create_unit(eidolon: int = 0) -> CombatUnit:
 		"eidolon": eidolon,
 		"max_energy": 100.0,
 		"stats": {
-			"hp": 4500,
+			"hp": 4000,
 			"atk": 500,
 			"def": 850,
 			"spd": 102,
@@ -95,7 +95,7 @@ static func recalculate_paws_max_hp(paws: Memosprite, owner: CombatUnit) -> void
 		return
 	var base_hp := owner.stats.max_hp * 1.20
 	var charges := paws.get_charge() if paws.charge_comp != null else 1.0
-	var bonus_mult := maxf(0.0, charges - 1.0) * 0.20
+	var bonus_mult := maxf(0.0, charges - 1.0) * 0.15
 	var new_max := base_hp * (1.0 + bonus_mult)
 	var gained := new_max - paws.stats.max_hp
 	paws.stats.max_hp = new_max
@@ -127,7 +127,7 @@ static func on_ally_hp_lost(rimes: CombatUnit, ally: CombatUnit, hp_lost: float,
 	var pct_lost := (hp_lost / ally.stats.max_hp) * 100.0
 	add_crescendo(rimes, pct_lost * 0.20, bm)
 	
-	# Талант: +20% наносимого урона Раймсу и Лапам, стакается до 3 раз на 3 хода
+	# Талант: +15% наносимого урона Раймсу и Лапам, стакается до 3 раз на 3 хода
 	var cur_stacks: int = int(rimes.get_meta("talent_dmg_stacks", 0))
 	var new_stacks := mini(cur_stacks + 1, 3)
 	rimes.set_meta("talent_dmg_stacks", new_stacks)
@@ -135,20 +135,20 @@ static func on_ally_hp_lost(rimes: CombatUnit, ally: CombatUnit, hp_lost: float,
 	rimes.set_meta("rimes_talent_skip_tick", true)
 	if bm != null:
 		bm.log_message("✨ Талант Раймса: Союзник потерял ХП -> наносимый урон +%d%% (стаков: %d/3) на 3 хода!" % [
-			new_stacks * 20, new_stacks
+			new_stacks * 15, new_stacks
 		])
 		bm.unit_updated.emit(rimes)
 
 # ==============================================================================
-# 4. БАЗОВАЯ АТАКА (100% макс. ХП)
+# 4. БАЗОВАЯ АТАКА (85% макс. ХП)
 # ==============================================================================
 static func execute_basic_attack(attacker: CombatUnit, target: CombatUnit, bm: BattleManager) -> void:
-	var res := bm.calc_dmg(attacker, target, 1.0, 0.0, false, 0.0, 0.0, false, true, "Basic")
+	var res := bm.calc_dmg(attacker, target, 0.85, 0.0, false, 0.0, 0.0, false, true, "Basic")
 	var dmg: float = float(res.get("damage", 0.0))
 	bm.deal_damage(target, dmg, attacker, attacker.element, bool(res.get("crit", false)), "Basic")
 	ToughnessSystem.apply_weakness_hit(attacker, target, bm, 1.0)
 	bm.gain_skill_point()
-	bm.log_message("⚔ %s — Базовая атака: %d квант. урона (100%% макс. ХП) по %s!" % [
+	bm.log_message("⚔ %s — Базовая атака: %d квант. урона (85%% макс. ХП) по %s!" % [
 		attacker.display_name, int(dmg), target.display_name
 	])
 
@@ -160,16 +160,16 @@ static func execute_skill_q(attacker: CombatUnit, bm: BattleManager) -> void:
 	var paws_alive := paws != null and paws.is_alive()
 	
 	if not paws_alive:
-		# Базовый Навык Q: наносит 90% макс. ХП Раймса всем врагам (0 SP, без расхода ХП команды)
+		# Базовый Навык Q: наносит 75% макс. ХП Раймса всем врагам (0 SP, без расхода ХП команды)
 		var living_enemies := bm.get_living_enemies()
 		for enemy in living_enemies:
 			if not enemy.is_alive():
 				continue
-			var res := bm.calc_dmg(attacker, enemy, 0.90, 0.0, false, 0.0, 0.0, false, true, "Skill")
+			var res := bm.calc_dmg(attacker, enemy, 0.75, 0.0, false, 0.0, 0.0, false, true, "Skill")
 			var dmg: float = float(res.get("damage", 0.0))
 			bm.deal_damage(enemy, dmg, attacker, attacker.element, bool(res.get("crit", false)), "Skill")
 			ToughnessSystem.apply_weakness_hit(attacker, enemy, bm, 1.0)
-		bm.log_message("💫 %s использует Навык Q: 90%% макс. ХП квантового урона всем противникам!" % attacker.display_name)
+		bm.log_message("💫 %s использует Навык Q: 75%% макс. ХП квантового урона всем противникам!" % attacker.display_name)
 		return
 
 	# Усиленный Навык Q (Лапы на поле боя):
@@ -211,17 +211,17 @@ static func execute_skill_q(attacker: CombatUnit, bm: BattleManager) -> void:
 			on_ally_hp_lost(attacker, paws, actual_drain, bm)
 			bm.unit_updated.emit(paws)
 
-	# Совместная атака по всем противникам: 50% макс ХП Раймса + 30% макс ХП Лап
+	# Совместная атака по всем противникам: 40% макс ХП Раймса + 22% макс ХП Лап
 	var living_enemies := bm.get_living_enemies()
 	for enemy in living_enemies:
 		if not enemy.is_alive():
 			continue
-		var rimes_res := bm.calc_dmg(attacker, enemy, 0.50 * skill_dmg_mult, 0.0, false, 0.0, 0.0, false, true, "Skill")
+		var rimes_res := bm.calc_dmg(attacker, enemy, 0.40 * skill_dmg_mult, 0.0, false, 0.0, 0.0, false, true, "Skill")
 		var r_dmg: float = float(rimes_res.get("damage", 0.0))
 		bm.deal_damage(enemy, r_dmg, attacker, attacker.element, bool(rimes_res.get("crit", false)), "Skill")
 		ToughnessSystem.apply_weakness_hit(attacker, enemy, bm, 1.0)
 		
-		var paws_res := bm.calc_dmg(paws, enemy, 0.30 * skill_dmg_mult, 0.0, false, 0.0, 0.0, false, true, "Skill")
+		var paws_res := bm.calc_dmg(paws, enemy, 0.22 * skill_dmg_mult, 0.0, false, 0.0, 0.0, false, true, "Skill")
 		var p_dmg: float = float(paws_res.get("damage", 0.0))
 		var paws_ignore_w: bool = attacker.eidolon >= 6
 		bm.deal_damage(enemy, p_dmg, paws, paws.element, bool(paws_res.get("crit", false)), "Skill")
@@ -310,12 +310,12 @@ static func execute_technique(attacker: CombatUnit, bm: BattleManager) -> void:
 	var living_enemies := bm.get_living_enemies()
 	for enemy in living_enemies:
 		if enemy.is_alive():
-			var res := bm.calc_dmg(attacker, enemy, 1.0, 0.0, false, 0.0, 0.0, false, true, "Technique")
+			var res := bm.calc_dmg(attacker, enemy, 0.85, 0.0, false, 0.0, 0.0, false, true, "Technique")
 			var dmg: float = float(res.get("damage", 0.0))
 			bm.deal_damage(enemy, dmg, attacker, attacker.element, bool(res.get("crit", false)), "Technique")
 			ToughnessSystem.apply_weakness_hit(attacker, enemy, bm, 1.0)
 			
-	bm.log_message("⚔ Атакующая техника Раймса • Восхождение: 100%% макс. ХП всем врагам, +1 ОН, +30%% Крещендо, действия команды +20%%!")
+	bm.log_message("⚔ Атакующая техника Раймса • Восхождение: 85%% макс. ХП всем врагам, +1 ОН, +30%% Крещендо, действия команды +20%%!")
 
 # ==============================================================================
 # 9. ХОД И УМЕНИЯ ДУХА ПАМЯТИ
@@ -369,7 +369,7 @@ static func execute_paws_con_brio(paws: Memosprite, bm: BattleManager) -> void:
 		if target == null or not target.is_alive():
 			target = living.pick_random()
 			
-		var scale: float = 0.40 if i == 0 else 0.35
+		var scale: float = 0.30 if i == 0 else 0.25
 		var res := bm.calc_dmg(paws, target, scale, 0.0, false, 0.0, 0.0, false, true, "MemospriteSkill")
 		var dmg: float = float(res.get("damage", 0.0))
 		dmg = _apply_e1_mult(target, dmg, owner)
@@ -385,27 +385,27 @@ static func execute_paws_sforzando(paws: Memosprite, bm: BattleManager) -> void:
 		
 	bm.log_message("🎶 Лапы антиматерии активируют «Sforzando» (Групповая атака)!")
 	
-	# 3 удара по 30% макс. ХП Лап всем врагам
+	# 3 удара по 22% макс. ХП Лап всем врагам
 	for hit_idx in range(3):
 		var t3_st: int = int(paws.get_meta("paws_trace3_stacks", 0))
 		paws.set_meta("paws_trace3_stacks", mini(t3_st + 1, 6))
 		living = bm.get_living_enemies()
 		for enemy in living:
 			if enemy.is_alive():
-				var res := bm.calc_dmg(paws, enemy, 0.30, 0.0, false, 0.0, 0.0, false, true, "MemospriteSkill")
+				var res := bm.calc_dmg(paws, enemy, 0.22, 0.0, false, 0.0, 0.0, false, true, "MemospriteSkill")
 				var dmg: float = float(res.get("damage", 0.0))
 				dmg = _apply_e1_mult(enemy, dmg, owner)
 				var ignore_w: bool = owner != null and owner.eidolon >= 6
 				bm.deal_damage(enemy, dmg, paws, paws.element, bool(res.get("crit", false)), "MemospriteSkill")
 				ToughnessSystem.apply_weakness_hit(paws, enemy, bm, 0.6, ignore_w)
 				
-	# 4-й удар: 45% макс. ХП Лап всем врагам
+	# 4-й удар: 35% макс. ХП Лап всем врагам
 	var t3_st_4: int = int(paws.get_meta("paws_trace3_stacks", 0))
 	paws.set_meta("paws_trace3_stacks", mini(t3_st_4 + 1, 6))
 	living = bm.get_living_enemies()
 	for enemy in living:
 		if enemy.is_alive():
-			var res := bm.calc_dmg(paws, enemy, 0.45, 0.0, false, 0.0, 0.0, false, true, "MemospriteSkill")
+			var res := bm.calc_dmg(paws, enemy, 0.35, 0.0, false, 0.0, 0.0, false, true, "MemospriteSkill")
 			var dmg: float = float(res.get("damage", 0.0))
 			dmg = _apply_e1_mult(enemy, dmg, owner)
 			var ignore_w: bool = owner != null and owner.eidolon >= 6
@@ -415,11 +415,11 @@ static func execute_paws_sforzando(paws: Memosprite, bm: BattleManager) -> void:
 	# Если Зеро >= 60: тратит 20 Зеро и повторяет 4-й удар
 	if bm.get_xaeroh() >= 60:
 		bm.spend_xaeroh(20)
-		bm.log_message("🌌 Sforzando: Потрачено 20 Зеро -> повтор 4-го сокрушительного удара (45%%)!")
+		bm.log_message("🌌 Sforzando: Потрачено 20 Зеро -> повтор 4-го сокрушительного удара (35%%)!")
 		living = bm.get_living_enemies()
 		for enemy in living:
 			if enemy.is_alive():
-				var res := bm.calc_dmg(paws, enemy, 0.45, 0.0, false, 0.0, 0.0, false, true, "MemospriteSkill")
+				var res := bm.calc_dmg(paws, enemy, 0.35, 0.0, false, 0.0, 0.0, false, true, "MemospriteSkill")
 				var dmg: float = float(res.get("damage", 0.0))
 				dmg = _apply_e1_mult(enemy, dmg, owner)
 				var ignore_w: bool = owner != null and owner.eidolon >= 6
@@ -446,7 +446,7 @@ static func on_paws_despawn(paws: Memosprite, bm: BattleManager) -> void:
 		return
 		
 	var hits_count := 9 if (owner != null and owner.eidolon >= 6) else 6
-	var dmg_scale: float = 0.52 if (owner != null and owner.eidolon >= 6) else 0.40
+	var dmg_scale: float = 0.44 if (owner != null and owner.eidolon >= 6) else 0.34
 	
 	bm.log_message("💥 Талант Духа Памяти: Лапы антиматерии исчезают, обрушивая %d ударов возмездия!" % hits_count)
 	

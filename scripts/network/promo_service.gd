@@ -6,6 +6,8 @@ extends Node
 signal promo_redeemed(code: String, rewards: Dictionary)
 signal promo_failed(code: String, reason: String)
 
+const CLOUD_PROMO_CODES_ENABLED: bool = false
+
 var firestore: FirestoreService
 var auth: FirebaseAuth
 
@@ -22,9 +24,20 @@ func redeem_promo_code(code: String) -> void:
 		promo_failed.emit(code, "Введите промокод!")
 		return
 
+	# Локальные промокоды игры (включая TEST31) активируются строго локально внутри клиента без обращения к серверу
+	var local_codes := _get_local_codes()
+	if local_codes.has(clean_code):
+		_redeem_offline(clean_code)
+		return
+
 	# Если работаем в оффлайн-режиме без Firebase
 	if not FirebaseConfig.is_configured() or auth == null or not auth.is_authenticated():
 		_redeem_offline(clean_code)
+		return
+
+	# Облачные промокоды временно деактивированы на сервере
+	if not CLOUD_PROMO_CODES_ENABLED:
+		promo_failed.emit(clean_code, "Промокоды на сервере временно недоступны или их срок действия истёк!")
 		return
 
 	var user_id := auth.local_id
@@ -54,9 +67,9 @@ func redeem_promo_code(code: String) -> void:
 		# 2. Получаем данные промокода из глобального справочника
 		firestore.get_document("promo_codes/" + clean_code, func(found: bool, promo_data: Dictionary):
 			if not found or promo_data.is_empty():
-				var local_codes := _get_local_codes()
-				if local_codes.has(clean_code):
-					promo_data = local_codes[clean_code]
+				var fallback_codes := _get_local_codes()
+				if fallback_codes.has(clean_code):
+					promo_data = fallback_codes[clean_code]
 				else:
 					promo_failed.emit(clean_code, "Промокод не найден или не существует!")
 					return
@@ -87,7 +100,9 @@ static func _get_local_codes() -> Dictionary:
 		"VOID2026": {"shine": 300, "coins": 5000, "relic_shards": 50},
 		"WELCOME": {"shine": 160, "coins": 2000},
 		"GODOT4": {"shine": 500, "coins": 10000},
-		"RIMES1000": {"shine": 1000, "coins": 10000, "relic_shards": 100}
+		"RIMES1000": {"shine": 1000, "coins": 10000, "relic_shards": 100},
+		"TEST31": {"shine": 1000, "coins": 50000, "set_level": 31},
+		"SARA_ADMIN": {"dev_mode": true}
 	}
 
 func _redeem_offline(clean_code: String) -> void:
@@ -98,11 +113,14 @@ func _redeem_offline(clean_code: String) -> void:
 		promo_failed.emit(clean_code, "Неверный промокод!")
 		return
 
-	if clean_code in TeamConfig.redeemed_promo_codes:
+	# Тестовые коды (например, TEST31, SARA_ADMIN для отладки) можно применять повторно
+	var is_test_code: bool = clean_code.begins_with("TEST") or local_codes[clean_code].has("set_level") or local_codes[clean_code].has("dev_mode")
+	if not is_test_code and (clean_code in TeamConfig.redeemed_promo_codes):
 		promo_failed.emit(clean_code, "Промокод уже был активирован на этом устройстве!")
 		return
 
-	TeamConfig.redeemed_promo_codes.append(clean_code)
+	if not (clean_code in TeamConfig.redeemed_promo_codes):
+		TeamConfig.redeemed_promo_codes.append(clean_code)
 	TeamConfig.save_game()
 	_apply_rewards(clean_code, local_codes[clean_code])
 
@@ -156,6 +174,24 @@ func _apply_rewards(code: String, rewards: Dictionary) -> void:
 	TeamConfig.coins += coins_add
 	TeamConfig.shine += shine_add
 	TeamConfig.relic_shards += shards_add
+
+	if bool(rewards.get("dev_mode", false)):
+		TeamConfig.dev_mode = true
+
+	if rewards.has("set_level"):
+		var target_lvl: int = int(rewards["set_level"])
+		TeamConfig.current_level_progress = target_lvl
+		for i in range(1, target_lvl):
+			var l_key := "level_%d" % i
+			if not l_key in TeamConfig.completed_levels:
+				TeamConfig.completed_levels.append(l_key)
+			if not TeamConfig.level_stars.has(l_key):
+				TeamConfig.level_stars[l_key] = 3
+		for c_id in ["marina", "sara", "arseniy", "kaori", "dasha", "danill", "dotseva", "dotseva_crimson_tears", "rimes_ascension", "sanguinia"]:
+			if not c_id in TeamConfig.unlocked_characters:
+				TeamConfig.unlocked_characters.append(c_id)
+		TeamConfig.menu_tutorial_completed = true
+
 	TeamConfig.save_game()
 
 	# Если синхронизация активна, отправляем обновленный баланс в облако

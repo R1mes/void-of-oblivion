@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://b1cujro1un2wi" path="res://scenes/battle/battle.gd" id="1"]
 [ext_resource type="Script" uid="uid://kjkr3xg08eth" path="res://scripts/combat/battle_manager.gd" id="2"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_action_bar"]
+
 [node name="Battle" type="Control" unique_id=1394368608]
 layout_mode = 3
 anchors_preset = 15
@@ -54,15 +56,23 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "📖 Способности"
 
+[node name="BtnSpeed" type="Button" parent="TopBar" unique_id=907847231]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "1x ▶"
+
 [node name="ActionBarPanel" type="PanelContainer" parent="." unique_id=5391413]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 16.0
 offset_top = 80.0
-offset_right = 88.0
+offset_right = 114.0
 offset_bottom = -120.0
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_action_bar")
 
 [node name="ActionBarVBox" type="VBoxContainer" parent="ActionBarPanel" unique_id=433378173]
 layout_mode = 2

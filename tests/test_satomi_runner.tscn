@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_runner_satomi"]
+
+[ext_resource type="Script" path="res://tests/test_satomi.gd" id="1_test"]
+
+[node name="TestSatomiRunner" type="Node"]
+script = ExtResource("1_test")

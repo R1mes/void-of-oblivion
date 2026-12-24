@@ -1,6 +1,8 @@
 class_name KatarinaAbilities
 extends RefCounted
 
+const JeffGreedBoss = preload("res://scripts/enemies/jeff_greed_boss.gd")
+
 const ID: String = "katarina"
 const MAX_ENERGY: float = 120.0
 
@@ -275,39 +277,42 @@ static func check_talent_thresholds(target: CombatUnit, was_hp_ratio: float, new
 	if not katarina_in_party:
 		return
 
-	# Наложение Сломленного духа при падении ниже 80%, 50%, 5%
+	# Наложение Сломленного духа при падении ниже 60%, 5% (активен на 60-45% ХП и <5% ХП)
 	var has_bs := bool(target.get_meta("katarina_broken_spirit", false))
 	var applied := false
 
 	if not has_bs:
-		if was_hp_ratio >= 0.80 and new_hp_ratio < 0.80 and new_hp_ratio >= 0.70:
-			applied = true
-		elif was_hp_ratio >= 0.50 and new_hp_ratio < 0.50 and new_hp_ratio >= 0.40:
+		if was_hp_ratio >= 0.60 and new_hp_ratio < 0.60 and new_hp_ratio >= 0.45:
 			applied = true
 		elif was_hp_ratio >= 0.05 and new_hp_ratio < 0.05 and new_hp_ratio > 0.0:
 			applied = true
 
 		if applied:
 			target.set_meta("katarina_broken_spirit", true)
+			if JeffGreedBoss.is_gang_member(target):
+				JeffGreedBoss.sync_broken_spirit(true, bm)
 			bm.log_message("⛓ Талант Катарины: ХП %s опустилось ниже порога! Наложен статус «Сломленный дух» (Катарина не наносит урон)." % target.display_name)
 			bm.unit_updated.emit(target)
 
-	# Снятие Сломленного духа при падении ниже 70%, 40%
+	# Снятие Сломленного духа при падении ниже 45%
 	if has_bs and not applied:
 		var removed := false
-		if was_hp_ratio >= 0.70 and new_hp_ratio < 0.70:
-			removed = true
-		elif was_hp_ratio >= 0.40 and new_hp_ratio < 0.40:
+		if was_hp_ratio >= 0.45 and new_hp_ratio < 0.45:
 			removed = true
 
 		if removed:
-			target.set_meta("katarina_broken_spirit", false)
+			var recorded: float = 0.0
+			if JeffGreedBoss.is_gang_member(target):
+				recorded = JeffGreedBoss.get_and_clear_gang_recorded_bs_dmg(bm)
+				JeffGreedBoss.sync_broken_spirit(false, bm)
+			else:
+				target.set_meta("katarina_broken_spirit", false)
+				recorded = float(target.get_meta("katarina_recorded_broken_spirit_dmg", 0.0))
+				target.set_meta("katarina_recorded_broken_spirit_dmg", 0.0)
 			bm.log_message("⛓ Талант Катарины: ХП %s опустилось ниже рубежа снятия! Статус «Сломленный дух» снят." % target.display_name)
 
 			# Атака союзника, снявшая его, дополнительно наносит 50% от записанного урона
-			var recorded: float = float(target.get_meta("katarina_recorded_broken_spirit_dmg", 0.0))
 			if recorded > 0.0:
-				target.set_meta("katarina_recorded_broken_spirit_dmg", 0.0)
 				var bonus_dmg := recorded * 0.50
 				var dealer: CombatUnit = attacker if attacker != null else bm.current_unit
 				bm.deal_damage(target, bonus_dmg, dealer, CombatConstants.Element.PHYSICAL, false, "katarina_recorded_release")

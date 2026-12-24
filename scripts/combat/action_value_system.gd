@@ -25,32 +25,17 @@ static func get_next_actor(units: Array) -> Dictionary:
 	return {"unit": next_unit, "tick": min_av}
 
 static func preview_turn_order(units: Array, count: int = 8) -> Array:
-	var clones: Array[Dictionary] = []
+	var living: Array[CombatUnit] = []
 	for u in units:
 		if u is CombatUnit and u.is_alive():
-			clones.append({"unit": u, "av": u.action_value})
+			if not living.has(u):
+				living.append(u)
 
-	var order: Array[CombatUnit] = []
-	while order.size() < count and not clones.is_empty():
-		var min_av := INF
-		for entry in clones:
-			min_av = minf(min_av, entry.av)
+	living.sort_custom(func(a: CombatUnit, b: CombatUnit) -> bool:
+		if absf(a.action_value - b.action_value) < 0.001:
+			if a.is_ally != b.is_ally:
+				return a.is_ally
+		return a.action_value < b.action_value
+	)
 
-		for entry in clones:
-			entry.av -= min_av
-
-		var best_idx := -1
-		min_av = INF
-		for i in range(clones.size()):
-			if clones[i].av < min_av:
-				min_av = clones[i].av
-				best_idx = i
-
-		if best_idx < 0:
-			break
-
-		var picked: CombatUnit = clones[best_idx].unit
-		order.append(picked)
-		clones[best_idx].av = clones[best_idx].unit.base_action_value
-
-	return order
+	return living.slice(0, count)

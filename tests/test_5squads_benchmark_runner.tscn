@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_runner_5squads_benchmark"]
+
+[ext_resource type="Script" path="res://tests/test_5squads_benchmark.gd" id="1_bench"]
+
+[node name="Test5SquadsBenchmarkRunner" type="Node"]
+script = ExtResource("1_bench")

@@ -13,6 +13,10 @@ func _ready() -> void:
 	run_test("test_02_last_summer", Callable(self, "test_02_last_summer"))
 	run_test("test_03_alone_again", Callable(self, "test_03_alone_again"))
 	run_test("test_04_character_database_and_recommendations", Callable(self, "test_04_character_database_and_recommendations"))
+	run_test("test_05_solo_dinner", Callable(self, "test_05_solo_dinner"))
+	run_test("test_06_carefree_days", Callable(self, "test_06_carefree_days"))
+	run_test("test_07_unfading_star", Callable(self, "test_07_unfading_star"))
+	run_test("test_08_shop_and_banners", Callable(self, "test_08_shop_and_banners"))
 
 	print("==================================================")
 	if tests_failed == 0:
@@ -294,4 +298,283 @@ func test_04_character_database_and_recommendations() -> bool:
 			return false
 
 	dummy_main_menu.free()
+	return true
+
+# ------------------------------------------------------------------------------
+# TEST 5: «Ужин в одного» (solo_dinner)
+# ------------------------------------------------------------------------------
+func test_05_solo_dinner() -> bool:
+	var cone := LightConeRegistry.get_cone("solo_dinner")
+	if cone.is_empty():
+		print("FAIL: solo_dinner not found in LightConeRegistry")
+		return false
+	if cone.path != CombatConstants.Path.REMEMBRANCE or cone.rarity != 4:
+		print("FAIL: Incorrect path or rarity for solo_dinner: %s, %d" % [cone.path, cone.rarity])
+		return false
+
+	var bm := _create_test_battle_manager()
+	var owner_unit := _create_test_ally("memo_master", "Владелец Духа")
+	var enemy1 := _create_test_enemy("target_1", "Враг 1")
+	var enemy2 := _create_test_enemy("target_2", "Враг 2")
+	var enemy3 := _create_test_enemy("target_3", "Враг 3")
+	bm.allies.append(owner_unit)
+	bm.enemies.append_array([enemy1, enemy2, enemy3])
+
+	owner_unit.set_meta("light_cone_id", "solo_dinner")
+	bm._init_light_cone_effects(owner_unit)
+
+	# 1. Пробитие уязвимости владельцем
+	enemy1.toughness = 10.0
+	owner_unit.action_value = 80.0
+	owner_unit.base_action_value = 100.0
+	ToughnessSystem.apply_weakness_hit(owner_unit, enemy1, bm, 10.0, true)
+
+	if not enemy1.statuses.toughness_broken:
+		print("FAIL: Enemy 1 toughness was not broken")
+		return false
+	# Проверяем продвижение действия на 30% (80 - 100 * 0.3 = 50.0)
+	if not is_equal_approx(owner_unit.action_value, 50.0):
+		print("FAIL: Action value should be 50.0 after 30%% advance, got %f" % owner_unit.action_value)
+		return false
+	# Проверяем бафф ЭП +20% на 1 ход
+	if not is_equal_approx(owner_unit.get_effective_be(), 0.20):
+		print("FAIL: Break effect should be 0.20, got %f" % owner_unit.get_effective_be())
+		return false
+	if not bool(owner_unit.get_meta("solo_dinner_used_this_turn", false)):
+		print("FAIL: solo_dinner_used_this_turn should be true")
+		return false
+
+	# 2. Повторное пробитие на том же ходу НЕ должно повторно срабатывать
+	var prev_av: float = owner_unit.action_value
+	enemy2.toughness = 10.0
+	ToughnessSystem.apply_weakness_hit(owner_unit, enemy2, bm, 10.0, true)
+	if not is_equal_approx(owner_unit.action_value, prev_av):
+		print("FAIL: Second break on same turn should not advance action again")
+		return false
+
+	# 3. Наступает новый ход владельца -> сброс флага срабатывания
+	bm._process_turn_start_statuses(owner_unit)
+	if bool(owner_unit.get_meta("solo_dinner_used_this_turn", false)):
+		print("FAIL: solo_dinner_used_this_turn should be reset to false on owner's turn start")
+		return false
+
+	# 4. Пробитие уязвимости духом памяти владельца
+	var sprite := Memosprite.new()
+	sprite.id = "test_sprite"
+	sprite.display_name = "Дух Памяти"
+	sprite.owner = owner_unit
+	sprite.owner_id = owner_unit.id
+	sprite.set_meta("is_memosprite", true)
+	sprite.stats.spd = 100.0
+	sprite.recalculate_action_value()
+	sprite.action_value = 100.0
+	sprite.base_action_value = 100.0
+	bm.memosprites.append(sprite)
+
+	enemy3.toughness = 10.0
+	ToughnessSystem.apply_weakness_hit(sprite, enemy3, bm, 10.0, true)
+	if not enemy3.statuses.toughness_broken:
+		print("FAIL: Enemy 3 toughness was not broken")
+		return false
+	# Проверяем, что продвинулось действие самого духа (100 - 30 = 70.0)
+	if not is_equal_approx(sprite.action_value, 70.0):
+		print("FAIL: Sprite action value should be 70.0, got %f" % sprite.action_value)
+		return false
+	# Проверяем, что дух получил +20% ЭП
+	if not is_equal_approx(sprite.get_effective_be(), 0.20):
+		print("FAIL: Sprite break effect should be 0.20, got %f" % sprite.get_effective_be())
+		return false
+
+	return true
+
+# ------------------------------------------------------------------------------
+# TEST 6: «Беспечные деньки» (carefree_days)
+# ------------------------------------------------------------------------------
+func test_06_carefree_days() -> bool:
+	var cone := LightConeRegistry.get_cone("carefree_days")
+	if cone.is_empty():
+		print("FAIL: carefree_days not found in LightConeRegistry")
+		return false
+	if cone.path != CombatConstants.Path.HARMONY or cone.rarity != 4:
+		print("FAIL: Incorrect path or rarity for carefree_days: %s, %d" % [cone.path, cone.rarity])
+		return false
+
+	var bm := _create_test_battle_manager()
+	var harmony_unit := _create_test_ally("harmony_ally", "Гармония")
+	var dps_unit := _create_test_ally("dps_ally", "Дамагер")
+	var enemy := _create_test_enemy("target_mob", "Враг")
+	bm.allies.append_array([harmony_unit, dps_unit])
+	bm.enemies.append(enemy)
+
+	harmony_unit.set_meta("light_cone_id", "carefree_days")
+	bm._init_light_cone_effects(harmony_unit)
+
+	# 1. Проверяем бафф скорости на старте боя (+18% на 3 хода)
+	# Базовая скорость 120.0 * 1.18 = 141.6
+	var base_spd: float = harmony_unit.stats.spd
+	var expected_spd: float = base_spd * 1.18
+	if not is_equal_approx(harmony_unit.stats.get_effective_spd(), expected_spd):
+		print("FAIL: Initial SPD should be %f, got %f" % [expected_spd, harmony_unit.stats.get_effective_spd()])
+		return false
+
+	# 2. Тикаем 3 хода для списания скорости
+	bm._end_turn(harmony_unit) # 1-й ход (skip_tick снимется)
+	bm._end_turn(harmony_unit) # 2-й ход (осталось 2)
+	bm._end_turn(harmony_unit) # 3-й ход (осталось 1)
+	bm._end_turn(harmony_unit) # 4-й ход (осталось 0 -> снятие)
+	if not is_equal_approx(harmony_unit.stats.get_effective_spd(), base_spd):
+		print("FAIL: SPD should return to %f after 3 turns, got %f" % [base_spd, harmony_unit.stats.get_effective_spd()])
+		return false
+
+	# 3. Применение Сверхспособности даёт +20% СА всей команде на 1 ход
+	var dps_atk_before := bm.get_effective_atk_complete(dps_unit)
+	bm._execute_ultimate(harmony_unit, enemy)
+
+	if not dps_unit.has_meta("carefree_days_team_atk_turns") or int(dps_unit.get_meta("carefree_days_team_atk_turns", 0)) != 1:
+		print("FAIL: DPS unit should have carefree_days_team_atk_turns = 1")
+		return false
+
+	var dps_atk_after := bm.get_effective_atk_complete(dps_unit)
+	# +20% от базовой СА 1000 = +200
+	if not is_equal_approx(dps_atk_after, dps_atk_before + 200.0):
+		print("FAIL: DPS ATK after ult should be %f, got %f" % [dps_atk_before + 200.0, dps_atk_after])
+		return false
+
+	# 4. Конец хода союзника снимает бафф СА
+	bm._end_turn(dps_unit)
+	var dps_atk_expired := bm.get_effective_atk_complete(dps_unit)
+	if not is_equal_approx(dps_atk_expired, dps_atk_before):
+		print("FAIL: DPS ATK should return to %f after buff expired, got %f" % [dps_atk_before, dps_atk_expired])
+		return false
+
+	return true
+
+# ------------------------------------------------------------------------------
+# TEST 7: «Неугасающая звезда» (unfading_star)
+# ------------------------------------------------------------------------------
+func test_07_unfading_star() -> bool:
+	var cone := LightConeRegistry.get_cone("unfading_star")
+	if cone.is_empty():
+		print("FAIL: unfading_star not found in LightConeRegistry")
+		return false
+	if cone.path != CombatConstants.Path.REMEMBRANCE or cone.rarity != 5:
+		print("FAIL: Incorrect path or rarity for unfading_star: %s, %d" % [cone.path, cone.rarity])
+		return false
+
+	var bm := _create_test_battle_manager()
+	var owner_unit := _create_test_ally("star_owner", "Владелица Звезды")
+	var enemy := _create_test_enemy("target_boss", "Босс")
+	bm.allies.append(owner_unit)
+	bm.enemies.append(enemy)
+
+	owner_unit.energy = 0.0
+	owner_unit.set_meta("light_cone_id", "unfading_star")
+	bm._init_light_cone_effects(owner_unit)
+
+	# 1. Проверяем эффекты на старте боя:
+	# Эффект пробития +60%
+	if not is_equal_approx(owner_unit.stats.break_effect, 0.60):
+		print("FAIL: Break effect should be 0.60, got %f" % owner_unit.stats.break_effect)
+		return false
+	# Восстановление 50 ед. энергии
+	if not is_equal_approx(owner_unit.energy, 50.0):
+		print("FAIL: Energy should be 50.0, got %f" % owner_unit.energy)
+		return false
+	# Статус «День» и +14% скорости (120 * 1.14 = 136.8)
+	if String(owner_unit.get_meta("unfading_star_mode", "")) != "day":
+		print("FAIL: unfading_star_mode should be 'day'")
+		return false
+	if not is_equal_approx(owner_unit.stats.get_effective_spd(), 120.0 * 1.14):
+		print("FAIL: Day mode SPD should be %f, got %f" % [120.0 * 1.14, owner_unit.stats.get_effective_spd()])
+		return false
+
+	# 2. Создаем духа памяти для проверки урона
+	var sprite := Memosprite.new()
+	sprite.id = "star_sprite"
+	sprite.display_name = "Дух Звезды"
+	sprite.owner = owner_unit
+	sprite.owner_id = owner_unit.id
+	sprite.set_meta("is_memosprite", true)
+	bm.memosprites.append(sprite)
+
+	# Замеряем базовый урон пробития и суперпробития в режиме «День»
+	var day_owner_break := DamageCalculator.calc_break_damage(owner_unit, enemy)
+	var day_sprite_break := DamageCalculator.calc_break_damage(sprite, enemy)
+	var day_owner_sb := DamageCalculator.calc_super_break_damage(owner_unit, enemy, 30.0)
+	var day_sprite_sb := DamageCalculator.calc_super_break_damage(sprite, enemy, 30.0)
+
+	# 3. Применение Сверхспособности переключает статус с «День» на «Ночь»
+	bm._execute_ultimate(owner_unit, enemy)
+
+	if String(owner_unit.get_meta("unfading_star_mode", "")) != "night":
+		print("FAIL: Mode should switch to 'night' after ultimate")
+		return false
+	# Бонус скорости 14% снят
+	if not is_equal_approx(owner_unit.stats.get_effective_spd(), 120.0):
+		print("FAIL: SPD should return to 120.0 in Night mode, got %f" % owner_unit.stats.get_effective_spd())
+		return false
+
+	# 4. Проверяем усиление урона пробития и суперпробития на +15% для владельца и духа
+	var night_owner_break := DamageCalculator.calc_break_damage(owner_unit, enemy)
+	var night_sprite_break := DamageCalculator.calc_break_damage(sprite, enemy)
+	var night_owner_sb := DamageCalculator.calc_super_break_damage(owner_unit, enemy, 30.0)
+	var night_sprite_sb := DamageCalculator.calc_super_break_damage(sprite, enemy, 30.0)
+
+	if not is_equal_approx(night_owner_break, day_owner_break * 1.15):
+		print("FAIL: Night owner break dmg mismatch. Expected %f, got %f" % [day_owner_break * 1.15, night_owner_break])
+		return false
+	if not is_equal_approx(night_sprite_break, day_sprite_break * 1.15):
+		print("FAIL: Night sprite break dmg mismatch. Expected %f, got %f" % [day_sprite_break * 1.15, night_sprite_break])
+		return false
+	if not is_equal_approx(night_owner_sb, day_owner_sb * 1.15):
+		print("FAIL: Night owner super break dmg mismatch. Expected %f, got %f" % [day_owner_sb * 1.15, night_owner_sb])
+		return false
+	if not is_equal_approx(night_sprite_sb, day_sprite_sb * 1.15):
+		print("FAIL: Night sprite super break dmg mismatch. Expected %f, got %f" % [day_sprite_sb * 1.15, night_sprite_sb])
+		return false
+
+	return true
+
+# ------------------------------------------------------------------------------
+# TEST 8: Баннеры, Магазин и Пулы конусов
+# ------------------------------------------------------------------------------
+func test_08_shop_and_banners() -> bool:
+	var main_menu_script = load("res://scenes/main_menu/main_menu.gd")
+
+	# 1. Каори • Хранитель небес УДАЛЕНА из магазина (SHOP_PRICES)
+	var shop_prices: Dictionary = main_menu_script.SHOP_PRICES
+	if shop_prices.has("kaori_sky_guardian"):
+		print("FAIL: kaori_sky_guardian must NOT be in SHOP_PRICES")
+		return false
+
+	# 2. Неугасающая звезда добавлена в баннеры конусов
+	var banners: Array = main_menu_script.BANNERS
+	var found_star_mm := false
+	for b in banners:
+		if b.get("id", "") == "unfading_star" and b.get("type", "") == "weapon":
+			found_star_mm = true
+			break
+	if not found_star_mm:
+		print("FAIL: unfading_star not found in MainMenu.BANNERS")
+		return false
+
+	var def_banners: Array = BannerService.DEFAULT_BANNERS
+	var found_star_bs := false
+	for b in def_banners:
+		if b.get("id", "") == "unfading_star" and b.get("type", "") == "weapon":
+			found_star_bs = true
+			break
+	if not found_star_bs:
+		print("FAIL: unfading_star not found in BannerService.DEFAULT_BANNERS")
+		return false
+
+	# 3. 4-звездочные конусы «Ужин в одного» и «Беспечные деньки» добавлены в POOL_4LC
+	var pool_4lc: Array = main_menu_script.POOL_4LC
+	if not "solo_dinner" in pool_4lc:
+		print("FAIL: solo_dinner not found in MainMenu.POOL_4LC")
+		return false
+	if not "carefree_days" in pool_4lc:
+		print("FAIL: carefree_days not found in MainMenu.POOL_4LC")
+		return false
+
 	return true

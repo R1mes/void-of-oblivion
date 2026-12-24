@@ -1,10 +1,10 @@
 extends Node
 
 const MemoryHallManager = preload("res://scripts/combat/memory_hall_manager.gd")
+const BannerRotationManager = preload("res://scripts/network/banner_rotation_manager.gd")
 const MarinaSkyGuardianAbilities = preload("res://scripts/characters/marina_sky_guardian.gd")
 const DashaAbilities = preload("res://scripts/characters/dasha.gd")
 const VikaAbilities = preload("res://scripts/characters/vika.gd")
-
 const VelzebulAbilities = preload("res://scripts/characters/velzebul.gd")
 
 func _ready() -> void:
@@ -28,6 +28,7 @@ func _ready() -> void:
 		"test_10_battle_manager_wave_advancement",
 		"test_11_lenskaya_antimatter_physical_weakness_break",
 		"test_12_individual_rewards_and_initiators",
+		"test_13_banner_rotation_and_schedule",
 	]
 
 	for t_name in tests:
@@ -45,62 +46,87 @@ func _ready() -> void:
 
 	get_tree().quit(0 if failed == 0 else 1)
 
-# 1. Проверка таймера сезона и конвертации в GMT+3
+# 1. Проверка таймера сезона 2 и конвертации в GMT+3
 func test_1_season_timer_gmt3() -> bool:
-	if MemoryHallManager.SEASON_1_END_TIMESTAMP != 1793480400:
+	if MemoryHallManager.SEASON_2_END_TIMESTAMP != 1798750800:
 		print("    FAIL: End timestamp mismatch")
+		return false
+	if MemoryHallManager.CURRENT_SEASON != 2:
+		print("    FAIL: Current season should be 2")
 		return false
 
 	var is_active := MemoryHallManager.is_season_active()
 	if not is_active:
-		print("    FAIL: Season 1 should be active in 2026")
+		print("    FAIL: Season 2 should be active in late 2026")
 		return false
 
 	var remaining_str := MemoryHallManager.get_season_time_remaining_str()
-	if remaining_str.is_empty() or "дн." not in remaining_str:
+	if remaining_str.is_empty() or ("дн." not in remaining_str and "ч." not in remaining_str):
 		print("    FAIL: get_season_time_remaining_str returned '%s'" % remaining_str)
 		return false
 
 	var end_gmt3_dict: Dictionary = MemoryHallManager.get_season_end_datetime_gmt3()
-	if end_gmt3_dict.get("year", 0) != 2026 or end_gmt3_dict.get("month", 0) != 11 or end_gmt3_dict.get("day", 0) != 1 or end_gmt3_dict.get("hour", -1) != 0:
-		print("    FAIL: GMT+3 datetime should be 2026-11-01 00:00:00, got: %s" % str(end_gmt3_dict))
+	if end_gmt3_dict.get("year", 0) != 2027 or end_gmt3_dict.get("month", 0) != 1 or end_gmt3_dict.get("day", 0) != 1 or end_gmt3_dict.get("hour", -1) != 0:
+		print("    FAIL: GMT+3 datetime should be 2027-01-01 00:00:00, got: %s" % str(end_gmt3_dict))
 		return false
 
 	return true
 
-# 2. Проверка Турбулентности зала: Небожители +30% урона, Рассвет Хаоса +20% скор.
+# 2. Проверка Турбулентности зала Сезона 2: Заряды от пробития и призыва, урон 1% от макс. ХП всех врагов
 func test_2_turbulence_buffs() -> bool:
 	var bm := BattleManager.new()
-
-	var marina := MarinaSkyGuardianAbilities.create_unit(0) # Небожители
-	var dasha := DashaAbilities.create_unit(1) # Рассвет Хаоса
-	var velz := VelzebulAbilities.create_unit(2) # Нейтральный персонаж
-
-	bm.allies = [marina, dasha, velz]
-
-	var marina_dmg_before: float = marina.stats.damage_bonus
-	var dasha_spd_pct_before: float = float(dasha.stats.get_meta("spd_pct_bonus", 0.0))
-	var velz_dmg_before: float = velz.stats.damage_bonus
-	var velz_spd_pct_before: float = float(velz.stats.get_meta("spd_pct_bonus", 0.0))
-
+	bm.battle_mode = "memory_hall_1"
 	MemoryHallManager.apply_turbulence(bm)
 
-	if not is_equal_approx(marina.stats.damage_bonus, marina_dmg_before + 0.30):
-		print("    FAIL: Marina should receive +0.30 damage_bonus, got %f" % marina.stats.damage_bonus)
+	if bm.memory_hall_turbulence_charges != 0:
+		print("    FAIL: Turbulence charges should start at 0")
 		return false
 
-	var dasha_spd_pct_after: float = float(dasha.stats.get_meta("spd_pct_bonus", 0.0))
-	if not is_equal_approx(dasha_spd_pct_after, dasha_spd_pct_before + 0.20):
-		print("    FAIL: Dasha should receive +0.20 spd_pct_bonus, got %f" % dasha_spd_pct_after)
+	# 1. Пробитие уязвимости дает +1 заряд
+	var enemy1 := CombatUnit.new()
+	enemy1.id = "target1"
+	enemy1.stats.max_hp = 30000.0
+	enemy1.stats.hp = 30000.0
+
+	var enemy2 := CombatUnit.new()
+	enemy2.id = "target2"
+	enemy2.stats.max_hp = 70000.0
+	enemy2.stats.hp = 70000.0
+
+	bm.enemies = [enemy1, enemy2]
+
+	bm.on_enemy_toughness_broken(enemy1)
+	if bm.memory_hall_turbulence_charges != 1:
+		print("    FAIL: Toughness break should add 1 turbulence charge, got %d" % bm.memory_hall_turbulence_charges)
 		return false
 
-	if not is_equal_approx(velz.stats.damage_bonus, velz_dmg_before):
-		print("    FAIL: Velzebul should not receive damage bonus")
+	# 2. Призыв Духа Памяти дает +3 заряда
+	var dummy_sprite := Memosprite.new()
+	bm.on_memosprite_summoned(dummy_sprite)
+	if bm.memory_hall_turbulence_charges != 4:
+		print("    FAIL: Memosprite summon should add 3 turbulence charges, got %d" % bm.memory_hall_turbulence_charges)
 		return false
 
-	var velz_spd_pct_after: float = float(velz.stats.get_meta("spd_pct_bonus", 0.0))
-	if not is_equal_approx(velz_spd_pct_after, velz_spd_pct_before):
-		print("    FAIL: Velzebul should not receive spd bonus")
+	# 3. Действие Турбулентности зала: Отскок, 1% от суммарного макс. ХП (100,000 * 0.01 = 1000 за удар)
+	var trig_damage := [0.0]
+	var trig_hits := [0]
+	bm.memory_hall_turbulence_triggered.connect(func(total_dmg: float, hits: int):
+		trig_damage[0] = total_dmg
+		trig_hits[0] = hits
+	)
+
+	bm._execute_memory_hall_turbulence()
+
+	if trig_hits[0] != 4:
+		print("    FAIL: Turbulence should trigger 4 hits, got %d" % trig_hits[0])
+		return false
+
+	if not is_equal_approx(trig_damage[0], 4000.0):
+		print("    FAIL: Total turbulence damage should be 4000 (1000 per hit), got %f" % trig_damage[0])
+		return false
+
+	if bm.memory_hall_turbulence_charges != 0:
+		print("    FAIL: Turbulence charges should be reset to 0, got %d" % bm.memory_hall_turbulence_charges)
 		return false
 
 	return true
@@ -455,3 +481,85 @@ func test_12_individual_rewards_and_initiators() -> bool:
 
 	return true
 
+# 13. Проверка системы ротации баннеров: 4 персонажа, смена каждые 3 часа, отсутствие повторов
+func test_13_banner_rotation_and_schedule() -> bool:
+	if BannerRotationManager.ROTATION_DURATION_SECONDS != 10800:
+		print("    FAIL: Rotation duration should be 10800 seconds (3 hours)")
+		return false
+
+	var cur_rot := BannerRotationManager.get_current_rotation()
+	if cur_rot.characters.size() != 4:
+		print("    FAIL: Current rotation should have exactly 4 characters, got %d" % cur_rot.characters.size())
+		return false
+
+	# Проверяем уникальность 4 персонажей в текущей ротации
+	var cur_ids := {}
+	for c in cur_rot.characters:
+		if cur_ids.has(c.id):
+			print("    FAIL: Duplicate character in current rotation: %s" % c.id)
+			return false
+		cur_ids[c.id] = true
+
+	# Проверяем световые конусы
+	for c in cur_rot.characters:
+		var c_id: String = c.get("cone_id", "")
+		if c.id == "shoji_swan":
+			if not c_id.is_empty():
+				print("    FAIL: Shoji Swan must not have signature cone")
+				return false
+		else:
+			if c_id.is_empty() or not BannerRotationManager.CONE_BANNERS.has(c_id):
+				print("    FAIL: Character %s must have signature cone banner" % c.id)
+				return false
+
+	# Проверяем точное соответствие сигнатурных конусов по спецификации
+	var expected_cones := {
+		"musienko": "inevitable_fall",
+		"lenskaya": "save_the_world_plan",
+		"shoji": "perfect_metamorphosis",
+		"rimes": "edge_of_existence",
+		"joan_spirit": "sun_eclipses_moon",
+		"dotseva": "crimson_tears",
+		"valramors": "feel_my_presence",
+		"shoji_swan": ""
+	}
+	for entry in BannerRotationManager.EVENT_CHARACTERS:
+		var ch_id: String = entry.get("id", "")
+		if expected_cones.has(ch_id):
+			var expected_cone: String = expected_cones[ch_id]
+			var actual_cone: String = entry.get("cone_id", "")
+			if actual_cone != expected_cone:
+				print("    FAIL: Character %s has wrong cone %s, expected %s" % [ch_id, actual_cone, expected_cone])
+				return false
+
+	# Проверяем 5 будущих ротаций и строгое правило отсутствия пересечений между соседними ротациями
+	var upcoming := BannerRotationManager.get_upcoming_rotations(5)
+	if upcoming.size() != 5:
+		print("    FAIL: Upcoming rotations should return 5 entries, got %d" % upcoming.size())
+		return false
+
+	var prev_chars: Array = cur_rot.characters
+	for step_idx in range(upcoming.size()):
+		var rot := upcoming[step_idx]
+		if rot.characters.size() != 4:
+			print("    FAIL: Rotation step %d should have 4 characters" % step_idx)
+			return false
+
+		var prev_id_set := {}
+		for pc in prev_chars:
+			prev_id_set[pc.id] = true
+
+		for nc in rot.characters:
+			if prev_id_set.has(nc.id):
+				print("    FAIL: Character %s from previous rotation appeared in consecutive rotation!" % nc.id)
+				return false
+
+		prev_chars = rot.characters
+
+	# Проверяем форматирование таймера
+	var timer_str := BannerRotationManager.get_time_until_next_rotation_str()
+	if timer_str.length() != 8 or timer_str.count(":") != 2:
+		print("    FAIL: get_time_until_next_rotation_str format invalid: '%s'" % timer_str)
+		return false
+
+	return true

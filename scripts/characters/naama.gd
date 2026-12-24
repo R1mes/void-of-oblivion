@@ -94,6 +94,13 @@ static func add_intox_stacks(target: CombatUnit, count: int, bm: BattleManager) 
 	var current: int = int(target.get_meta("naama_intox_stacks", 0))
 	var new_stacks: int = int(clamp(current + count, 0, 20))
 	target.set_meta("naama_intox_stacks", new_stacks)
+	if new_stacks > current:
+		var naama: CombatUnit = null
+		for ally in bm.allies:
+			if ally != null and ally.is_alive() and ally.id == "naama":
+				naama = ally
+				break
+		bm.notify_debuff_applied(target, naama)
 	
 	bm.log_message("Опьянение на %s: %d/20 стаков." % [target.display_name, new_stacks])
 	

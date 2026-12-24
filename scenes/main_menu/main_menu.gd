@@ -3,10 +3,44 @@ extends Control
 const LenskayaAntimatterAbilities = preload("res://scripts/characters/lenskaya_antimatter.gd")
 const VelzebulAbilities = preload("res://scripts/characters/velzebul.gd")
 const MarinaSkyGuardianAbilities = preload("res://scripts/characters/marina_sky_guardian.gd")
+const SkinRegistry = preload("res://scripts/data/skin_registry.gd")
+const SkinShopUI = preload("res://scripts/ui/skin_shop_ui.gd")
 const LenskayaSkyGuardianAbilities = preload("res://scripts/characters/lenskaya_sky_guardian.gd")
 const RimesAscensionAbilities = preload("res://scripts/characters/rimes_ascension.gd")
 const SanguiniaAbilities = preload("res://scripts/characters/sanguinia.gd")
+const KaoriSkyGuardianAbilities = preload("res://scripts/characters/kaori_sky_guardian.gd")
+const PusenkovSkyGuardianAbilities = preload("res://scripts/characters/pusenkov_sky_guardian.gd")
+const DyadAbilities = preload("res://scripts/characters/dyad.gd")
+const SicirAbilities = preload("res://scripts/characters/sicir.gd")
+const MikhailAbilities = preload("res://scripts/characters/mikhail.gd")
+const DotsevaSkyGuardianAbilities = preload("res://scripts/characters/dotseva_sky_guardian.gd")
+const MatveySkyGuardianAbilities = preload("res://scripts/characters/matvey_sky_guardian.gd")
+const SaraHarbingerAbilities = preload("res://scripts/characters/sara_harbinger.gd")
+const SatomiAbilities = preload("res://scripts/characters/satomi.gd")
+const JeffLightDevourerAbilities = preload("res://scripts/characters/jeff_light_devourer.gd")
+const MusienkoLightDevourerAbilities = preload("res://scripts/characters/musienko_light_devourer.gd")
+const NaamaLightDevourerAbilities = preload("res://scripts/characters/naama_light_devourer.gd")
+const DanilLightDevourerAbilities = preload("res://scripts/characters/danil_light_devourer.gd")
+const LevelMapWidget = preload("res://scripts/ui/level_map_widget.gd")
+const AnomalyEidolonPicker = preload("res://scripts/ui/anomaly_eidolon_picker.gd")
+const TeamBanterSystem = preload("res://scripts/ui/team_banter_system.gd")
 const MemoryHallManager = preload("res://scripts/combat/memory_hall_manager.gd")
+const PureFictionManager = preload("res://scripts/combat/pure_fiction_manager.gd")
+const BannerRotationManager = preload("res://scripts/network/banner_rotation_manager.gd")
+const DailyQuestManager = preload("res://scripts/combat/daily_quest_manager.gd")
+const StellarAssimilationManager = preload("res://scripts/combat/stellar_assimilation_manager.gd")
+const DailyEventsUI = preload("res://scripts/ui/daily_events_ui.gd")
+const CandyPartyManager = preload("res://scripts/combat/candy_party_manager.gd")
+const CandyPartyUI = preload("res://scripts/ui/candy_party_ui.gd")
+const DevModeUI = preload("res://scripts/ui/dev_mode_ui.gd")
+const ObsidianAtlasTheme = preload("res://scripts/ui/obsidian_atlas_theme.gd")
+const ObsidianSquadShowcase = preload("res://scripts/ui/obsidian_squad_showcase.gd")
+const ObsidianScreenStyler = preload("res://scripts/ui/obsidian_screen_styler.gd")
+const ObsidianGachaView = preload("res://scripts/ui/obsidian_gacha_view.gd")
+const ObsidianRelicsView = preload("res://scripts/ui/obsidian_relics_view.gd")
+const ObsidianInventoryView = preload("res://scripts/ui/obsidian_inventory_view.gd")
+const ObsidianShopView = preload("res://scripts/ui/obsidian_shop_view.gd")
+const ObsidianDatabaseView = preload("res://scripts/ui/obsidian_database_view.gd")
 
 # Цены персонажей в магазине
 const SHOP_PRICES := {
@@ -14,6 +48,8 @@ const SHOP_PRICES := {
 	"pusenkov": 1850,
 	"milena": 1850,
 	"jeff": 1850,
+	"marina_sky_guardian": 1850,
+	"pusenkov_sky_guardian": 480,
 	"sara": 480,
 	"arseniy": 480,
 	"kaori": 480,
@@ -24,7 +60,13 @@ const SHOP_PRICES := {
 	"keloist": 480,
 	"joan": 480,
 	"arseniy_admin": 480,
-	"dasha_admin": 480
+	"dasha_admin": 480,
+	"lenskaya_sky_guardian": 480,
+	"dotseva_sky_guardian": 480,
+	"mikhail": 480,
+	"jeff_light_devourer": 480,
+	"danil_light_devourer": 480,
+	"rimes_admin": 480
 }
 
 # Полная база описаний Эйдолонов (E1-E6)
@@ -119,7 +161,7 @@ const EIDOLON_DESCRIPTIONS := {
 	},
 	"lenskaya": {
 		"E1": "Бонус-атака Ленской, описанная в Улучшенном Навыке Q, теперь наносит урон всем целям на поле боя в размере 70% СА.",
-		"E2": "Бонус-атаки всех союзников игнорируют 40% защиты противника и откладывают действия поражённых целей на 7%.",
+		"E2": "Бонус-атаки всех союзников игнорируют 40% защиты противника и откладывают действия поражённых целей на 2%.",
 		"E3": "Увеличивает урон и уровни Базовой атаки и Навыков на 20%.",
 		"E4": "Улучшенный Навык Q накладывает статус «Награда за голову» на 3 хода, вместо одного.",
 		"E5": "Увеличивает урон и уровни Таланта и Сверхспособности на 20%.",
@@ -262,12 +304,12 @@ const EIDOLON_DESCRIPTIONS := {
 		"E6": "В начале каждого своего хода получает +10 Зеро. За каждую 1 ед. Зеро свыше 30, все союзники наносят на 1% больше урона."
 	},
 	"marina_sky_guardian": {
-		"E1": "Сверхспособность накладывает зону «Элизиум» немедленно при использовании без задержки. Время действия зоны продлевается на 1 ход (всего 3 хода).",
-		"E2": "В зоне «Элизиум» урон по связанному противнику дополнительно наносит 30% от нанесенного урона в виде чистого урона.",
+		"E1": "Наносимый зоной доп. урон повышается до 120% от изначального урона. Когда зона наносит доп. урон, она дополнительно наносит этот урон 1 раз.",
+		"E2": "Пока активна зона «Элизиум», после того, как союзник атакует противника, она дополнительно наносит цели, получившей доп. урон зоны, истинный урон, равный 20% от общего урона этой атаки.",
 		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
-		"E4": "Когда союзник совершает действие, связанный с ним дух памяти получает +10% к полоске заряда.",
+		"E4": "Наносимый персонажами в связи Марины • Хранителя небес урон игнорирует 18% защиты цели.",
 		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
-		"E6": "Связанный союзник и его дух памяти наносят на 50% больше урона."
+		"E6": "После активации Сверхспособности Марина • Хранитель небес продвигает действие всех духов памяти на 100% и увеличивает наносимый ими урон на 50% на 1 ход."
 	},
 	"lenskaya_sky_guardian": {
 		"E1": "Первое использование Навыка E за бой тратит на 1 Очко Навыков меньше.",
@@ -284,6 +326,150 @@ const EIDOLON_DESCRIPTIONS := {
 		"E4": "Исходящее исцеление по всем союзникам повышается на 30%.",
 		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
 		"E6": "Все атаки Раймса и Лап истощают стойкость врагов независимо от типа уязвимости и обладают +20% квантового пробития сопротивления (RES PEN). При гибели или исчезновении Лап предсмертная серия ударов совершает 9 ударов (вместо 6), а множитель каждого удара повышается до 52% макс. ХП Лап (вместо 40%)."
+	},
+	"sanguinia": {
+		"E1": "Пробитие сопротивления всех типов союзников повышается на 18%. Для союзника, усиленного Навыком Q Сангинии это значение дополнительно повышается на 12%. Урон бонус-атак всех союзников дополнительно повышается на 15%.",
+		"E2": "За каждый стак «Журчание волн» атаки союзников дополнительно игнорируют защиту цели, равную (15% + Журчание волн * 0.5%). При сбросе уровней Журчания волн увеличивает наносимый Сангинией урон на 60% на 2 хода.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Использование сверхспособности Сангинией повышает её силу атаки на 40% на 3 хода. При выборе союзника с наибольшой силой атаки Сангиния теперь игнорирует себя.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Повышает множитель урона Заселение на 100%. Когда Сангиния наносит урон Бонус-атакой, этот урон становится чистым и наносит на 20% больше урона."
+	},
+	"sanguinia_yal": {
+		"E1": "Пробитие сопротивления всех типов союзников повышается на 18%. Для союзника, усиленного Навыком Q Сангинии это значение дополнительно повышается на 12%. Урон бонус-атак всех союзников дополнительно повышается на 15%.",
+		"E2": "За каждый стак «Журчание волн» атаки союзников дополнительно игнорируют защиту цели, равную (15% + Журчание волн * 0.5%). При сбросе уровней Журчания волн увеличивает наносимый Сангинией урон на 60% на 2 хода.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Использование сверхспособности Сангинией повышает её силу атаки на 40% на 3 хода. При выборе союзника с наибольшой силой атаки Сангиния теперь игнорирует себя.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Повышает множитель урона Заселение на 100%. Когда Сангиния наносит урон Бонус-атакой, этот урон становится чистым и наносит на 20% больше урона."
+	},
+	"kaori_sky_guardian": {
+		"E1": "Весь урон Каори • Хранитель небес и Кики игнорирует 15% защиты противника. Также, использование Навыка Q Каори • Хранителя небес не расходует очки навыков.",
+		"E2": "Победа над противником или пробитие уязвимости противника с помощью Навыка духа памяти или Совместной атаки, описанной в сверхспособности немедленно даёт Кики 1 дополнительный ход. Этот эффект может сработать только 1 раз за ход. Количество срабатываний сбрасывается в начале хода Кики.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Кики игнорирует любые эффекты контроля. При попытке наложения на неё эффектов контроля, её следующее действие продвигается на 50%.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Пока Кики находится на поле боя, пробитие огненного сопротивления Каори • Хранитель небес и Кики повышается на 20%. Если скорость Кики выше 160/240/320 единиц, то наносимый ей урон повышается на 10%/30%/60% соответственно, а урон пробития дополнительно повышается на 5/15/30%."
+	},
+	"pusenkov_sky_guardian": {
+		"E1": "Умение «Рауни! Вперёд!» дополнительно наносит 80% от СА Рауни противнику с самым высоким текущим ХП среди всех задетых этим умением целей.",
+		"E2": "Когда союзник пробивает уязвимость противника, Пусенков • Хранитель небес получает 12% скорости на 2 хода.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Понижает получаемый Рауни урон в состоянии «Проблеск мечтаний» на 30%.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "В состоянии «Проблеск мечтаний» крит. шанс Пусенкова • Хранителя небес и его духа памяти Рауни повышается на 40%."
+	},
+	"dotseva_sky_guardian": {
+		"E1": "В состоянии «Благословение Эмпирейцев» получаемый Доцевой • Хранителем небес урон уменьшается на 15%.",
+		"E2": "Наносимый базовой атакой Доцевой • Хранителем небес урон повышается на (Скорость * 0.25)%.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Сопротивление эффектам союзника со статусом «Вознесись, павшая звезда» повышается на 30%.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Когда Доцева • Хранитель небес накладывает на союзника статус «Вознесись, павшая звезда», его дух памяти тоже получает этот статус. Этот статус пропадает, когда длительность этого статуса на владельце заканчивается."
+	},
+		"sicir": {
+		"E1": "Когда любой союзник использует Сверхспособность, Сицир получает 7 уровней «Долга». При срабатывании бонус-атаки таланта сила атаки всех союзников повышается на 70% на 1 ход.",
+		"E2": "Пока активна зона «Свинцовая буря», Крит. шанс Сицир повышается на 60%. При нанесении Крит. урона с вероятностью, равной шансу попадания эффектов Сицир, наносит доп. урон в размере 60% от нанесённого. Может критовать и наноситься до 4 раз подряд.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Бонус-атака таланта восстанавливает 2 ОН.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Оба условия первого следа действуют одновременно и безусловно. Когда союзник Небытия (включая Сицир) атакует, Сицир проводит бонус-атаку ультимейта (не может вызвать сама себя)."
+	},
+	"musienko_light_devourer": {
+		"E1": "Пока активна зона «Молчание Бытия», скорость Мусиенко • Пожирателя света повышается на 30%, а получаемый им урон снижен на 20%.",
+		"E2": "Талант больше не обнуляет крит. урон, но продолжает давать ЭП (1/3 от КУ). Мусиенко получает крит. шанс в размере 20% от текущего Эффекта пробития. Урон пробития и Суперпробития может быть критическим (+40% КУ).",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "В зоне «Молчание Бытия» защита противников понижается на 30% до окончания действия зоны (эффект не может складываться).",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Критический урон пробития и Суперпробития повышается до 100%. При пробитии уязвимости противника восстанавливается 10 Зеро. Когда противник восстанавливает стойкость, Мусиенко наносит ему урон, равный 150% от своего урона пробития."
+	},
+	"naama_light_devourer": {
+		"E1": "Использование Сверхспособности дополнительно восстанавливает 1 ОН, повышает наносимый выбранным союзником урон на 50% и его урон пробития на 30% на 3 хода вне зависимости от фракции.",
+		"E2": "«Неутолимое либидо» становится бессрочным. След 1 (+20 Зеро за пробитие) обновляется каждый ход Наамы. Навык Q восстанавливает Нааме на 30% больше энергии.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "В начале боя Навык E Наамы • Пожирательницы света активируется автоматически.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "В начале боя восстанавливает себе и всем Пожирателям света 100% энергии и продвигает их действия на 100%. Доп. урон Суперпробития от «Лорда Опустошения» повышается до 100%."
+	},
+	"danil_light_devourer": {
+		"E1": "Защита Маршала уничтожения повышается на 15%.",
+		"E2": "Сила атаки Данила • Пожирателя света повышается на 20% от СА Маршала уничтожения.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Когда Маршал уничтожения пробивает уязвимость противника, он восстанавливает 5% от макс. ХП Данила • Пожирателя света.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "1 раз за бой: когда союзник «Пожиратель света» погибает, Данил отменяет его смерть и восстанавливает 20% его макс. ХП. Если за 2 хода никто не пробьёт стойкость, союзник мгновенно погибает."
+	},
+	"jeff_light_devourer": {
+		"E1": "Накладываемые на Слушателя щиты Джеффа • Пожирателя света усилены на 15%.",
+		"E2": "Когда противник восстанавливает стойкость, он восстанавливает 90% от максимальной вместо 100%.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Использование Сверхспособности повышает эффект пробития Джеффа • Пожирателя света на 40% на 2 хода.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Когда Слушатель пробивает уязвимость противника, Джефф • Пожиратель света также наносит ему свой урон пробития. Использование Навыка Q также накладывает на всех остальных союзников щит в размере 40% от оригинального щита цели."
+	},
+	"satomi": {
+		"E1": "Пока Сатоми находится в состоянии «Выброс антиматерии», наносимый ею урон игнорирует 15% защиты противника. Выход из состояния «Выброс антиматерии» восстанавливает 20 ед. её энергии.",
+		"E2": "Наносимый выбранному противнику первыми 2 ударами Усиленной Базовой атаки урон стойкости повышается на 50%, а наносимый электрический урон — на 30%.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Пока Сатоми находится в состоянии «Выброс антиматерии», скорость всех союзников повышается на 12%, а наносимый ими урон пробития — на 20%.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "В начале боя Сатоми получает 5 ед. заряда таланта. Макс. кол-во единиц заряда увеличивается на 10 (до 20). После выполнения третьего удара умения «Пылающая гордыня» получает 10 ед. заряда."
+	},
+	"sara_harbinger": {
+		"E1": "Достигнув 30 уровней Погружения, Сара также повышает крит. шанс всех других союзников на 20%, а также даёт всем персонажам в отряде (включая себя) 60% крит. урона.",
+		"E2": "След 3 Сары • Предвестницы войны работает безусловно и всегда даёт +20% восстановления энергии. В начале боя Сара • Предвестница войны сразу получает 30 уровней Погружения и восстанавливает 75% от макс. энергии.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Наносимый врагами со статусом «Душа в пятки» урон понижается на 40% (для Боссов и Недельных боссов — на 20%).",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Получаемый противниками со статусом «Отбросить прошлое» урон повышается на 60%, а наносимый им урон Базовыми атаками любым персонажем дополнительно повышен на 40%. Также любой урон, получаемый врагами с этим статусом, становится критическим."
+	},
+	"mikhail": {
+		"E1": "Базовая атака Михаила дополнительно наносит случайной цели 20% СА мнимого урона.",
+		"E2": "Когда Михаил наносит урон противникам с ослаблениями, наносимый этой атакой урон повышается на 10%, а Михаил восстанавливает себе 3 ед. энергии.",
+		"E3": "Увеличивает урон и уровни Базовой атаки и Навыков на 20%.",
+		"E4": "Статус «Видение конца» снижает сопротивления противника к мнимому и электрическому элементам на 10%.",
+		"E5": "Увеличивает урон и уровни Таланта и Сверхспособности на 20%.",
+		"E6": "Союзники с зафиксированным на 15 уровнях статусом Лидерство игнорируют 20% защиты противников."
+	},
+	"dyad": {
+		"E1": "Крит. шанс Диады повышается на 100%. При нанесении урона Катариной: Хранителем небес, она дополнительно наносит каждой задетой цели ветряной урон в размере 20% от макс. ХП Милены: Хранителя небес.",
+		"E2": "Пока активно состояние «Навигационный сигнал», макс. ХП всех союзников дополнительно повышается на 50%, а после использования атаки они восстанавливают ХП, равное 10.5% от макс. ХП Милены: Хранителя небес.",
+		"E3": "Повышает уровень Базовой атаки и Навыков на 2.",
+		"E4": "Когда союзник восстанавливает ХП, его скорость повышается на 30% на 2 хода. Этот эффект не суммируется.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Пока Катарина: Хранитель небес находится на поле боя, пробитие всех типов сопротивления всех союзников повышается на 20%. Навык духа памяти Катарины: Хранителя небес теперь наносит всем целям на поле боя урон с мультипликатором основной цели и считается [Групповой атакой]."
+	},
+	"matvey_sky_guardian": {
+		"E1": "Умение «Тучи прочь» теперь может быть использовано на любом союзнике. Когда активным духом памяти является Хикари, наносимый всеми союзниками и их духами памяти урон увеличивается на 30%.",
+		"E2": "Матвей: Хранитель небес и его духи памяти игнорируют 30% всех сопротивлений элементам противников. После первого использования Сверхспособности начинает записывать нанесенный урон, а следующее применение нанесет 30% чистым уроном и сбросит 80% значения.",
+		"E3": "Повышает уровень Навыка Q и Навыка E на 2.",
+		"E4": "Пока призваны духи памяти Матвея: Хранителя небес, его крит. шанс и крит. шанс его духов памяти повышен на 30%.",
+		"E5": "Повышает уровень Сверхспособности и Таланта на 2.",
+		"E6": "Получаемый заряд духа памяти увеличен на 100%. Когда дух памяти использует Особый Навык, действия всех союзников продвигаются на 50%. После первого использования Сверхспособности все противники навсегда получают статус «Выжигание»."
+	},
+	"matvey_admin": {
+		"E1": "Сверхспособность Матвея • Права администратора дополнительно наносит всем противникам на поле ледяной Бинарный урон в размере 80% от общего макс. ХП Матвея и Х.И.К.И. При получении исцеления Матвеем или Х.И.К.И. восстанавливается +5 Векторов.",
+		"E2": "Умение «ДДоС-атака» становится Групповой атакой и наносит всем противникам на поле боя 90% записанного урона (если противников 3 и меньше, Бинарный урон этого умения увеличивается на +50%).",
+		"E3": "Повышает уровень Навыка Q и Таланта на 2.",
+		"E4": "Использование Навыка Q увеличивает скорость союзников, у которых было затрачено ХП, на +20% на 1 ход.",
+		"E5": "Повышает уровень Сверхспособности и Навыка E на 2.",
+		"E6": "Арендодатель Серверов может вечно находиться в состоянии отрицательного ХП и погибает только вместе с Матвеем • Права администратора. Получаемый им урон из любых источников (включая расход ХП) увеличивается на +50%. При его действии записанное Талантом Х.И.К.И. значение расхода ХП увеличивается на +20%."
+	},
+	"lenskaya_admin": {
+		"E1": "При использовании Сверхспособности Ленская • Права администратора тратит 40% от своего макс. ХП (может уйти в отрицательное значение), моментально возвращает затраченное здоровье и восстанавливает 15 единиц энергии.",
+		"E2": "Срабатывание Таланта Ленской • Права администратора увеличивает пробитие всех типов сопротивлений союзников на +20% и их Бинарный урон на +40% на 1 ход.",
+		"E3": "Повышает уровень Навыка Q и Таланта на 2.",
+		"E4": "Воскрешение Ленской • Права администратора может сработать 1 раз за 5 её ходов.",
+		"E5": "Повышает уровень Сверхспособности и Навыка E на 2.",
+		"E6": "Когда Ленская • Права администратора восстанавливает союзнику здоровье любым источником, случайный противник получает огненный Бинарный урон в размере 60% от номинального значения исцеления. Наносимый Ленской Бинарный урон всегда критический с фиксированными 80% крит. урона."
+	},
+	"rimes_admin": {
+		"E1": "Резервная копия копирует 90% макс. ХП оригинального персонажа вместо 85%.",
+		"E2": "Навык Q дополнительно снижает защиту цели на 15% на 2 хода.",
+		"E3": "Повышает уровень Навыка Q и Таланта на 2.",
+		"E4": "При воскрешении Оригинала Резервной копией Раймс • Права администратора восстанавливает 5 Векторов.",
+		"E5": "Повышает уровень Сверхспособности и Навыка E на 2.",
+		"E6": "Когда Резервная копия погибает, все союзники восстанавливают 15% от макс. ХП Резервной копии и увеличивают наносимый Бинарный урон на 10% на 2 хода."
 	}
 }
 
@@ -320,7 +506,14 @@ const RELIC_DESCRIPTIONS := {
 }
 
 # UI Контейнеры экранов
-var main_center_container: CenterContainer
+var main_center_container: Control
+var hub_squad_showcase: Control = null
+var _oa_gacha_view: Control = null
+var _oa_relics_view: Control = null
+var _oa_inv_view: Control = null
+var _oa_shop_view: Control = null
+var _oa_db_view: Control = null
+var _db_return_to_gacha_banner_id: String = ""
 var standard_hub_margin: MarginContainer
 var shop_screen: VBoxContainer
 var inventory_screen: VBoxContainer
@@ -341,12 +534,27 @@ var notification_label: Label
 var inv_characters_grid: GridContainer
 var inv_cones_grid: GridContainer
 var shop_grid: GridContainer
+var shop_active_tab: String = "characters"
+var btn_shop_tab_chars: Button = null
+var btn_shop_tab_mnema: Button = null
+var btn_shop_tab_glamour: Button = null
+var shop_chars_container: VBoxContainer = null
+var shop_mnema_container: VBoxContainer = null
+var shop_mnema_grid: GridContainer = null
+var shop_glamour_container: VBoxContainer = null
+var shop_glamour_grid: GridContainer = null
+var btn_dev_hub_currency: Button = null
+var btn_dev_shop_currency: Button = null
 
 # Элементы сборки персонажей
 var selected_char_for_build: String = ""
 var char_build_roster_container: VBoxContainer
 var build_editor_panel: VBoxContainer
 var build_char_title: Label
+var build_char_rarity_lbl: Label
+var build_char_elem_lbl: Label
+var build_char_path_lbl: Label
+var build_char_eidolon_lbl: Label
 var opt_eidolon: OptionButton
 var opt_light_cone: OptionButton
 var btn_choose_light_cone: Button
@@ -367,6 +575,60 @@ var row_cavern_set1: VBoxContainer
 var row_cavern_set2: VBoxContainer
 var btn_save_char_build: Button
 
+# Вкладки и разделы персонажа
+var _char_current_tab: int = 0
+var char_tab_btns: Array[Button] = []
+var char_sec_stats: Control
+var char_sec_cone: Control
+var char_sec_relics: Control
+var char_sec_traces: Control
+var char_sec_eidolons: Control
+var char_sec_skins: VBoxContainer
+
+# Компоненты вкладки Характеристик
+var char_stats_splash_rect: TextureRect
+var char_stats_splash_fallback: Control
+var char_stats_fallback_name_lbl: Label
+var char_stats_fallback_elem_lbl: Label
+var char_stats_fallback_path_lbl: Label
+var char_stats_splash_name_lbl: Label
+var char_stats_splash_sub_lbl: Label
+var char_stats_splash_factions_lbl: RichTextLabel
+var char_stats_fallback_factions_lbl: RichTextLabel
+var char_stats_bio_lbl: RichTextLabel
+var char_stats_rt_lbl: RichTextLabel
+var char_stats_gear_summary_lbl: RichTextLabel
+
+# Компоненты вкладки Конуса
+var char_cone_preview_panel: PanelContainer
+var char_cone_empty_panel: PanelContainer
+var char_cone_title_lbl: Label
+var char_cone_rarity_lbl: Label
+var char_cone_path_lbl: Label
+var char_cone_desc_box: RichTextLabel
+var char_cone_owner_lbl: Label
+var btn_unequip_light_cone: Button
+
+# Компоненты вкладки Следов и Умений (Интерактивное Дерево)
+var char_traces_title_lbl: Label
+var char_traces_container: Control
+var char_traces_lines_canvas: Control
+var char_traces_detail_panel: PanelContainer
+var char_trace_detail_icon_lbl: Label
+var char_trace_detail_title_lbl: Label
+var char_trace_detail_category_badge: Label
+var char_trace_detail_cost_badge: Label
+var char_trace_detail_desc_box: RichTextLabel
+var char_trace_selected_node_id: String = ""
+var char_trace_nodes_data: Array[Dictionary] = []
+var char_trace_node_buttons: Dictionary = {}
+
+# Компоненты вкладки Эйдолонов
+var char_eidolons_container: VBoxContainer
+var char_eidolon_level_btns_row: HBoxContainer
+var char_eidolon_status_lbl: RichTextLabel
+
+
 # Модальное окно улучшения реликвий
 var _upgrade_target_relic: Dictionary = {}
 var _upgrade_selected_fodder_uids: Array[String] = []
@@ -382,7 +644,24 @@ var _upgrade_shards_info_lbl: Label = null
 var _upgrade_shards_btn: Button = null
 var _upgrade_btn_apply: Button = null
 var _upgrade_btn_auto_shards: Button = null
+var _upgrade_chk_auto_4star: CheckButton = null
+var _upgrade_btn_max: Button = null
+var _upgrade_enhanced_first: bool = false
+var _upgrade_btn_enhanced_first: Button = null
+var _inv_relic_enhanced_first: bool = false
+var btn_inv_relic_enhanced_first: Button = null
+var _upgrade_inspected_fodder_uid: String = ""
+var _upgrade_fodder_inspect_panel: PanelContainer = null
+var _upgrade_fodder_inspect_card_slot: VBoxContainer = null
+const UPGRADE_FODDER_PAGE_SIZE: int = 24
+var _upgrade_fodder_page: int = 0
+var _upgrade_fodder_page_lbl: Label = null
+var _btn_upgrade_fodder_prev: Button = null
+var _btn_upgrade_fodder_next: Button = null
+var _upgrade_did_modify: bool = false
+var _inv_relics_dirty: bool = false
 var selected_dungeon_for_battle: String = ""
+var is_anomaly_simulation_setup: bool = false
 
 # Ссылки на кнопки "Назад" для Мета-Обучения
 var btn_levels_back: Button
@@ -410,6 +689,31 @@ var db_allies_text: RichTextLabel
 var db_cones_text: RichTextLabel
 var db_relics_text: RichTextLabel
 var db_tip_text: RichTextLabel
+
+var db_current_tab: String = "characters"
+var db_tab_btn_chars: Button
+var db_tab_btn_cones: Button
+var db_tab_btn_relics: Button
+var db_chars_view: Control
+var db_cones_view: Control
+var db_relics_view: Control
+
+var db_cones_roster_container: VBoxContainer
+var db_cone_banner_panel: PanelContainer
+var db_cone_title_label: Label
+var db_cone_sub_label: Label
+var db_cone_desc_text: RichTextLabel
+var db_cone_allies_text: RichTextLabel
+var selected_db_cone_id: String = ""
+
+var db_relics_roster_container: VBoxContainer
+var db_relic_banner_panel: PanelContainer
+var db_relic_title_label: Label
+var db_relic_type_label: Label
+var db_relic_bonus_text: RichTextLabel
+var db_relic_allies_text: RichTextLabel
+var selected_db_relic_id: String = ""
+var btn_banner_learn_more: Button
 
 # Элементы обучения в Главном Меню
 var is_menu_tutorial: bool = false
@@ -440,6 +744,7 @@ var hub_overview_progress_lbl: Label
 var hub_coins_pill_label: Label
 var hub_shine_pill_label: Label
 var hub_shards_pill_label: Label
+var hub_mnema_pill_label: Label
 
 # Элементы экрана «Добыча реликвий»
 var btn_menu_relics: Button
@@ -456,6 +761,15 @@ var inv_relics_container: VBoxContainer
 var inv_relics_grid: GridContainer
 var opt_inv_relic_slot_filter: OptionButton
 var opt_inv_relic_rarity_filter: OptionButton
+var opt_inv_relic_main_stat_filter: OptionButton
+var btn_inv_relic_substats_filter: Button
+var opt_inv_relic_substats_match_mode: OptionButton
+var _inv_selected_substats: Array[String] = []
+var _inv_relics_page: int = 0
+const INV_RELICS_PAGE_SIZE: int = 24
+var _inv_relics_page_lbl: Label
+var _btn_inv_relics_prev: Button
+var _btn_inv_relics_next: Button
 
 # Слоты экипированных реликвий персонажа
 var char_equipped_relics_container: VBoxContainer
@@ -489,6 +803,141 @@ var mh_init_opt_2: OptionButton = null
 var _mh_team_1: Array = [null, null, null, null]
 var _mh_team_2: Array = [null, null, null, null]
 var _mh_active_target_team: int = 1
+
+# Элементы режима «Чистый вымысел» (Pure Fiction)
+var _challenge_active_tab: String = "memory_hall"
+var mh_tab_btn: Button = null
+var pf_tab_btn: Button = null
+var mh_content_vbox: VBoxContainer = null
+var pf_content_vbox: VBoxContainer = null
+var pf_status_label: Label = null
+var pf_stars_label: Label = null
+var pf_rewards_container: HBoxContainer = null
+var pf_cards_container: GridContainer = null
+var selected_pure_fiction_floor: int = 1
+
+# Двухкомандная подготовка Чистого вымысла
+var pure_fiction_team_setup_screen: VBoxContainer = null
+var pf_setup_title: Label = null
+var pf_setup_sub: Label = null
+var pf_team1_slots_container: HBoxContainer = null
+var pf_team2_slots_container: HBoxContainer = null
+var pf_roster_container: GridContainer = null
+var pf_init_opt_1: OptionButton = null
+var pf_init_opt_2: OptionButton = null
+var pf_cacophony_opt_1: OptionButton = null
+var pf_cacophony_opt_2: OptionButton = null
+var pf_cacophony_desc_1: Label = null
+var pf_cacophony_desc_2: Label = null
+var _pf_team_1: Array = [null, null, null, null]
+var _pf_team_2: Array = [null, null, null, null]
+var _pf_active_target_team: int = 1
+var _pf_cacophony_1: String = "potential"
+var _pf_cacophony_2: String = "potential"
+
+# Элементы Журнала событий
+var btn_menu_events: Button = null
+var btn_header_events: Button = null
+var events_screen: VBoxContainer = null
+var events_tasks_vbox: VBoxContainer = null
+var events_active_tab: String = "blessed_moon"
+var levels_map_scroll: SmoothScrollContainer = null
+var grand_prize_claim_btn: Button = null
+var grand_prize_progress_lbl: Label = null
+var grand_prize_progress_bar: ProgressBar = null
+var btn_tab_daily_quests: Button = null
+var btn_tab_assimilation: Button = null
+var btn_tab_candy_party: Button = null
+var btn_tab_moon: Button = null
+var btn_tab_krasnodar: Button = null
+var btn_tab_anomaly: Button = null
+var btn_tab_hq: Button = null
+var events_daily_quests_container: VBoxContainer = null
+var events_assimilation_container: VBoxContainer = null
+var events_candy_party_container: VBoxContainer = null
+var events_moon_container: VBoxContainer = null
+var selected_stellar_assimilation_level: int = 0
+var selected_candy_party_level: int = 0
+var events_krasnodar_container: VBoxContainer = null
+var events_anomaly_container: VBoxContainer = null
+var events_hq_container: VBoxContainer = null
+var hq_gp_claim_btn: Button = null
+var hq_gp_progress_lbl: Label = null
+var hq_gp_progress_bar: ProgressBar = null
+var events_hq_tasks_vbox: VBoxContainer = null
+var anomaly_score_lbl: Label = null
+var anomaly_mode_desc_lbl: Label = null
+var anomaly_selected_mode: String = "rimes"
+var anomaly_mode_rimes_btn: Button = null
+var anomaly_mode_beel_btn: Button = null
+var anomaly_tasks_rimes_vbox: VBoxContainer = null
+var anomaly_tasks_beel_vbox: VBoxContainer = null
+var anomaly_task1_btn: Button = null
+var anomaly_task2_btn: Button = null
+var anomaly_task3_btn: Button = null
+var anomaly_beel_task1_btn: Button = null
+var anomaly_beel_task2_btn: Button = null
+var krasnodar_gp_claim_btn: Button = null
+var krasnodar_gp_status_lbl: Label = null
+var krasnodar_play_btn: Button = null
+var krasnodar_one_time_notice_lbl: Label = null
+
+# Элементы Обучения и Помощи (Help & Squad Training)
+var btn_menu_training: Button = null
+var btn_header_training: Button = null
+var btn_menu_2d: Button = null
+var btn_header_2d: Button = null
+var training_screen: VBoxContainer = null
+var training_shine_lbl: Label = null
+var training_gp_banner: PanelContainer = null
+var training_gp_btn: Button = null
+var training_gp_progress_lbl: Label = null
+var training_card_console_btn: Button = null
+var training_card_console_status_lbl: Label = null
+var training_card_dot_btn: Button = null
+var training_card_dot_status_lbl: Label = null
+var training_card_followup_btn: Button = null
+var training_card_followup_status_lbl: Label = null
+
+# Элементы нового меню «Помощь»
+var help_screen: VBoxContainer = null
+var help_current_tab: String = "training"
+var help_tab_btn_training: Button = null
+var help_tab_btn_squads: Button = null
+var help_training_container: VBoxContainer = null
+var help_squads_container: ScrollContainer = null
+var _target_gacha_banner_id: String = ""
+var shop_scroll: ScrollContainer = null
+
+# Элементы 4-й вкладки Журнала событий «Обучение»
+var btn_tab_training: Button = null
+var events_training_container: VBoxContainer = null
+var events_training_goto_btn: Button = null
+var events_training_progress_lbl: Label = null
+
+# Элементы игры Мемори «Знакомство с Краснодаром»
+var krasnodar_memory_screen: VBoxContainer = null
+var krasnodar_grid: GridContainer = null
+var krasnodar_attempts_lbl: Label = null
+var krasnodar_pairs_lbl: Label = null
+var krasnodar_earned_lbl: Label = null
+var krasnodar_shine_lbl: Label = null
+var krasnodar_defeat_panel: PanelContainer = null
+var krasnodar_defeat_lbl: Label = null
+var _km_first_card: Control = null
+var _km_second_card: Control = null
+var _km_is_busy: bool = false
+var _km_attempts_left: int = 40
+var _km_matched_pairs: int = 0
+var _km_earned_shine: int = 0
+var _km_cards: Array[Control] = []
+
+const KRASNODAR_MEMORY_CHARS: Array[String] = [
+	"marina", "pusenkov", "shoji", "dotseva", "milena",
+	"lenskaya", "rimes", "musienko", "jeff", "valramors",
+	"joan_spirit", "isaac_admin", "sara_admin", "shoji_swan", "katarina",
+	"dotseva_crimson_tears", "lenskaya_antimatter", "velzebul", "marina_sky_guardian", "rimes_ascension"
+]
 
 # Космический фон для главного меню игры
 class CosmicMenuBackground extends Control:
@@ -630,6 +1079,19 @@ class SmoothScrollContainer extends ScrollContainer:
 		tween_h.tween_property(self, "scroll_horizontal", int(target_scroll_h), 0.22)
 		tween_h.finished.connect(func(): is_internal_tween_h = false)
 
+	func scroll_to_h(val: float) -> void:
+		var h_bar := get_h_scroll_bar()
+		var max_s: float = float(h_bar.max_value - h_bar.page) if h_bar else 5300.0
+		if max_s <= 0.0:
+			max_s = 5300.0
+		target_scroll_h = clampf(val, 0.0, max_s)
+		if tween_h and tween_h.is_valid():
+			tween_h.kill()
+		is_internal_tween_h = true
+		tween_h = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween_h.tween_property(self, "scroll_horizontal", int(target_scroll_h), 0.3)
+		tween_h.finished.connect(func(): is_internal_tween_h = false)
+
 	func scroll_v_by(amount: float) -> void:
 		var v_bar := get_v_scroll_bar()
 		var max_s: float = float(v_bar.max_value - v_bar.page) if v_bar else 5000.0
@@ -670,8 +1132,8 @@ func _ready() -> void:
 			b["slot_idx"] = i
 			TeamConfig.team_members.append(b)
 
-	var bg := CosmicMenuBackground.new()
-	add_child(bg)
+	theme = ObsidianAtlasTheme.build_global_theme()
+	ObsidianAtlasTheme.build_backdrop(self)
 
 	_build_ui()
 
@@ -692,14 +1154,57 @@ func _ready() -> void:
 			is_menu_tutorial = true
 			_init_menu_tutorial_ui()
 			menu_tut_step = 201
-	elif TeamConfig.current_level_progress >= 5 and not TeamConfig.menu_tutorial_completed:
+	elif TeamConfig.current_level_progress == 5 and not TeamConfig.menu_tutorial_completed and not ("sara" in TeamConfig.unlocked_characters):
 		is_menu_tutorial = true
 		_init_menu_tutorial_ui()
-		_show_screen("levels")
-		_run_menu_tut_step(1)
+		var resume_step: int = TeamConfig.menu_tutorial_step if TeamConfig.menu_tutorial_step > 0 else 1
+		match resume_step:
+			1: _show_screen("levels")
+			201, 202: _show_screen("relic_farming")
+			3, 4, 5, 6, 7, 8, 102:
+				selected_char_for_build = "vika"
+				_show_screen("characters")
+			10: _show_screen("database")
+			12, 13, 14: _show_screen("inventory")
+			16, 17: _show_screen("shop")
+			19, 20: _show_screen("gacha")
+			_: _show_screen("hub")
+		call_deferred("_run_menu_tut_step", resume_step)
 	elif TeamConfig.battle_mode.begins_with("memory_hall_"):
 		_refresh_memory_hall_screen()
 		_show_screen("memory_hall")
+	elif TeamConfig.battle_mode.begins_with("pure_fiction_"):
+		_challenge_active_tab = "pure_fiction"
+		_refresh_memory_hall_screen()
+		_show_screen("memory_hall")
+	elif TeamConfig.battle_mode == "anomaly_simulation" or TeamConfig.battle_mode == "anomaly_simulation_beelzebub":
+		anomaly_selected_mode = "beelzebub" if TeamConfig.battle_mode == "anomaly_simulation_beelzebub" else "rimes"
+		_show_screen("events")
+		_switch_events_tab("anomaly_simulation")
+	elif TeamConfig.battle_mode.begins_with("candy_party_"):
+		_show_screen("events")
+		_switch_events_tab("candy_party")
+	elif TeamConfig.battle_mode.begins_with("stellar_assimilation_"):
+		_show_screen("events")
+		_switch_events_tab("stellar_assimilation")
+	elif TeamConfig.battle_mode.begins_with("training_"):
+		if TeamConfig.has_meta("_pre_training_team"):
+			var saved_team = TeamConfig.get_meta("_pre_training_team")
+			if saved_team is Array:
+				var restored: Array[Dictionary] = []
+				for m in saved_team:
+					if m is Dictionary:
+						restored.append(m.duplicate(true))
+				TeamConfig.team_members = restored
+			TeamConfig.remove_meta("_pre_training_team")
+		else:
+			TeamConfig.team_members = TeamConfig.last_used_team.duplicate(true)
+		TeamConfig.battle_mode = "story"
+		_refresh_hub_overview()
+		_open_help_screen("training")
+	elif TeamConfig.battle_mode == "exploration_2d" or TeamConfig.battle_mode == "2d":
+		TeamConfig.battle_mode = "story"
+		_show_screen("hub")
 	elif TeamConfig.battle_mode.begins_with("level_"):
 		_show_screen("levels")
 	else:
@@ -709,6 +1214,11 @@ func _ready() -> void:
 	if TeamConfig.has_meta("show_level_5_reward"):
 		TeamConfig.remove_meta("show_level_5_reward")
 		_show_level_5_gold_reward_popup()
+
+	# Проверка разблокировки пещер реликвий за 8 Уровень
+	if TeamConfig.has_meta("show_level_8_relic_unlock_popup"):
+		TeamConfig.remove_meta("show_level_8_relic_unlock_popup")
+		_show_level_8_relic_unlock_popup()
 		
 	# Проверка выпавших наград подземелья реликвий
 	var had_pending_drops := false
@@ -717,6 +1227,11 @@ func _ready() -> void:
 		TeamConfig.remove_meta("pending_relic_drops")
 		if drops is Array and not drops.is_empty():
 			had_pending_drops = true
+			if TeamConfig.battle_mode.begins_with("planar_"):
+				TeamConfig.record_event_progress("planar_clears", 1)
+			else:
+				TeamConfig.record_event_progress("cavern_clears", 1)
+			TeamConfig.record_daily_quest_progress(DailyQuestManager.TASK_DUNGEONS, 1)
 			_show_dungeon_rewards_popup(drops, "Победа в Подземелье!")
 
 	if is_dungeon_mode and not TeamConfig.menu_tutorial_completed and not had_pending_drops:
@@ -727,38 +1242,98 @@ func _ready() -> void:
 	_check_account_registration()
 		
 func _build_ui() -> void:
-	# 1. Главное меню
-	main_center_container = CenterContainer.new()
+	# 1. Главное-главное меню («Обсидиановый Атлас»)
+	main_center_container = Control.new()
 	main_center_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(main_center_container)
 
+	# Анимированная золотая астролябия справа на стартовом экране
+	var title_astrolabe := ObsidianAtlasTheme.build_astrolabe_node(Vector2(0.73, 0.50), 235.0, 0.28)
+	main_center_container.add_child(title_astrolabe)
+
+	var title_watermark := Label.new()
+	title_watermark.text = "OBLIVION"
+	title_watermark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	title_watermark.offset_left = -560
+	title_watermark.offset_top = -120
+	title_watermark.offset_right = -64
+	title_watermark.offset_bottom = -32
+	title_watermark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	title_watermark.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	title_watermark.add_theme_font_size_override("font_size", 68)
+	title_watermark.add_theme_color_override("font_color", Color(0.92, 0.74, 0.34, 0.10))
+	title_watermark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main_center_container.add_child(title_watermark)
+
+	var main_margin := MarginContainer.new()
+	main_margin.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	main_margin.offset_left = 96
+	main_margin.offset_right = 560
+	main_margin.offset_top = 48
+	main_margin.offset_bottom = -48
+	main_center_container.add_child(main_margin)
+
 	var main_vbox := VBoxContainer.new()
 	main_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	main_vbox.add_theme_constant_override("separation", 22)
-	main_center_container.add_child(main_vbox)
-	
+	main_vbox.add_theme_constant_override("separation", 12)
+	main_margin.add_child(main_vbox)
+
+	var title_accent := ColorRect.new()
+	title_accent.custom_minimum_size = Vector2(88, 4)
+	title_accent.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	title_accent.color = ObsidianAtlasTheme.GOLD
+	main_vbox.add_child(title_accent)
+
+	var title_kicker := Label.new()
+	title_kicker.text = "ТАКТИЧЕСКАЯ RPG  •  ПОШАГОВАЯ ЭКСПЕДИЦИЯ"
+	title_kicker.add_theme_font_override("font", ObsidianAtlasTheme.get_font(false))
+	title_kicker.add_theme_font_size_override("font_size", 12)
+	title_kicker.add_theme_color_override("font_color", ObsidianAtlasTheme.GOLD)
+	main_vbox.add_child(title_kicker)
+
 	var title := Label.new()
-	title.text = "VOID OF OBLIVION"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 48)
-	title.add_theme_color_override("font_color", Color(0.85, 0.88, 1.0))
+	title.text = "VOID OF\nOBLIVION"
+	title.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	title.add_theme_font_size_override("font_size", 58)
+	title.add_theme_constant_override("line_spacing", -10)
+	title.add_theme_color_override("font_color", ObsidianAtlasTheme.TEXT_LIGHT)
 	main_vbox.add_child(title)
 
-	var btn_start := _create_custom_button("🎮 Начать игру", main_vbox, Vector2(450, 65), 20)
-	btn_start.pressed.connect(func(): _show_screen("hub"))
+	var title_gap := Control.new()
+	title_gap.custom_minimum_size = Vector2(0, 14)
+	main_vbox.add_child(title_gap)
 
-	var btn_load := _create_custom_button("📂 Загрузить сохранение", main_vbox, Vector2(450, 65), 20)
+	var btn_start := _create_custom_button("НАЧАТЬ ИГРУ", main_vbox, Vector2(420, 74), 22)
+	btn_start.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	btn_start.add_theme_color_override("font_color", Color(0.06, 0.05, 0.04))
+	btn_start.add_theme_color_override("font_hover_color", Color(0.06, 0.05, 0.04))
+	btn_start.add_theme_color_override("font_pressed_color", Color(0.06, 0.05, 0.04))
+	ObsidianAtlasTheme.style_primary_cta(btn_start, 0.07)
+	btn_start.pressed.connect(_start_game_with_loading_screen)
+
+	var btn_load := _create_custom_button("Загрузить сохранение", main_vbox, Vector2(420, 52), 16)
+	ObsidianAtlasTheme.style_editorial_row(btn_load, ObsidianAtlasTheme.GOLD, 0.06)
 	btn_load.pressed.connect(_on_load_pressed)
 
-	var btn_settings_main := _create_custom_button("⚙️ Настройки", main_vbox, Vector2(450, 65), 20)
+	var btn_settings_main := _create_custom_button("Настройки", main_vbox, Vector2(420, 52), 16)
+	ObsidianAtlasTheme.style_editorial_row(btn_settings_main, ObsidianAtlasTheme.ICE, 0.06)
 	btn_settings_main.pressed.connect(_show_settings_dialog)
 
-	var btn_reset := _create_custom_button("🔥 Сбросить прогресс", main_vbox, Vector2(450, 65), 20)
-	btn_reset.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
-	btn_reset.pressed.connect(_show_reset_confirmation_dialog)
-
-	var btn_admin := _create_custom_button("🛠 Админ-панель", main_vbox, Vector2(450, 65), 20)
+	var btn_admin := _create_custom_button("Админ-панель", main_vbox, Vector2(420, 52), 16)
+	ObsidianAtlasTheme.style_editorial_row(btn_admin, ObsidianAtlasTheme.VIOLET, 0.06)
 	btn_admin.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/team_setup/team_setup.tscn"))
+
+	var btn_2d_main := _create_custom_button("2Д Штаб Эмпирейцев (Тест)", main_vbox, Vector2(420, 52), 16)
+	ObsidianAtlasTheme.style_editorial_row(btn_2d_main, ObsidianAtlasTheme.GOLD, 0.06)
+	btn_2d_main.pressed.connect(func():
+		TeamConfig.battle_mode = "exploration_2d"
+		get_tree().change_scene_to_file("res://scenes/empyrean_hq_2d/empyrean_hq_2d.tscn")
+	)
+
+	var btn_reset := _create_custom_button("Сбросить прогресс", main_vbox, Vector2(420, 48), 14)
+	ObsidianAtlasTheme.style_editorial_row(btn_reset, ObsidianAtlasTheme.CRIMSON, 0.06)
+	btn_reset.add_theme_color_override("font_color", Color(1.0, 0.50, 0.52))
+	btn_reset.pressed.connect(_show_reset_confirmation_dialog)
 
 	# 2. Меню Стандартного режима (Hub)
 	standard_hub_margin = MarginContainer.new()
@@ -790,9 +1365,9 @@ func _build_ui() -> void:
 	hub_title_vbox.add_child(hub_title)
 
 	var hub_subtitle := Label.new()
-	hub_subtitle.text = "КОМАНДНЫЙ ЦЕНТР • ОПЕРАТИВНЫЙ ТЕРМИНАЛ"
+	hub_subtitle.text = "ОБСИДИАНОВЫЙ АТЛАС  •  КОМАНДНЫЙ ЦЕНТР"
 	hub_subtitle.add_theme_font_size_override("font_size", 11)
-	hub_subtitle.add_theme_color_override("font_color", Color(0.65, 0.72, 0.88))
+	hub_subtitle.add_theme_color_override("font_color", ObsidianAtlasTheme.GOLD)
 	hub_title_vbox.add_child(hub_subtitle)
 
 	var header_spacer := Control.new()
@@ -808,6 +1383,49 @@ func _build_ui() -> void:
 	coins_label = hub_coins_pill_label
 	hub_shine_pill_label = _create_currency_pill("✨", str(TeamConfig.shine), Color(0.4, 0.85, 1.0), currency_bar)
 	hub_shards_pill_label = _create_currency_pill("🔮", str(TeamConfig.relic_shards), Color(0.85, 0.55, 1.0), currency_bar)
+	hub_mnema_pill_label = _create_currency_pill("🪡", str(TeamConfig.mnema_threads), Color(0.35, 0.9, 0.95), currency_bar)
+
+	btn_dev_hub_currency = _create_action_pill_button("🛠 +Валюта", currency_bar, Vector2(125, 36))
+	btn_dev_hub_currency.visible = TeamConfig.dev_mode
+	btn_dev_hub_currency.pressed.connect(func():
+		DevModeUI.show_admin_currency_dialog(self, func():
+			_update_coins_display()
+			if shop_screen and shop_screen.visible:
+				_refresh_shop_ui()
+			if gacha_screen and gacha_screen.visible:
+				_refresh_gacha_ui()
+		)
+	)
+
+	btn_header_events = _create_action_pill_button("📜 События", currency_bar, Vector2(130, 36))
+	btn_header_events.visible = TeamConfig.menu_tutorial_completed
+	btn_header_events.disabled = not TeamConfig.menu_tutorial_completed
+	btn_header_events.pressed.connect(func():
+		if not TeamConfig.menu_tutorial_completed:
+			return
+		_refresh_events_screen()
+		_show_screen("events")
+	)
+
+	btn_header_training = _create_action_pill_button("💡 Помощь", currency_bar, Vector2(130, 36))
+	btn_header_training.visible = TeamConfig.menu_tutorial_completed
+	btn_header_training.disabled = not TeamConfig.menu_tutorial_completed
+	btn_header_training.pressed.connect(func():
+		if not TeamConfig.menu_tutorial_completed:
+			return
+		_open_help_screen(help_current_tab)
+	)
+
+	btn_header_2d = _create_action_pill_button("🏛 2Д", currency_bar, Vector2(90, 36))
+	btn_header_2d.visible = TeamConfig.menu_tutorial_completed
+	btn_header_2d.disabled = not TeamConfig.menu_tutorial_completed
+	btn_header_2d.pressed.connect(func():
+		if not TeamConfig.menu_tutorial_completed:
+			notification_label.text = "🔒 2D Режим откроется после завершения обучения в меню!"
+			return
+		TeamConfig.battle_mode = "exploration_2d"
+		get_tree().change_scene_to_file("res://scenes/empyrean_hq_2d/empyrean_hq_2d.tscn")
+	)
 
 	# Разделитель
 	var div := HSeparator.new()
@@ -823,15 +1441,20 @@ func _build_ui() -> void:
 	content_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hub_main_vbox.add_child(content_hbox)
 
-	# Сетка квадратных кнопок-карточек (3 колонки)
-	var hub_grid := GridContainer.new()
-	hub_grid.columns = 3
-	hub_grid.add_theme_constant_override("h_separation", 14)
-	hub_grid.add_theme_constant_override("v_separation", 12)
+	# Левая editorial-колонка навигации («Обсидиановое Затмение»)
+	var hub_grid := VBoxContainer.new()
+	hub_grid.custom_minimum_size = Vector2(376, 0)
+	hub_grid.add_theme_constant_override("separation", 6)
+	hub_grid.alignment = BoxContainer.ALIGNMENT_CENTER
 	content_hbox.add_child(hub_grid)
 
-	# 1. Уровни
-	btn_menu_levels = _create_hub_card("levels", "🗺", "УРОВНИ", "Экспедиции & Испытания", hub_grid)
+	# 1. Уровни (главная золотая CTA)
+	btn_menu_levels = _create_hub_card("levels", "🗺", "УРОВНИ", "Экспедиции & Испытания", hub_grid, Vector2(376, 72))
+	ObsidianAtlasTheme.style_primary_cta(btn_menu_levels, 0.06)
+	var _lvl_t: Label = btn_menu_levels.get_meta("card_title_lbl", null)
+	var _lvl_s: Label = btn_menu_levels.get_meta("card_sub_lbl", null)
+	if _lvl_t: _lvl_t.add_theme_color_override("font_color", Color(0.06, 0.05, 0.04))
+	if _lvl_s: _lvl_s.add_theme_color_override("font_color", Color(0.20, 0.15, 0.06))
 	btn_menu_levels.pressed.connect(func():
 		_show_screen("levels")
 		if is_menu_tutorial and menu_tut_step == 1:
@@ -889,6 +1512,7 @@ func _build_ui() -> void:
 	# 7. База данных
 	btn_menu_db = _create_hub_card("db", "📚", "БАЗА ДАННЫХ", "Энциклопедия & Советы", hub_grid)
 	btn_menu_db.pressed.connect(func():
+		_db_return_to_gacha_banner_id = ""
 		_refresh_database_screen()
 		_show_screen("database")
 		if is_menu_tutorial and (menu_tut_step == 9 or menu_tut_step == 11):
@@ -898,20 +1522,49 @@ func _build_ui() -> void:
 	# 8. Зал воспоминаний (Memory Hall)
 	btn_menu_memory_hall = _create_hub_memory_hall_card(hub_grid)
 	btn_menu_memory_hall.pressed.connect(func():
+		if not TeamConfig.is_memory_hall_unlocked():
+			notification_label.text = "🔒 Зал воспоминаний откроется на 15-м уровне освоения! (Текущий уровень: %d)" % TeamConfig.current_level_progress
+			return
 		_refresh_memory_hall_screen()
 		_show_screen("memory_hall")
 	)
 
-	# Правая инфо-панель (Обзор отряда и профиля)
+	# 9. Журнал событий (Events Log)
+	btn_menu_events = _create_hub_card("events", "📜", "ЖУРНАЛ СОБЫТИЙ", "Приветствие Благой луны!", hub_grid)
+	btn_menu_events.pressed.connect(func():
+		if not TeamConfig.menu_tutorial_completed:
+			return
+		_refresh_events_screen()
+		_show_screen("events")
+	)
+
+	# 10. Меню Помощи (Help & Squad Training)
+	btn_menu_training = _create_hub_card("help", "💡", "ПОМОЩЬ", "Обучение & Отряды", hub_grid)
+	btn_menu_training.pressed.connect(func():
+		if not TeamConfig.menu_tutorial_completed or not TeamConfig.is_squad_training_unlocked():
+			notification_label.text = "🔒 Раздел «Обучение & Отряды» откроется на 5-м уровне освоения!"
+			return
+		_open_help_screen(help_current_tab)
+	)
+
+	# 11. 2D Режим исследования (Временная кнопка для теста)
+	btn_menu_2d = _create_hub_card("2d", "🏛", "2Д ШТАБ", "Штаб-квартира Эмпирейцев", hub_grid)
+	btn_menu_2d.pressed.connect(func():
+		if not TeamConfig.menu_tutorial_completed:
+			notification_label.text = "🔒 2D Режим откроется после завершения обучения в меню!"
+			return
+		TeamConfig.battle_mode = "exploration_2d"
+		get_tree().change_scene_to_file("res://scenes/empyrean_hq_2d/empyrean_hq_2d.tscn")
+	)
+
+	# Правая витрина: 4 высокие карточки активного отряда («Звёздный Атлас»)
 	hub_overview_panel = PanelContainer.new()
-	hub_overview_panel.custom_minimum_size = Vector2(480, 410)
 	hub_overview_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hub_overview_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hub_overview_panel.set_meta("obsidian_skip", true)
 	var op_sb := StyleBoxFlat.new()
-	op_sb.bg_color = Color(0.08, 0.10, 0.15, 0.85)
-	op_sb.border_color = Color(0.25, 0.35, 0.52, 0.60)
-	op_sb.set_border_width_all(2)
-	op_sb.set_corner_radius_all(14)
-	op_sb.set_content_margin_all(18)
+	op_sb.bg_color = Color(0, 0, 0, 0)
+	op_sb.set_content_margin_all(6)
 	hub_overview_panel.add_theme_stylebox_override("panel", op_sb)
 	content_hbox.add_child(hub_overview_panel)
 
@@ -956,8 +1609,163 @@ func _build_ui() -> void:
 	_build_relic_farming_screen()
 	_build_memory_hall_screen()
 	_build_memory_hall_team_setup_screen()
+	_build_pure_fiction_team_setup_screen()
+	_build_events_screen()
+	_build_krasnodar_memory_screen()
+	_build_training_screen()
 
-func _create_hub_card(btn_id: String, icon_text: String, title_text: String, subtitle_text: String, parent: Control, min_size: Vector2 = Vector2(230, 126)) -> Button:
+	# Полноценная обсидианово-золотая вёрстка, отступы и заголовки всех экранов
+	ObsidianScreenStyler.apply_all_screen_layouts(
+		levels_screen, relic_farming_screen, gacha_screen, inventory_screen,
+		shop_screen, database_screen, characters_screen, memory_hall_screen,
+		events_screen, help_screen
+	)
+	for _extra_scr in [memory_hall_team_setup_screen, pure_fiction_team_setup_screen, level_team_setup_screen, krasnodar_memory_screen, training_screen]:
+		if _extra_scr != null and is_instance_valid(_extra_scr):
+			ObsidianScreenStyler.apply_screen_margins(_extra_scr, 44.0, 44.0, 18.0, 18.0)
+			ObsidianAtlasTheme.harmonize_subtree(_extra_scr)
+
+	# Полноценные авторские экраны «Обсидиановый Атлас» (связаны с реальной логикой игры!)
+	_oa_gacha_view = ObsidianGachaView.new()
+	_oa_gacha_view.visible = false
+	_oa_gacha_view.back_requested.connect(func(): _show_screen("hub"))
+	_oa_gacha_view.schedule_requested.connect(func(): _show_banner_schedule_modal())
+	_oa_gacha_view.pull_requested.connect(func(count: int, banner_id: String):
+		active_banner_idx = _find_banner_index_in_BANNERS(banner_id)
+		if banner_select_option and is_instance_valid(banner_select_option):
+			banner_select_option.select(active_banner_idx)
+		_execute_gacha_pulls(count)
+	)
+	_oa_gacha_view.info_requested.connect(func(banner_id: String, is_weapon: bool):
+		_db_return_to_gacha_banner_id = banner_id
+		_show_screen("database")
+		if _oa_db_view and is_instance_valid(_oa_db_view):
+			_oa_db_view.call("open_entry", "cones" if is_weapon else "characters", banner_id)
+	)
+	_oa_gacha_view.dev_grant_requested.connect(func(banner_id: String):
+		active_banner_idx = _find_banner_index_in_BANNERS(banner_id)
+		if banner_select_option and is_instance_valid(banner_select_option):
+			banner_select_option.select(active_banner_idx)
+		_on_dev_grant_banner_char_pressed()
+	)
+	add_child(_oa_gacha_view)
+
+	_oa_relics_view = ObsidianRelicsView.new()
+	_oa_relics_view.visible = false
+	_oa_relics_view.back_requested.connect(func():
+		_show_screen("hub")
+		if is_menu_tutorial and menu_tut_step == 202:
+			_run_menu_tut_step(203)
+	)
+	_oa_relics_view.battle_requested.connect(func(dungeon_id: String):
+		if is_menu_tutorial and menu_tut_step == 201:
+			TeamConfig.set_meta("tutorial_dungeon_academy", true)
+		_open_dungeon_team_setup(dungeon_id)
+	)
+	_oa_relics_view.instant_clear_requested.connect(func(dungeon_id: String, category: String):
+		var drops: Array[Dictionary] = []
+		if is_menu_tutorial and menu_tut_step == 201 and (dungeon_id == "dungeon_academy" or dungeon_id == "academy"):
+			drops = RelicSystem.generate_tutorial_drops()
+			TeamConfig.add_relic_shards(30)
+		else:
+			drops = RelicSystem.generate_dungeon_drops(dungeon_id, TeamConfig.current_level_progress)
+		for r in drops:
+			TeamConfig.add_relic(r)
+		if category == "planar":
+			TeamConfig.record_event_progress("planar_clears", 1)
+		else:
+			TeamConfig.record_event_progress("cavern_clears", 1)
+		TeamConfig.record_daily_quest_progress(DailyQuestManager.TASK_DUNGEONS, 1)
+		TeamConfig.save_game(false)
+		var d_info := RelicSystem.get_dungeon_info(dungeon_id)
+		_show_dungeon_rewards_popup(drops, "Добыча: " + str(d_info.get("name", dungeon_id)))
+		_update_coins_display()
+		if _oa_inv_view and is_instance_valid(_oa_inv_view):
+			_oa_inv_view.refresh()
+	)
+	add_child(_oa_relics_view)
+
+	_oa_inv_view = ObsidianInventoryView.new()
+	_oa_inv_view.visible = false
+	_oa_inv_view.back_requested.connect(func():
+		_show_screen("hub")
+		if is_menu_tutorial and (menu_tut_step == 10 or menu_tut_step == 14 or menu_tut_step == 103):
+			_run_menu_tut_step(15)
+	)
+	_oa_inv_view.tab_changed.connect(func(tab_id: String):
+		if tab_id == "relics" and is_menu_tutorial and menu_tut_step == 12:
+			_run_menu_tut_step(13)
+	)
+	_oa_inv_view.open_character_build.connect(func(char_id: String):
+		_char_current_tab = 0
+		selected_char_for_build = char_id
+		_refresh_characters_screen()
+		_switch_char_section(0)
+		_show_screen("characters")
+	)
+	_oa_inv_view.eidolon_modal_requested.connect(func(char_id: String):
+		_show_eidolon_details_modal(char_id)
+	)
+	_oa_inv_view.cone_modal_requested.connect(func(cone_id: String):
+		_show_light_cone_details_modal(cone_id)
+	)
+	_oa_inv_view.upgrade_relic_requested.connect(func(relic: Dictionary):
+		_show_relic_upgrade_modal(relic)
+	)
+	_oa_inv_view.relics_salvaged.connect(func(count: int, shards_gained: int):
+		_update_coins_display()
+		if notification_label and is_instance_valid(notification_label):
+			notification_label.text = "✓ Разобрано реликвий: %d  (+%d осколков)" % [count, shards_gained]
+		if is_menu_tutorial and menu_tut_step == 13:
+			_run_menu_tut_step(14)
+	)
+	add_child(_oa_inv_view)
+
+	_oa_shop_view = ObsidianShopView.new()
+	_oa_shop_view.visible = false
+	_oa_shop_view.setup_prices(SHOP_PRICES)
+	_oa_shop_view.back_requested.connect(func():
+		_show_screen("hub")
+		if is_menu_tutorial and menu_tut_step == 17:
+			_run_menu_tut_step(18)
+	)
+	_oa_shop_view.buy_character_requested.connect(func(char_id: String, price: int):
+		_buy_character(char_id, price)
+		_update_coins_display()
+		if _oa_shop_view and is_instance_valid(_oa_shop_view):
+			_oa_shop_view.refresh()
+	)
+	_oa_shop_view.currency_changed.connect(func(): _update_coins_display())
+	_oa_shop_view.mnema_save_scheduled.connect(func(): _schedule_mnema_shop_save())
+	add_child(_oa_shop_view)
+
+	_oa_db_view = ObsidianDatabaseView.new()
+	_oa_db_view.visible = false
+	_oa_db_view.setup_providers(
+		func(char_id: String) -> String:
+			var dummy := _create_dummy_unit_for_db(char_id)
+			var res := BattleInfoProvider.get_skills_text(dummy) if dummy != null else "[color=gray]Информация об умениях формируется...[/color]"
+			var memo_txt := BattleInfoProvider.get_owner_memosprite_skills_text(char_id)
+			if memo_txt != "":
+				res += "\n\n──────────────\n\n" + memo_txt
+			return res,
+		func(char_id: String, category: String) -> String:
+			return _get_db_recommendation(char_id, category)
+	)
+	_oa_db_view.back_requested.connect(func():
+		if _db_return_to_gacha_banner_id != "":
+			var ret_id := _db_return_to_gacha_banner_id
+			_db_return_to_gacha_banner_id = ""
+			_target_gacha_banner_id = ret_id
+			_show_screen("gacha")
+			return
+		_show_screen("hub")
+		if is_menu_tutorial and (menu_tut_step == 10 or menu_tut_step == 12):
+			_run_menu_tut_step(11)
+	)
+	add_child(_oa_db_view)
+
+func _create_hub_card(btn_id: String, icon_text: String, title_text: String, subtitle_text: String, parent: Control, min_size: Vector2 = Vector2(376, 50)) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = min_size
 	btn.text = title_text
@@ -967,68 +1775,59 @@ func _create_hub_card(btn_id: String, icon_text: String, title_text: String, sub
 	btn.add_theme_color_override("font_pressed_color", Color(0, 0, 0, 0))
 	btn.add_theme_color_override("font_disabled_color", Color(0, 0, 0, 0))
 
-	var sb_normal := StyleBoxFlat.new()
-	sb_normal.bg_color = Color(0.09, 0.11, 0.17, 0.90)
-	sb_normal.border_color = Color(0.22, 0.28, 0.42, 0.75)
-	sb_normal.set_border_width_all(2)
-	sb_normal.set_corner_radius_all(14)
-	btn.add_theme_stylebox_override("normal", sb_normal)
+	var accent: Color = ObsidianAtlasTheme.GOLD
+	if btn_id in ["relics", "db"]: accent = ObsidianAtlasTheme.VIOLET
+	elif btn_id in ["inv", "shop", "2d"]: accent = ObsidianAtlasTheme.ICE
+	elif btn_id == "events": accent = ObsidianAtlasTheme.CRIMSON
+	ObsidianAtlasTheme.style_editorial_row(btn, accent, 0.06)
 
-	var sb_hover := StyleBoxFlat.new()
-	sb_hover.bg_color = Color(0.14, 0.18, 0.28, 0.95)
-	sb_hover.border_color = Color(0.95, 0.75, 0.25, 0.95)
-	sb_hover.set_border_width_all(2)
-	sb_hover.set_corner_radius_all(14)
-	sb_hover.shadow_color = Color(0.95, 0.75, 0.25, 0.22)
-	sb_hover.shadow_size = 8
-	btn.add_theme_stylebox_override("hover", sb_hover)
-
-	var sb_pressed := StyleBoxFlat.new()
-	sb_pressed.bg_color = Color(0.07, 0.09, 0.14, 0.98)
-	sb_pressed.border_color = Color(1.0, 0.85, 0.40, 1.0)
-	sb_pressed.set_border_width_all(2)
-	sb_pressed.set_corner_radius_all(14)
-	btn.add_theme_stylebox_override("pressed", sb_pressed)
-
-	var sb_disabled := StyleBoxFlat.new()
-	sb_disabled.bg_color = Color(0.03, 0.04, 0.06, 0.95)
-	sb_disabled.border_color = Color(0.10, 0.12, 0.16, 0.40)
-	sb_disabled.set_border_width_all(1)
-	sb_disabled.set_corner_radius_all(14)
-	btn.add_theme_stylebox_override("disabled", sb_disabled)
-
-	var content := VBoxContainer.new()
+	var content := MarginContainer.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 3)
+	content.add_theme_constant_override("margin_left", 16)
+	content.add_theme_constant_override("margin_right", 16)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(content)
 	btn.set_meta("card_content_node", content)
 
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 12)
+	hb.alignment = BoxContainer.ALIGNMENT_BEGIN
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(hb)
+
 	var icon_lbl := Label.new()
 	icon_lbl.text = icon_text
+	icon_lbl.custom_minimum_size = Vector2(28, 0)
 	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	icon_lbl.add_theme_font_size_override("font_size", 28)
+	icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	icon_lbl.add_theme_font_size_override("font_size", 19)
 	icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(icon_lbl)
+	hb.add_child(icon_lbl)
 	btn.set_meta("card_icon_lbl", icon_lbl)
+
+	var tvb := VBoxContainer.new()
+	tvb.alignment = BoxContainer.ALIGNMENT_CENTER
+	tvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tvb.add_theme_constant_override("separation", 0)
+	tvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(tvb)
 
 	var title_lbl := Label.new()
 	title_lbl.text = title_text
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 16)
-	title_lbl.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0))
+	title_lbl.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	title_lbl.add_theme_font_size_override("font_size", 14)
+	title_lbl.add_theme_color_override("font_color", ObsidianAtlasTheme.TEXT_LIGHT)
 	title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(title_lbl)
+	tvb.add_child(title_lbl)
 	btn.set_meta("card_title_lbl", title_lbl)
 
 	var sub_lbl := Label.new()
 	sub_lbl.text = subtitle_text
-	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_size_override("font_size", 11)
-	sub_lbl.add_theme_color_override("font_color", Color(0.55, 0.62, 0.72))
+	sub_lbl.add_theme_font_override("font", ObsidianAtlasTheme.get_font(false))
+	sub_lbl.add_theme_font_size_override("font_size", 10)
+	sub_lbl.add_theme_color_override("font_color", ObsidianAtlasTheme.TEXT_MUTED)
 	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(sub_lbl)
+	tvb.add_child(sub_lbl)
 	btn.set_meta("card_sub_lbl", sub_lbl)
 
 	parent.add_child(btn)
@@ -1045,10 +1844,10 @@ func _set_hub_card_disabled(btn: Button, is_disabled: bool) -> void:
 func _create_currency_pill(icon: String, initial_val: String, text_color: Color, parent: Control) -> Label:
 	var pill := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.10, 0.16, 0.85)
-	sb.border_color = text_color * 0.7
+	sb.bg_color = Color(0.062, 0.068, 0.098, 0.88)
+	sb.border_color = Color(text_color.r, text_color.g, text_color.b, 0.45)
 	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(10)
+	sb.set_corner_radius_all(16)
 	sb.set_content_margin_all(5)
 	sb.content_margin_left = 12
 	sb.content_margin_right = 14
@@ -1079,10 +1878,10 @@ func _create_action_pill_button(text: String, parent: Control, min_size: Vector2
 	btn.add_theme_font_size_override("font_size", 15)
 	
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.12, 0.15, 0.22, 0.90)
-	sb.border_color = Color(0.30, 0.40, 0.58, 0.70)
+	sb.bg_color = Color(0.068, 0.074, 0.105, 0.82)
+	sb.border_color = Color(0.92, 0.74, 0.34, 0.32)
 	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(10)
+	sb.set_corner_radius_all(8)
 	btn.add_theme_stylebox_override("normal", sb)
 
 	var sb_h := StyleBoxFlat.new()
@@ -1101,41 +1900,29 @@ func _build_hub_overview_content() -> void:
 	for c in hub_overview_panel.get_children():
 		c.queue_free()
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	hub_overview_panel.add_child(vbox)
-
-	var top_hdr := Label.new()
-	top_hdr.text = "⚔ ТЕКУЩИЙ ОТРЯД"
-	top_hdr.add_theme_font_size_override("font_size", 18)
-	top_hdr.add_theme_color_override("font_color", Color(0.95, 0.85, 0.4))
-	vbox.add_child(top_hdr)
-
-	hub_overview_team_vbox = HBoxContainer.new()
-	hub_overview_team_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hub_overview_team_vbox.add_theme_constant_override("separation", 10)
-	vbox.add_child(hub_overview_team_vbox)
-
-	var div2 := HSeparator.new()
-	var div2_sb := StyleBoxLine.new()
-	div2_sb.color = Color(0.25, 0.35, 0.55, 0.30)
-	div2.add_theme_stylebox_override("separator", div2_sb)
-	vbox.add_child(div2)
-
-	var prog_hdr := Label.new()
-	prog_hdr.text = "🏆 ПРОГРЕСС ЭКСПЕДИЦИЙ"
-	prog_hdr.add_theme_font_size_override("font_size", 16)
-	prog_hdr.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
-	vbox.add_child(prog_hdr)
-
-	hub_overview_progress_lbl = Label.new()
-	hub_overview_progress_lbl.add_theme_font_size_override("font_size", 14)
-	hub_overview_progress_lbl.add_theme_color_override("font_color", Color(0.8, 0.85, 0.95))
-	vbox.add_child(hub_overview_progress_lbl)
-
+	hub_squad_showcase = ObsidianSquadShowcase.new()
+	hub_squad_showcase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hub_squad_showcase.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hub_squad_showcase.hero_clicked.connect(func(char_id: String):
+		_char_current_tab = 0
+		if char_id != "" and char_id in TeamConfig.unlocked_characters:
+			selected_char_for_build = char_id
+		_refresh_characters_screen()
+		_switch_char_section(0)
+		_show_screen("characters")
+	)
+	hub_overview_panel.add_child(hub_squad_showcase)
+	hub_overview_panel.resized.connect(func():
+		if hub_squad_showcase and is_instance_valid(hub_squad_showcase):
+			hub_squad_showcase.refresh()
+	)
 	_refresh_hub_overview()
 
 func _refresh_hub_overview() -> void:
+	if hub_squad_showcase and is_instance_valid(hub_squad_showcase):
+		var prog_txt := "Уровень %d / 100  •  Пройдено %d  •  Реликвий: %d"
+		hub_squad_showcase.set_progress_text(prog_txt % [TeamConfig.current_level_progress, TeamConfig.completed_levels.size(), TeamConfig.relic_inventory.size()])
+		hub_squad_showcase.refresh()
 	if not hub_overview_team_vbox:
 		return
 	for c in hub_overview_team_vbox.get_children():
@@ -1275,27 +2062,110 @@ func _create_custom_button(text: String, parent: Control, min_size: Vector2, fon
 func _show_screen(screen_name: String) -> void:
 	main_center_container.visible = (screen_name == "main")
 	standard_hub_margin.visible = (screen_name == "hub")
-	shop_screen.visible = (screen_name == "shop")
-	inventory_screen.visible = (screen_name == "inventory")
+	var _fade_map := {
+		"hub": standard_hub_margin, "shop": shop_screen, "inventory": inventory_screen,
+		"levels": levels_screen, "characters": characters_screen, "database": database_screen, "db": database_screen,
+		"gacha": gacha_screen, "relic_farming": relic_farming_screen, "memory_hall": memory_hall_screen,
+		"events": events_screen, "help": help_screen, "training": training_screen,
+	}
+	var _fade_target: Control = _fade_map.get(screen_name, null)
+	if _fade_target != null and is_instance_valid(_fade_target):
+		ObsidianScreenStyler.animate_screen_in(_fade_target)
+	var _use_oa_gacha: bool = (_oa_gacha_view != null and is_instance_valid(_oa_gacha_view))
+	var _use_oa_relics: bool = (_oa_relics_view != null and is_instance_valid(_oa_relics_view))
+	var _use_oa_inv: bool = (_oa_inv_view != null and is_instance_valid(_oa_inv_view))
+	var _use_oa_shop: bool = (_oa_shop_view != null and is_instance_valid(_oa_shop_view))
+	var _use_oa_db: bool = (_oa_db_view != null and is_instance_valid(_oa_db_view))
+
+	if _oa_gacha_view and is_instance_valid(_oa_gacha_view):
+		_oa_gacha_view.visible = (screen_name == "gacha" and _use_oa_gacha)
+		if _oa_gacha_view.visible:
+			_oa_gacha_view.refresh_from_game(get_current_gacha_banners(), _target_gacha_banner_id)
+			ObsidianScreenStyler.animate_screen_in(_oa_gacha_view)
+	if _oa_relics_view and is_instance_valid(_oa_relics_view):
+		_oa_relics_view.visible = (screen_name == "relic_farming" and _use_oa_relics)
+		if _oa_relics_view.visible:
+			_oa_relics_view.refresh(relic_farming_category)
+			ObsidianScreenStyler.animate_screen_in(_oa_relics_view)
+			if is_menu_tutorial and _oa_relics_view.get("academy_instant_btn") != null:
+				tut_academy_instant_btn = _oa_relics_view.get("academy_instant_btn")
+	if _oa_inv_view and is_instance_valid(_oa_inv_view):
+		_oa_inv_view.visible = (screen_name == "inventory" and _use_oa_inv)
+		if _oa_inv_view.visible:
+			_oa_inv_view.refresh()
+			ObsidianScreenStyler.animate_screen_in(_oa_inv_view)
+	if _oa_shop_view and is_instance_valid(_oa_shop_view):
+		_oa_shop_view.visible = (screen_name == "shop" and _use_oa_shop)
+		if _oa_shop_view.visible:
+			_oa_shop_view.refresh()
+			ObsidianScreenStyler.animate_screen_in(_oa_shop_view)
+	if _oa_db_view and is_instance_valid(_oa_db_view):
+		_oa_db_view.visible = ((screen_name == "database" or screen_name == "db") and _use_oa_db)
+		if _oa_db_view.visible:
+			_oa_db_view.refresh()
+			ObsidianScreenStyler.animate_screen_in(_oa_db_view)
+
+	shop_screen.visible = (screen_name == "shop" and not _use_oa_shop)
+	inventory_screen.visible = (screen_name == "inventory" and not _use_oa_inv)
 	levels_screen.visible = (screen_name == "levels")
+	if screen_name == "levels" and btn_dev_admin_skip and is_instance_valid(btn_dev_admin_skip):
+		btn_dev_admin_skip.visible = TeamConfig.dev_mode
+	if btn_dev_hub_currency and is_instance_valid(btn_dev_hub_currency):
+		btn_dev_hub_currency.visible = TeamConfig.dev_mode
+	if btn_dev_shop_currency and is_instance_valid(btn_dev_shop_currency):
+		btn_dev_shop_currency.visible = TeamConfig.dev_mode
 	characters_screen.visible = (screen_name == "characters")
-	database_screen.visible = (screen_name == "database")
-	gacha_screen.visible = (screen_name == "gacha")
+	database_screen.visible = ((screen_name == "database" or screen_name == "db") and not _use_oa_db)
+	gacha_screen.visible = (screen_name == "gacha" and not _use_oa_gacha)
 	level_team_setup_screen.visible = (screen_name == "level_team_setup")
 	if relic_farming_screen:
-		relic_farming_screen.visible = (screen_name == "relic_farming")
+		relic_farming_screen.visible = (screen_name == "relic_farming" and not _use_oa_relics)
 	if memory_hall_screen:
 		memory_hall_screen.visible = (screen_name == "memory_hall")
 	if memory_hall_team_setup_screen:
 		memory_hall_team_setup_screen.visible = (screen_name == "memory_hall_team_setup")
+	if pure_fiction_team_setup_screen:
+		pure_fiction_team_setup_screen.visible = (screen_name == "pure_fiction_team_setup")
+	if events_screen:
+		events_screen.visible = (screen_name == "events")
+		if screen_name == "events":
+			_refresh_events_screen()
+			call_deferred("_obsidian_polish_node", events_screen)
+	if help_screen:
+		help_screen.visible = (screen_name == "help" or screen_name == "training")
+		if help_screen.visible:
+			_refresh_help_screen()
+	elif training_screen:
+		training_screen.visible = (screen_name == "training")
+		if screen_name == "training":
+			_refresh_training_screen()
+	if krasnodar_memory_screen:
+		krasnodar_memory_screen.visible = (screen_name == "krasnodar_memory_game")
 	
+	if screen_name == "inventory":
+		call_deferred("_obsidian_polish_node", inventory_screen)
+		if _inv_relics_dirty and inv_relics_container and inv_relics_container.visible:
+			_inv_relics_dirty = false
+			_refresh_inventory_relics()
+
+	if screen_name == "characters":
+		_refresh_characters_screen()
+
 	if screen_name == "gacha":
-		active_banner_idx = 0
-		if banner_select_option:
-			banner_select_option.select(0)
+		call_deferred("_obsidian_polish_node", gacha_screen)
+		if _target_gacha_banner_id != "":
+			active_banner_idx = _find_banner_index_in_BANNERS(_target_gacha_banner_id)
+			_target_gacha_banner_id = ""
+		else:
+			_select_first_banner_in_tab()
+		if banner_select_option and is_instance_valid(banner_select_option):
+			banner_select_option.select(active_banner_idx)
 		_refresh_gacha_ui()
 
 	if screen_name == "hub":
+		_refresh_hub_overview()
+		_refresh_events_badge()
+		_refresh_training_badge()
 		_refresh_memory_hall_card()
 		if btn_menu_relics:
 			var title_lbl: Label = btn_menu_relics.get_meta("card_title_lbl", null)
@@ -1314,6 +2184,61 @@ func _show_screen(screen_name: String) -> void:
 				if sub_lbl: sub_lbl.text = "Пещеры коррозии & Планары"
 				if not is_menu_tutorial:
 					_set_hub_card_disabled(btn_menu_relics, false)
+		if btn_menu_events:
+			var ev_title_lbl: Label = btn_menu_events.get_meta("card_title_lbl", null)
+			var ev_icon_lbl: Label = btn_menu_events.get_meta("card_icon_lbl", null)
+			var ev_sub_lbl: Label = btn_menu_events.get_meta("card_sub_lbl", null)
+			if not TeamConfig.menu_tutorial_completed:
+				_set_hub_card_disabled(btn_menu_events, true)
+				btn_menu_events.text = "🔒 Журнал событий (после обучения)"
+				if ev_title_lbl: ev_title_lbl.text = "ЖУРНАЛ СОБЫТИЙ"
+				if ev_icon_lbl: ev_icon_lbl.text = "🔒"
+				if ev_sub_lbl: ev_sub_lbl.text = "Откроется после обучения"
+			else:
+				btn_menu_events.text = "📜 Журнал событий"
+				if ev_title_lbl: ev_title_lbl.text = "ЖУРНАЛ СОБЫТИЙ"
+				if ev_icon_lbl: ev_icon_lbl.text = "📜"
+				if not is_menu_tutorial and TeamConfig.menu_tutorial_completed:
+					_set_hub_card_disabled(btn_menu_events, false)
+				_refresh_events_badge()
+		if btn_menu_training:
+			var tr_title_lbl: Label = btn_menu_training.get_meta("card_title_lbl", null)
+			var tr_icon_lbl: Label = btn_menu_training.get_meta("card_icon_lbl", null)
+			var tr_sub_lbl: Label = btn_menu_training.get_meta("card_sub_lbl", null)
+			if not TeamConfig.menu_tutorial_completed or not TeamConfig.is_squad_training_unlocked():
+				_set_hub_card_disabled(btn_menu_training, true)
+				btn_menu_training.text = "🔒 Помощь (с 5 ур.)"
+				if tr_title_lbl: tr_title_lbl.text = "ПОМОЩЬ"
+				if tr_icon_lbl: tr_icon_lbl.text = "🔒"
+				if tr_sub_lbl: tr_sub_lbl.text = "Откроется с 5 уровня"
+			else:
+				btn_menu_training.text = "💡 Помощь"
+				if tr_title_lbl: tr_title_lbl.text = "ПОМОЩЬ"
+				if tr_icon_lbl: tr_icon_lbl.text = "💡"
+				if tr_sub_lbl: tr_sub_lbl.text = "Обучение & Отряды"
+				if not is_menu_tutorial and TeamConfig.menu_tutorial_completed:
+					_set_hub_card_disabled(btn_menu_training, false)
+				_refresh_training_badge()
+		if btn_menu_2d:
+			var d2_title_lbl: Label = btn_menu_2d.get_meta("card_title_lbl", null)
+			var d2_icon_lbl: Label = btn_menu_2d.get_meta("card_icon_lbl", null)
+			var d2_sub_lbl: Label = btn_menu_2d.get_meta("card_sub_lbl", null)
+			if not TeamConfig.menu_tutorial_completed:
+				_set_hub_card_disabled(btn_menu_2d, true)
+				btn_menu_2d.text = "🔒 2Д Штаб (после обучения)"
+				if d2_title_lbl: d2_title_lbl.text = "2Д ШТАБ"
+				if d2_icon_lbl: d2_icon_lbl.text = "🔒"
+				if d2_sub_lbl: d2_sub_lbl.text = "Откроется после обучения"
+			else:
+				btn_menu_2d.text = "🏛 2Д Штаб"
+				if d2_title_lbl: d2_title_lbl.text = "2Д ШТАБ"
+				if d2_icon_lbl: d2_icon_lbl.text = "🏛"
+				if d2_sub_lbl: d2_sub_lbl.text = "Штаб-квартира Эмпирейцев"
+				if not is_menu_tutorial and TeamConfig.menu_tutorial_completed:
+					_set_hub_card_disabled(btn_menu_2d, false)
+		if btn_header_2d and is_instance_valid(btn_header_2d):
+			btn_header_2d.visible = TeamConfig.menu_tutorial_completed
+			btn_header_2d.disabled = not TeamConfig.menu_tutorial_completed
 		if hub_overview_panel:
 			hub_overview_panel.visible = not is_menu_tutorial
 			if not is_menu_tutorial:
@@ -1328,32 +2253,243 @@ func _show_screen(screen_name: String) -> void:
 			_set_hub_card_disabled(btn_menu_levels, false)
 	_update_coins_display()
 	
-	# Управление фоновой музыкой меню: играет во всех разделах после "Начать игру", отключается на титульном экране ("main")
+	# Управление фоновой музыкой меню:
+	# На титульном экране ("main") играет Silent Gambit.
+	# Во всех внутренних экранах игры (hub, levels, shop, inventory и т.д.) играет Spellbound Dreamscape.
 	if screen_name == "main":
-		_stop_menu_bgm()
+		_play_menu_track(BGM_TITLE_PATH)
 	else:
-		_play_menu_bgm()
+		_play_menu_track(BGM_INTERNAL_PATH)
 
-func _setup_menu_bgm() -> void:
+const BGM_TITLE_PATH: String = "res://assets/audio/silent_gambit.mp3"
+const BGM_INTERNAL_PATH: String = "res://assets/audio/spellbound_dreamscape.mp3"
+var _current_menu_bgm: String = ""
+
+const GAMEPLAY_FACTS: Array[String] = [
+	"Стойкость и Пробитие: Истощение белой шкалы стойкости прерывает действия врага, задерживает его ход и наносит базовый урон пробития выбранной стихии.",
+	"Суперпробитие: Атаки по противнику с уже пробитой стойкостью наносят сокрушительный Суперпробивающий урон, масштабируемый от Эффекта пробития.",
+	"Духи Памяти: Некоторые герои Пути Памяти призывают Духов Памяти. Они действуют на шкале ходов как самостоятельные боевые единицы со своей скоростью.",
+	"Стихии и Слабости: Атаки стихией, к которой у врага нет уязвимости, не снижают его стойкость, если способность не игнорирует типы уязвимостей.",
+	"Мгновенный Ультимейт: Сверхспособность можно активировать в любой момент времени вне зависимости от текущего хода на шкале действий!",
+	"Индекс Действия (AV): Чем выше скорость персонажа, тем меньше очков базового действия (ИД) требуется для наступления следующего хода.",
+	"Световые конусы: Экипировка конуса, соответствующего Пути персонажа, активирует его мощную пассивную способность, усиливающую весь боевой потенциал.",
+	"Бинарный урон: Специальный гибридный тип урона персонажей Администрации, накапливающий Векторы консоли и взрывающий оборону врагов. Может быть критическим (с пониженным на 50% крит. уроном).",
+	"Наборы Реликвий: Комбинация из 2 и 4 частей реликвий одного сета открывает уникальные синергии, повышающие КРИТ, Скорость или Урон.",
+	"Статусы пробития: Пробитие Огнем и Молнией накладывает тикающие DoT-эффекты Горения и Шока, а Пробитие Льдом замораживает цель и задерживает ее действие.",
+	"Очки Навыков: Базовые атаки союзников восстанавливают 1 Очко Навыков (ОН), а мощные навыки тратят его для применения командных способностей.",
+	"Смена фаз боссов: У сильных боссов есть несколько фаз здоровья. При переходе в новую фазу их стойкость восстанавливается, а набор атак меняется!",
+	"Шкала действий: На шкале слева отображается точный порядок приближающихся ходов всех союзников, Духов Памяти и противников."
+]
+
+func _play_menu_track(track_path: String) -> void:
+	if _current_menu_bgm == track_path and is_instance_valid(_menu_bgm_player) and _menu_bgm_player.playing:
+		return
+	_current_menu_bgm = track_path
 	if _menu_bgm_player == null or not is_instance_valid(_menu_bgm_player):
 		_menu_bgm_player = AudioStreamPlayer.new()
 		_menu_bgm_player.name = "MenuBgmPlayer"
 		_menu_bgm_player.bus = "Master"
-		var stream: AudioStream = load("res://assets/audio/spellbound_dreamscape.mp3")
-		if stream is AudioStreamMP3:
-			stream.loop = true
-		_menu_bgm_player.stream = stream
-		_menu_bgm_player.volume_db = linear_to_db(0.75)
 		add_child(_menu_bgm_player)
 
-func _play_menu_bgm() -> void:
-	_setup_menu_bgm()
-	if is_instance_valid(_menu_bgm_player) and not _menu_bgm_player.playing and _menu_bgm_player.stream != null:
+	if ResourceLoader.exists(track_path):
+		var stream: AudioStream = load(track_path) as AudioStream
+		if stream is AudioStreamMP3:
+			(stream as AudioStreamMP3).loop = true
+		_menu_bgm_player.stream = stream
+		_menu_bgm_player.volume_db = linear_to_db(0.82)
 		_menu_bgm_player.play()
 
+func _play_menu_bgm() -> void:
+	if get_node_or_null("GameLoadingScreen") != null:
+		_play_menu_track(BGM_TITLE_PATH)
+	elif main_center_container != null and main_center_container.visible:
+		_play_menu_track(BGM_TITLE_PATH)
+	else:
+		_play_menu_track(BGM_INTERNAL_PATH)
+
+func _setup_menu_bgm() -> void:
+	_play_menu_bgm()
+
 func _stop_menu_bgm() -> void:
+	_current_menu_bgm = ""
 	if is_instance_valid(_menu_bgm_player) and _menu_bgm_player.playing:
 		_menu_bgm_player.stop()
+
+func _start_game_with_loading_screen() -> void:
+	if get_node_or_null("GameLoadingScreen") != null:
+		return
+
+	# Скрываем титульный экран сразу, чтобы под оверлеем он не отображался
+	if main_center_container != null:
+		main_center_container.visible = false
+
+	# Создаем CanvasLayer экрана загрузки поверх всех элементов меню
+	var loading_layer := CanvasLayer.new()
+	loading_layer.name = "GameLoadingScreen"
+	loading_layer.layer = 120
+	add_child(loading_layer)
+
+	var overlay := ColorRect.new()
+	overlay.name = "LoadingOverlay"
+	overlay.color = ObsidianAtlasTheme.BG_OBSIDIAN
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	loading_layer.add_child(overlay)
+	var _load_astro := ObsidianAtlasTheme.build_astrolabe_node(Vector2(0.5, 0.24), 92.0, 1.15)
+	overlay.add_child(_load_astro)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
+	overlay.add_child(center)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 24)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_child(vbox)
+
+	# Заголовок игры
+	var title_lbl := Label.new()
+	title_lbl.text = "VOID OF OBLIVION"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 42)
+	title_lbl.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0))
+	title_lbl.add_theme_constant_override("outline_size", 4)
+	title_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.18, 0.95))
+	vbox.add_child(title_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "✦ ПОДГОТОВКА СИСТЕМЫ И ПАМЯТИ ✦"
+	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_lbl.add_theme_font_size_override("font_size", 14)
+	sub_lbl.add_theme_color_override("font_color", Color(0.65, 0.75, 0.92))
+	vbox.add_child(sub_lbl)
+
+	# Карточка с интересным фактом
+	var fact_panel := PanelContainer.new()
+	fact_panel.custom_minimum_size = Vector2(720, 130)
+	var fact_sb := StyleBoxFlat.new()
+	fact_sb.bg_color = ObsidianAtlasTheme.PANEL_DARK
+	fact_sb.border_color = ObsidianAtlasTheme.GOLD_SOFT
+	fact_sb.set_border_width_all(1)
+	fact_sb.set_corner_radius_all(12)
+	fact_sb.set_content_margin_all(18)
+	fact_panel.add_theme_stylebox_override("panel", fact_sb)
+	vbox.add_child(fact_panel)
+
+	var fact_vbox := VBoxContainer.new()
+	fact_vbox.add_theme_constant_override("separation", 8)
+	fact_panel.add_child(fact_vbox)
+
+	var fact_title := Label.new()
+	fact_title.text = "💡 ЗНАЕТЕ ЛИ ВЫ?"
+	fact_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fact_title.add_theme_font_size_override("font_size", 16)
+	fact_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	fact_vbox.add_child(fact_title)
+
+	var rand_fact: String = GAMEPLAY_FACTS[randi() % GAMEPLAY_FACTS.size()]
+	var fact_text := Label.new()
+	fact_text.text = rand_fact
+	fact_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fact_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fact_text.add_theme_font_size_override("font_size", 14)
+	fact_text.add_theme_color_override("font_color", Color(0.90, 0.94, 1.0))
+	fact_vbox.add_child(fact_text)
+
+	# Нижняя секция полосы загрузки
+	var prog_vbox := VBoxContainer.new()
+	prog_vbox.add_theme_constant_override("separation", 10)
+	vbox.add_child(prog_vbox)
+
+	var status_lbl := Label.new()
+	status_lbl.text = "Инициализация боевого движка и шейдеров... 0%"
+	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_lbl.add_theme_font_size_override("font_size", 14)
+	status_lbl.add_theme_color_override("font_color", Color(0.80, 0.88, 1.0))
+	prog_vbox.add_child(status_lbl)
+
+	var prog_bar := ProgressBar.new()
+	prog_bar.custom_minimum_size = Vector2(720, 20)
+	prog_bar.min_value = 0.0
+	prog_bar.max_value = 100.0
+	prog_bar.value = 0.0
+	prog_bar.show_percentage = false
+
+	var bg_sb := StyleBoxFlat.new()
+	bg_sb.bg_color = Color(0.04, 0.06, 0.10, 0.95)
+	bg_sb.border_color = Color(0.20, 0.35, 0.55, 0.6)
+	bg_sb.set_border_width_all(1)
+	bg_sb.set_corner_radius_all(10)
+	prog_bar.add_theme_stylebox_override("background", bg_sb)
+
+	var fill_sb := StyleBoxFlat.new()
+	fill_sb.bg_color = ObsidianAtlasTheme.GOLD
+	fill_sb.set_corner_radius_all(10)
+	prog_bar.add_theme_stylebox_override("fill", fill_sb)
+	prog_vbox.add_child(prog_bar)
+
+	# Во время загрузки играет музыка главного меню
+	_play_menu_track(BGM_TITLE_PATH)
+
+	# Случайная общая длительность экрана загрузки: от 4.0 до 7.5 секунд
+	var total_dur: float = randf_range(4.0, 7.5)
+
+	# Генерируем динамическую шкалу с замедлениями и паузами
+	var p1: float = randf_range(22.0, 34.0)
+	var d1: float = total_dur * randf_range(0.12, 0.16)
+
+	var p2: float = p1 + randf_range(0.5, 1.5) # Пауза/статтер
+	var d2: float = randf_range(0.5, 1.1)
+
+	var p3: float = randf_range(58.0, 68.0)
+	var d3: float = total_dur * randf_range(0.22, 0.28)
+
+	var p4: float = p3 + randf_range(1.0, 3.0) # Замедление / зависание
+	var d4: float = randf_range(0.6, 1.3)
+
+	var p5: float = randf_range(88.0, 94.0)
+	var d5: float = total_dur * randf_range(0.18, 0.24)
+
+	var d6: float = maxf(0.4, total_dur - (d1 + d2 + d3 + d4 + d5)) # Финальный рывок на 100%
+
+	var tw: Tween = create_tween()
+	tw.tween_property(prog_bar, "value", p1, d1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(prog_bar, "value", p2, d2).set_trans(Tween.TRANS_LINEAR)
+	tw.tween_property(prog_bar, "value", p3, d3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(prog_bar, "value", p4, d4).set_trans(Tween.TRANS_LINEAR)
+	tw.tween_property(prog_bar, "value", p5, d5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(prog_bar, "value", 100.0, d6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	prog_bar.value_changed.connect(func(v: float):
+		var pct := int(v)
+		if pct < 28:
+			status_lbl.text = "Инициализация боевого движка и шейдеров... %d%%" % pct
+		elif pct < 60:
+			status_lbl.text = "Загрузка реликвий, конусов и параметров... %d%%" % pct
+		elif pct < 85:
+			status_lbl.text = "Компиляция эффектов пробития и Духов Памяти... %d%%" % pct
+		elif pct < 100:
+			status_lbl.text = "Синхронизация профиля и данных отряда... %d%%" % pct
+		else:
+			status_lbl.text = "Готово к погружению! 100%"
+	)
+
+	tw.finished.connect(func():
+		var timer := get_tree().create_timer(0.2)
+		timer.timeout.connect(func():
+			# Переключаем экран на hub ДО начала растворения оверлея!
+			# Так как overlay непрозрачен (alpha = 1.0), переключение происходит незаметно,
+			# и музыка переключается на внутреннюю тему (Spellbound Dreamscape).
+			_show_screen("hub")
+			var fade_tw := create_tween()
+			fade_tw.tween_property(overlay, "modulate:a", 0.0, 0.40)
+			fade_tw.finished.connect(func():
+				if is_instance_valid(loading_layer):
+					loading_layer.queue_free()
+			)
+		)
+	)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
@@ -1367,12 +2503,14 @@ func _update_coins_display() -> void:
 		hub_shine_pill_label.text = str(TeamConfig.shine)
 	if hub_shards_pill_label:
 		hub_shards_pill_label.text = str(TeamConfig.relic_shards)
+	if hub_mnema_pill_label:
+		hub_mnema_pill_label.text = str(TeamConfig.mnema_threads)
 	if coins_label and coins_label != hub_coins_pill_label:
 		coins_label.text = txt
 	if shop_coins_label:
-		shop_coins_label.text = txt
+		shop_coins_label.text = "%s   |   🧶 %d   |   ✨ %d" % [txt, TeamConfig.mnema_threads, TeamConfig.shine]
 	if shine_label:
-		shine_label.text = "✨ Блеск Свечения: %d" % TeamConfig.shine
+		shine_label.text = "Блеск Свечения: %d" % TeamConfig.shine
 
 func _on_cloud_sync_completed(success: bool) -> void:
 	if success:
@@ -1392,16 +2530,43 @@ func _build_database_screen() -> void:
 	add_child(database_screen)
 
 	var header := Label.new()
-	header.text = "📚 БАЗА ДАННЫХ ПЕРСОНАЖЕЙ"
+	header.text = "📚 БАЗА ДАННЫХ"
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_theme_font_size_override("font_size", 26)
 	header.add_theme_color_override("font_color", Color(0.95, 0.85, 0.4))
 	database_screen.add_child(header)
 
+	var tabs_hbox := HBoxContainer.new()
+	tabs_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs_hbox.add_theme_constant_override("separation", 12)
+	database_screen.add_child(tabs_hbox)
+
+	db_tab_btn_chars = Button.new()
+	db_tab_btn_chars.text = "👤 Персонажи"
+	db_tab_btn_chars.custom_minimum_size = Vector2(170, 42)
+	db_tab_btn_chars.add_theme_font_size_override("font_size", 15)
+	db_tab_btn_chars.pressed.connect(func(): _switch_db_tab("characters"))
+	tabs_hbox.add_child(db_tab_btn_chars)
+
+	db_tab_btn_cones = Button.new()
+	db_tab_btn_cones.text = "⚔ Световые конусы"
+	db_tab_btn_cones.custom_minimum_size = Vector2(190, 42)
+	db_tab_btn_cones.add_theme_font_size_override("font_size", 15)
+	db_tab_btn_cones.pressed.connect(func(): _switch_db_tab("cones"))
+	tabs_hbox.add_child(db_tab_btn_cones)
+
+	db_tab_btn_relics = Button.new()
+	db_tab_btn_relics.text = "🛡 Реликвии"
+	db_tab_btn_relics.custom_minimum_size = Vector2(170, 42)
+	db_tab_btn_relics.add_theme_font_size_override("font_size", 15)
+	db_tab_btn_relics.pressed.connect(func(): _switch_db_tab("relics"))
+	tabs_hbox.add_child(db_tab_btn_relics)
+
 	var main_hbox := HBoxContainer.new()
 	main_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main_hbox.add_theme_constant_override("separation", 16)
 	database_screen.add_child(main_hbox)
+	db_chars_view = main_hbox
 
 	# Левая колонка: Ростер абсолютно всех персонажей (Плавный скролл)
 	var scroll_roster := SmoothScrollContainer.new()
@@ -1508,6 +2673,124 @@ func _build_database_screen() -> void:
 	db_tip_text = _create_db_richtext()
 	tip_card.get_child(0).add_child(db_tip_text)
 
+	# --- ВКЛАДКА: СВЕТОВЫЕ КОНУСЫ ---
+	db_cones_view = HBoxContainer.new()
+	db_cones_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	db_cones_view.add_theme_constant_override("separation", 16)
+	db_cones_view.visible = false
+	database_screen.add_child(db_cones_view)
+
+	var scroll_cones_roster := SmoothScrollContainer.new()
+	scroll_cones_roster.custom_minimum_size = Vector2(280, 0)
+	db_cones_view.add_child(scroll_cones_roster)
+
+	db_cones_roster_container = VBoxContainer.new()
+	db_cones_roster_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	db_cones_roster_container.add_theme_constant_override("separation", 8)
+	scroll_cones_roster.add_child(db_cones_roster_container)
+
+	var scroll_cones_details := SmoothScrollContainer.new()
+	scroll_cones_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	db_cones_view.add_child(scroll_cones_details)
+
+	var cones_details_vbox := VBoxContainer.new()
+	cones_details_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cones_details_vbox.add_theme_constant_override("separation", 12)
+	scroll_cones_details.add_child(cones_details_vbox)
+
+	db_cone_banner_panel = PanelContainer.new()
+	var cb_sb := StyleBoxFlat.new()
+	cb_sb.bg_color = Color(0.08, 0.10, 0.16, 0.95)
+	cb_sb.border_color = Color(0.85, 0.70, 0.28, 0.90)
+	cb_sb.set_border_width_all(2)
+	cb_sb.set_corner_radius_all(12)
+	cb_sb.set_content_margin_all(14)
+	db_cone_banner_panel.add_theme_stylebox_override("panel", cb_sb)
+	cones_details_vbox.add_child(db_cone_banner_panel)
+
+	var cb_vbox := VBoxContainer.new()
+	cb_vbox.add_theme_constant_override("separation", 4)
+	db_cone_banner_panel.add_child(cb_vbox)
+
+	db_cone_title_label = Label.new()
+	db_cone_title_label.add_theme_font_size_override("font_size", 22)
+	db_cone_title_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.35))
+	cb_vbox.add_child(db_cone_title_label)
+
+	db_cone_sub_label = Label.new()
+	db_cone_sub_label.add_theme_font_size_override("font_size", 14)
+	db_cone_sub_label.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+	cb_vbox.add_child(db_cone_sub_label)
+
+	var cone_skill_card := _create_db_card("⚔ ПАССИВНЫЙ НАВЫК КОНУСА", Color(0.40, 0.85, 1.0))
+	cones_details_vbox.add_child(cone_skill_card)
+	db_cone_desc_text = _create_db_richtext()
+	cone_skill_card.get_child(0).add_child(db_cone_desc_text)
+
+	var cone_allies_card := _create_db_card("👥 ПОДХОДЯЩИЕ СОЮЗНИКИ", Color(0.95, 0.85, 0.4))
+	cones_details_vbox.add_child(cone_allies_card)
+	db_cone_allies_text = _create_db_richtext()
+	cone_allies_card.get_child(0).add_child(db_cone_allies_text)
+
+	# --- ВКЛАДКА: РЕЛИКВИИ ---
+	db_relics_view = HBoxContainer.new()
+	db_relics_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	db_relics_view.add_theme_constant_override("separation", 16)
+	db_relics_view.visible = false
+	database_screen.add_child(db_relics_view)
+
+	var scroll_relics_roster := SmoothScrollContainer.new()
+	scroll_relics_roster.custom_minimum_size = Vector2(280, 0)
+	db_relics_view.add_child(scroll_relics_roster)
+
+	db_relics_roster_container = VBoxContainer.new()
+	db_relics_roster_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	db_relics_roster_container.add_theme_constant_override("separation", 8)
+	scroll_relics_roster.add_child(db_relics_roster_container)
+
+	var scroll_relics_details := SmoothScrollContainer.new()
+	scroll_relics_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	db_relics_view.add_child(scroll_relics_details)
+
+	var relics_details_vbox := VBoxContainer.new()
+	relics_details_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	relics_details_vbox.add_theme_constant_override("separation", 12)
+	scroll_relics_details.add_child(relics_details_vbox)
+
+	db_relic_banner_panel = PanelContainer.new()
+	var rb_sb := StyleBoxFlat.new()
+	rb_sb.bg_color = Color(0.08, 0.10, 0.16, 0.95)
+	rb_sb.border_color = Color(0.35, 0.85, 0.55, 0.90)
+	rb_sb.set_border_width_all(2)
+	rb_sb.set_corner_radius_all(12)
+	rb_sb.set_content_margin_all(14)
+	db_relic_banner_panel.add_theme_stylebox_override("panel", rb_sb)
+	relics_details_vbox.add_child(db_relic_banner_panel)
+
+	var rb_vbox := VBoxContainer.new()
+	rb_vbox.add_theme_constant_override("separation", 4)
+	db_relic_banner_panel.add_child(rb_vbox)
+
+	db_relic_title_label = Label.new()
+	db_relic_title_label.add_theme_font_size_override("font_size", 22)
+	db_relic_title_label.add_theme_color_override("font_color", Color(0.4, 0.95, 0.6))
+	rb_vbox.add_child(db_relic_title_label)
+
+	db_relic_type_label = Label.new()
+	db_relic_type_label.add_theme_font_size_override("font_size", 14)
+	db_relic_type_label.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
+	rb_vbox.add_child(db_relic_type_label)
+
+	var relic_bonus_card := _create_db_card("🛡 БОНУСЫ КОМПЛЕКТА", Color(0.40, 0.85, 1.0))
+	relics_details_vbox.add_child(relic_bonus_card)
+	db_relic_bonus_text = _create_db_richtext()
+	relic_bonus_card.get_child(0).add_child(db_relic_bonus_text)
+
+	var relic_allies_card := _create_db_card("👥 ПОДХОДЯЩИЕ СОЮЗНИКИ", Color(0.95, 0.85, 0.4))
+	relics_details_vbox.add_child(relic_allies_card)
+	db_relic_allies_text = _create_db_richtext()
+	relic_allies_card.get_child(0).add_child(db_relic_allies_text)
+
 	# Гарантированное сохранение кнопки Назад!
 	btn_db_back = Button.new()
 	btn_db_back.text = "↩ Назад в меню"
@@ -1565,7 +2848,41 @@ func _create_db_richtext() -> RichTextLabel:
 	rtl.add_theme_font_size_override("normal_font_size", 15)
 	return rtl
 
+func _switch_db_tab(tab: String) -> void:
+	db_current_tab = tab
+	var active_sb := StyleBoxFlat.new()
+	active_sb.bg_color = Color(0.20, 0.28, 0.44, 0.95)
+	active_sb.border_color = Color(1.0, 0.85, 0.35, 1.0)
+	active_sb.set_border_width_all(2)
+	active_sb.set_corner_radius_all(8)
+	active_sb.set_content_margin_all(8)
+
+	var inactive_sb := StyleBoxFlat.new()
+	inactive_sb.bg_color = Color(0.08, 0.11, 0.18, 0.8)
+	inactive_sb.border_color = Color(0.25, 0.32, 0.45, 0.6)
+	inactive_sb.set_border_width_all(1)
+	inactive_sb.set_corner_radius_all(8)
+	inactive_sb.set_content_margin_all(8)
+
+	ObsidianAtlasTheme.style_tab_button(db_tab_btn_chars, tab == "characters", ObsidianAtlasTheme.GOLD)
+	ObsidianAtlasTheme.style_tab_button(db_tab_btn_cones, tab == "cones", ObsidianAtlasTheme.ICE)
+	ObsidianAtlasTheme.style_tab_button(db_tab_btn_relics, tab == "relics", ObsidianAtlasTheme.VIOLET)
+
+	if db_chars_view:
+		db_chars_view.visible = (tab == "characters")
+	if db_cones_view:
+		db_cones_view.visible = (tab == "cones")
+	if db_relics_view:
+		db_relics_view.visible = (tab == "relics")
+
 func _refresh_database_screen() -> void:
+	call_deferred("_obsidian_polish_node", database_screen)
+	_refresh_db_chars()
+	_refresh_db_cones()
+	_refresh_db_relics()
+	_switch_db_tab(db_current_tab)
+
+func _refresh_db_chars() -> void:
 	for child in db_roster_container.get_children():
 		child.queue_free()
 
@@ -1685,6 +3002,207 @@ func _select_char_for_database(char_id: String) -> void:
 	db_relics_text.text = _get_db_recommendation(char_id, "relics")
 	db_tip_text.text = _get_db_recommendation(char_id, "tip")
 
+func _refresh_db_cones() -> void:
+	if not db_cones_roster_container:
+		return
+	for child in db_cones_roster_container.get_children():
+		child.queue_free()
+
+	var all_cones: Array = LightConeRegistry.LIST
+	for cone in all_cones:
+		var c_id: String = String(cone.get("id", ""))
+		var c_name: String = String(cone.get("name", c_id))
+		var c_rarity: int = int(cone.get("rarity", 3))
+		var c_path: int = int(cone.get("path", 0))
+		var path_name := CharacterRegistry.get_path_name(c_path)
+		var stars_str := "★".repeat(c_rarity)
+
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(260, 56)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+		var btn_sb := StyleBoxFlat.new()
+		btn_sb.bg_color = Color(0.07, 0.09, 0.14, 0.92)
+		btn_sb.border_color = Color(0.22, 0.30, 0.44, 0.7)
+		btn_sb.set_border_width_all(1)
+		btn_sb.set_corner_radius_all(8)
+		btn_sb.set_content_margin_all(8)
+		btn.add_theme_stylebox_override("normal", btn_sb)
+
+		var hover_sb := btn_sb.duplicate() as StyleBoxFlat
+		hover_sb.border_color = Color(0.4, 0.6, 0.9, 0.9)
+		hover_sb.bg_color = Color(0.10, 0.14, 0.22, 0.95)
+		btn.add_theme_stylebox_override("hover", hover_sb)
+		btn.add_theme_stylebox_override("pressed", hover_sb)
+
+		var hbox := HBoxContainer.new()
+		hbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hbox.add_theme_constant_override("separation", 10)
+		btn.add_child(hbox)
+
+		var sym_lbl := Label.new()
+		sym_lbl.text = "⚔"
+		sym_lbl.add_theme_font_size_override("font_size", 20)
+		sym_lbl.custom_minimum_size = Vector2(28, 0)
+		sym_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sym_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if c_rarity >= 5 else (Color(0.7, 0.5, 0.9) if c_rarity == 4 else Color(0.4, 0.7, 1.0)))
+		hbox.add_child(sym_lbl)
+
+		var text_vbox := VBoxContainer.new()
+		text_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text_vbox.add_theme_constant_override("separation", 2)
+		text_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hbox.add_child(text_vbox)
+
+		var name_l := Label.new()
+		name_l.text = c_name
+		name_l.add_theme_font_size_override("font_size", 15)
+		name_l.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+		text_vbox.add_child(name_l)
+
+		var sub_l := Label.new()
+		sub_l.text = "%s  %s" % [path_name, stars_str]
+		sub_l.add_theme_font_size_override("font_size", 12)
+		sub_l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if c_rarity >= 5 else Color(0.65, 0.75, 0.85))
+		text_vbox.add_child(sub_l)
+
+		btn.pressed.connect(_select_cone_for_database.bind(c_id))
+		db_cones_roster_container.add_child(btn)
+
+	if selected_db_cone_id != "":
+		_select_cone_for_database(selected_db_cone_id)
+	elif not all_cones.is_empty():
+		_select_cone_for_database(String(all_cones[0].get("id", "")))
+
+func _select_cone_for_database(cone_id: String) -> void:
+	selected_db_cone_id = cone_id
+	var cone := LightConeRegistry.get_cone(cone_id)
+	if cone.is_empty():
+		return
+	var c_name: String = String(cone.get("name", cone_id))
+	var c_rarity: int = int(cone.get("rarity", 3))
+	var c_path: int = int(cone.get("path", 0))
+	var path_name := CharacterRegistry.get_path_name(c_path)
+	var stars_str := "★".repeat(c_rarity)
+
+	if db_cone_title_label:
+		db_cone_title_label.text = "⚔ %s  %s" % [c_name, stars_str]
+	if db_cone_sub_label:
+		db_cone_sub_label.text = "Путь: %s  •  Редкость: %d★" % [path_name, c_rarity]
+	if db_cone_desc_text:
+		db_cone_desc_text.text = cone.get("desc", "Описание отсутствует.")
+	if db_cone_allies_text:
+		var suitable := CharacterRegistry.get_suitable_characters_for_cone(cone_id)
+		if not suitable.is_empty():
+			db_cone_allies_text.text = "• [color=gold]%s[/color]" % ("\n• [color=gold]".join(suitable))
+		else:
+			db_cone_allies_text.text = "• [color=gray]Подходит всем персонажам Пути %s[/color]" % path_name
+
+func _refresh_db_relics() -> void:
+	if not db_relics_roster_container:
+		return
+	for child in db_relics_roster_container.get_children():
+		child.queue_free()
+
+	for set_id in RelicSystem.SET_NAMES.keys():
+		var set_name: String = String(RelicSystem.SET_NAMES[set_id])
+		var is_cavern: bool = RelicSystem.SET_4PC_DESCRIPTIONS.has(set_id)
+		var type_str := "Пещерные реликвии" if is_cavern else "Планарные украшения"
+
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(260, 56)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+		var btn_sb := StyleBoxFlat.new()
+		btn_sb.bg_color = Color(0.07, 0.09, 0.14, 0.92)
+		btn_sb.border_color = Color(0.22, 0.30, 0.44, 0.7)
+		btn_sb.set_border_width_all(1)
+		btn_sb.set_corner_radius_all(8)
+		btn_sb.set_content_margin_all(8)
+		btn.add_theme_stylebox_override("normal", btn_sb)
+
+		var hover_sb := btn_sb.duplicate() as StyleBoxFlat
+		hover_sb.border_color = Color(0.4, 0.6, 0.9, 0.9)
+		hover_sb.bg_color = Color(0.10, 0.14, 0.22, 0.95)
+		btn.add_theme_stylebox_override("hover", hover_sb)
+		btn.add_theme_stylebox_override("pressed", hover_sb)
+
+		var hbox := HBoxContainer.new()
+		hbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hbox.add_theme_constant_override("separation", 10)
+		btn.add_child(hbox)
+
+		var sym_lbl := Label.new()
+		sym_lbl.text = "🛡" if is_cavern else "🔮"
+		sym_lbl.add_theme_font_size_override("font_size", 20)
+		sym_lbl.custom_minimum_size = Vector2(28, 0)
+		sym_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sym_lbl.add_theme_color_override("font_color", Color(0.35, 0.9, 0.6) if is_cavern else Color(0.9, 0.5, 0.9))
+		hbox.add_child(sym_lbl)
+
+		var text_vbox := VBoxContainer.new()
+		text_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text_vbox.add_theme_constant_override("separation", 2)
+		text_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hbox.add_child(text_vbox)
+
+		var name_l := Label.new()
+		name_l.text = set_name
+		name_l.add_theme_font_size_override("font_size", 14)
+		name_l.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+		text_vbox.add_child(name_l)
+
+		var sub_l := Label.new()
+		sub_l.text = type_str
+		sub_l.add_theme_font_size_override("font_size", 12)
+		sub_l.add_theme_color_override("font_color", Color(0.5, 0.85, 0.6) if is_cavern else Color(0.8, 0.65, 0.95))
+		text_vbox.add_child(sub_l)
+
+		btn.pressed.connect(_select_relic_for_database.bind(set_id))
+		db_relics_roster_container.add_child(btn)
+
+	if selected_db_relic_id != "":
+		_select_relic_for_database(selected_db_relic_id)
+	elif not RelicSystem.SET_NAMES.is_empty():
+		_select_relic_for_database(RelicSystem.SET_NAMES.keys()[0])
+
+func _select_relic_for_database(set_id: String) -> void:
+	selected_db_relic_id = set_id
+	var set_name: String = String(RelicSystem.SET_NAMES.get(set_id, set_id))
+	var is_cavern: bool = RelicSystem.SET_4PC_DESCRIPTIONS.has(set_id)
+	var type_str := "Пещерные реликвии (2/4 части)" if is_cavern else "Планарные украшения (2 части)"
+
+	if db_relic_title_label:
+		db_relic_title_label.text = "🛡 %s" % set_name
+	if db_relic_type_label:
+		db_relic_type_label.text = "Тип: %s" % type_str
+
+	if db_relic_bonus_text:
+		var bonus_str := ""
+		if is_cavern:
+			if RelicSystem.SET_2PC_DESCRIPTIONS.has(set_id):
+				bonus_str += "[color=cyan][b]2 части:[/b][/color] %s\n\n" % RelicSystem.SET_2PC_DESCRIPTIONS[set_id]
+			if RelicSystem.SET_4PC_DESCRIPTIONS.has(set_id):
+				bonus_str += "[color=gold][b]4 части:[/b][/color] %s\n\n" % RelicSystem.SET_4PC_DESCRIPTIONS[set_id]
+		else:
+			# Для планарных украшений убираем первую сокращённую строку и оставляем полное описание
+			if RelicSystem.SET_DESCRIPTIONS.has(set_id):
+				var full_desc: String = RelicSystem.SET_DESCRIPTIONS[set_id]
+				if full_desc.begins_with("2 части:"):
+					bonus_str += "[color=cyan][b]2 части:[/b][/color] %s\n\n" % full_desc.trim_prefix("2 части:").strip_edges()
+				else:
+					bonus_str += "[color=cyan][b]2 части:[/b][/color] %s\n\n" % full_desc
+		db_relic_bonus_text.text = bonus_str
+
+	if db_relic_allies_text:
+		var suitable := CharacterRegistry.get_suitable_characters_for_relic_set(set_id)
+		if not suitable.is_empty():
+			db_relic_allies_text.text = "• [color=gold]%s[/color]" % ("\n• [color=gold]".join(suitable))
+		else:
+			db_relic_allies_text.text = "• [color=gray]Универсальный комплект для подходящих ролей[/color]"
+
 # Фабрика создания тестовых сущностей для чтения описания навыков
 func _create_dummy_unit_for_db(char_id: String) -> CombatUnit:
 	match char_id:
@@ -1722,6 +3240,19 @@ func _create_dummy_unit_for_db(char_id: String) -> CombatUnit:
 		"lenskaya_sky_guardian": return LenskayaSkyGuardianAbilities.create_unit(0)
 		"rimes_ascension": return RimesAscensionAbilities.create_unit(0)
 		"sanguinia": return SanguiniaAbilities.create_unit(0)
+		"kaori_sky_guardian": return KaoriSkyGuardianAbilities.create_unit(0)
+		"pusenkov_sky_guardian": return PusenkovSkyGuardianAbilities.create_unit(0)
+		"dyad": return DyadAbilities.create_unit(0)
+		"sicir": return SicirAbilities.create_unit(0)
+		"mikhail": return MikhailAbilities.create_unit(0)
+		"dotseva_sky_guardian": return DotsevaSkyGuardianAbilities.create_unit(0)
+		"matvey_sky_guardian": return MatveySkyGuardianAbilities.create_unit(0)
+		"sara_harbinger": return SaraHarbingerAbilities.create_unit(0)
+		"satomi": return SatomiAbilities.create_unit(0)
+		"jeff_light_devourer": return JeffLightDevourerAbilities.create_unit(0)
+		"musienko_light_devourer": return MusienkoLightDevourerAbilities.create_unit(0)
+		"naama_light_devourer": return NaamaLightDevourerAbilities.create_unit(0)
+		"danil_light_devourer": return DanilLightDevourerAbilities.create_unit(0)
 		
 	return null
 
@@ -1778,7 +3309,7 @@ func _get_db_recommendation(char_id: String, type: String) -> String:
 			match type:
 				"allies": return "• [color=gold]Марина[/color], [color=gold]Милена[/color], [color=gold]Валраморс[/color]"
 				"cones": return "• [color=cyan]Пробуждение зверя[/color], [color=cyan]Отголоски прошлого[/color], [color=cyan]Апокалипсис[/color]"
-				"relics": return "• [color=lightgreen]Принявший дар света[/color], [color=lightgreen]Отпор бренного мира[/color]"
+				"relics": return "• [color=lightgreen]Перебежщик тёмной стороны[/color], [color=lightgreen]Принявший дар света[/color], [color=lightgreen]Отпор бренного мира[/color]б [color=lightgreen]Замурованный под руинами штаб[/color]"
 				"tip": return "💡 [i]Даша бьет Суперпробитием по пробитым врагам. Берите союзников, способных откладывать действия противников![/i]"
 		"danill":
 			match type:
@@ -1825,7 +3356,7 @@ func _get_db_recommendation(char_id: String, type: String) -> String:
 		"keloist":
 			match type:
 				"allies": return "• [color=gold]Марина[/color], [color=gold]Доцева[/color], [color=gold]Ленская[/color], [color=gold]Жоан[/color]"
-				"cones": return "• [color=cyan]Басня о Багровых слезах[/color], [color=cyan]В тёплых объятиях[/color], [color=cyan]Архив[/color]"
+				"cones": return "• [color=cyan]В тёплых объятиях[/color], [color=cyan]Архив[/color]"
 				"relics": return "• [color=lightgreen]Боец огня и лавы[/color]"
 				"tip": return "💡 [i]Келойсту нужны союзники Эрудиции. Накладывайте статус «Ортощит» на ДД и наблюдайте за автоматическими атаками Келойста![/i]"
 		"musienko":
@@ -1898,19 +3429,19 @@ func _get_db_recommendation(char_id: String, type: String) -> String:
 			match type:
 				"allies": return "• [color=gold]Катарина[/color], [color=gold]Валраморс[/color], [color=gold]Арсений • Права администратора[/color], [color=gold]Сара • Права администратора[/color]"
 				"cones": return "• [color=cyan]История, вымоченная в крови[/color], [color=cyan]Первые минуты войны[/color], [color=cyan]Начало новой жизни[/color]"
-				"relics": return "• [color=lightgreen]Обитатель гибнущей планеты[/color], [color=lightgreen]Исследователь отнятого будущего[/color]"
+				"relics": return "• [color=lightgreen]Принявший грех глава[/color], [color=lightgreen]лаборатория сгинувшего края[/color]"
 				"tip": return "💡 [i]Поддерживайте защитную Зону Навыка E активной, чтобы перенаправлять урон с союзников и бесплатно применять Улучшенный Навык Q для исцеления всей команды![/i]"
 		"lenskaya_antimatter":
 			match type:
-				"allies": return "• [color=gold]Вика[/color], [color=gold]Раймс[/color], [color=gold]Ленская[/color], [color=gold]Вельзевул[/color] (Фракция Антиматерия)"
-				"cones": return "• [color=cyan]Падение мира неизбежно[/color], [color=cyan]Рубеж Бытия[/color], [color=cyan]Апокалипсис[/color]"
-				"relics": return "• [color=lightgreen]Истинный родоначальник хаоса[/color], [color=lightgreen]Сияющий Детройт[/color]"
+				"allies": return "• [color=gold]Вельзевул[/color] (Фракция Антиматерия), [color=gold]Валраморс[/color]"
+				"cones": return "• [color=cyan]Выход из-за кулис[/color], [color=cyan]Пробеждение зверя[/color], [color=cyan]Апокалипсис[/color]"
+				"relics": return "• [color=lightgreen]Дитя умирающих звёзд[/color], [color=lightgreen]Истинный родоначальник хаоса[/color], [color=lightgreen]Сияющий Детройт[/color]"
 				"tip": return "💡 [i]Накапливайте Xaeroh для сокрушительного удара «Уничтожения сверхновой». В стойке «Воин небытия» используйте Навык E для ухода в Изнанку и последующей казни врагов Навыком Q![/i]"
 		"velzebul":
 			match type:
-				"allies": return "• [color=gold]Ленская • Явление антиматерии[/color], [color=gold]Вика[/color], [color=gold]Раймс[/color], [color=gold]Ленская[/color]"
-				"cones": return "• [color=cyan]Рубеж Бытия[/color], [color=cyan]Падение мира неизбежно[/color], [color=cyan]Лучший мир[/color]"
-				"relics": return "• [color=lightgreen]Истинный родоначальник хаоса[/color], [color=lightgreen]Сияющий Детройт[/color]"
+				"allies": return "• [color=gold]Ленская • Явление антиматерии[/color], [color=gold]Вика[/color], [color=gold]Раймс • Восхождение[/color], [color=gold]Ленская[/color]"
+				"cones": return "• [color=cyan]Я стану богом[/color], [color=cyan]Поместить в карантин[/color], [color=cyan]Я создам лучший мир[/color]"
+				"relics": return "• [color=lightgreen]Дитя умирающих звёзд[/color], [color=lightgreen]Потайные глубины Изнанки[/color]"
 				"tip": return "💡 [i]Идеальный саппорт под Ленскую: Явление антиматерии и команду Антиматерии. В стойке «Подношение» используйте Усиленные базовые атаки, чтобы накопить 4 Грешных сердца, разблокировать Сверхспособность и активировать постоянный Усиленный Навык E с Печатью Вельзевула![/i]"
 			
 		_:
@@ -1921,42 +3452,110 @@ func _get_db_recommendation(char_id: String, type: String) -> String:
 				"tip": return "💡 [i]Экспериментируйте с синергиями Фракций и подбором элементов под уязвимости противников![/i]"
 	return "—"
 
-# Список активных ивентовых 5★ баннеров
+# Список активных ивентовых 5★ баннеров (отсортированы по дате выхода)
 const BANNERS := [
-	{"id": "velzebul", "name": "Вельзевул", "title": "🩸 Вельзевул (5★)"},
-	{"id": "katarina", "name": "Катарина", "title": "⚔ Катарина (5★)"},
-	{"id": "dotseva_crimson_tears", "name": "Доцева • Багровые слёзы", "title": "🩸 Доцева • Багровые слёзы (5★)"},
-	{"id": "lenskaya_antimatter", "name": "Ленская • Явление антиматерии", "title": "🌌 Ленская • Явление антиматерии (5★)"},
-	{"id": "dotseva", "name": "Юлия Доцева", "title": "🌟 Юлия Доцева (5★)"},
-	{"id": "shoji", "name": "Сёдзи", "title": "🔥 Сёдзи (5★)"},
-	{"id": "lenskaya", "name": "Ленская", "title": "❄ Ленская (5★)"},
-	{"id": "rimes", "name": "Раймс", "title": "🌌 Раймс (5★)"},
-	{"id": "musienko", "name": "Мусиенко", "title": "🌋 Мусиенко (5★)"},
-	{"id": "valramors", "name": "Валраморс", "title": "🔮 Валраморс (5★)"},
-	{"id": "joan_spirit", "name": "Жоан • Форма духа", "title": " Жоан • Форма духа (5★)"},
-	{"id": "isaac_admin", "name": "Айзек • Права администратора", "title": "🔮 Айзек • Права администратора (5★)"},
-	{"id": "sara_admin", "name": "Сара • Права администратора", "title": "🔮 Сара • Права администратора (5★)"},
-	{"id": "shoji_swan", "name": "Сёдзи • Лебединое озеро", "title": "🦢 Сёдзи • Лебединое озеро (5★)"},
-	{"id": "crimson_tears", "type": "weapon", "title": "⚔ Басня о Багровых слезах (5★ Конус)"},
-	{"id": "perfect_metamorphosis", "type": "weapon", "title": "⚔ Идеальный Метаморфоз (5★ Конус)"},
-	{"id": "save_the_world_plan", "type": "weapon", "title": "⚔ План по спасению мира (5★ Конус)"},
-	{"id": "edge_of_existence", "type": "weapon", "title": "⚔ Рубеж Бытия (5★ Конус)"},
-	{"id": "inevitable_fall", "type": "weapon", "title": "⚔ Падение мира неизбежно (5★ Конус)"},
-	{"id": "corrupted_save", "type": "weapon", "title": "⚔ Повреждённое сохранение (5★ Конус)"},
-	{"id": "server_crash_moment", "type": "weapon", "title": "⚔ Момент, когда падают сервера (5★ Конус)"},
-	{"id": "history_soaked_in_blood", "type": "weapon", "title": "🩸 История, вымоченная в крови (5★ Конус)"},
-	{"id": "why_did_you_remember_me", "type": "weapon", "title": "⚔ Почему ты вспомнила меня? (5★ Конус)"},
-	{"id": "behind_the_curtains", "type": "weapon", "title": "🎭 Выход из-за кулис (5★ Конус)"},
-	{"id": "i_will_become_god", "type": "weapon", "title": "👑 Я стану богом (5★ Конус)"},
-	{"id": "let_past_stay_behind", "type": "weapon", "title": "⚔ Пусть прошлое остаётся позади (5★ Конус)"},
-	{"id": "last_summer", "type": "weapon", "title": "🌸 Последнее лето (5★ Конус)"},
-	{"id": "alone_again", "type": "weapon", "title": "🕊️ И вновь я один (5★ Конус)"}
+	{"id": "shoji", "name": "Сёдзи", "title": "🔥 Сёдзи • Небытие"},
+	{"id": "dotseva", "name": "Юлия Доцева", "title": "✨ Юлия Доцева • Эрудиция"},
+	{"id": "lenskaya", "name": "Ленская", "title": "❄ Ленская • Разрушение"},
+	{"id": "rimes", "name": "Раймс", "title": "🔮 Раймс • Охота"},
+	{"id": "musienko", "name": "Мусиенко", "title": "🔥 Мусиенко • Разрушение"},
+	{"id": "valramors", "name": "Валраморс", "title": "🔮 Валраморс • Небытие"},
+	{"id": "joan_spirit", "name": "Жоан • Форма духа", "title": "✨ Жоан • Форма духа • Эрудиция"},
+	{"id": "isaac_admin", "name": "Айзек • Права администратора", "title": "⚔ Айзек • Права администратора • Разрушение"},
+	{"id": "sara_admin", "name": "Сара • Права администратора", "title": "⚡ Сара • Права администратора • Гармония"},
+	{"id": "shoji_swan", "name": "Сёдзи • Лебединое озеро", "title": "🌪 Сёдзи • Лебединое озеро • Небытие"},
+	{"id": "katarina", "name": "Катарина", "title": "⚔ Катарина • Небытие"},
+	{"id": "dotseva_crimson_tears", "name": "Доцева • Багровые слёзы", "title": "🌪 Доцева • Багровые слёзы • Сохранение"},
+	{"id": "lenskaya_antimatter", "name": "Ленская • Явление антиматерии", "title": "🔮 Ленская • Явление антиматерии • Разрушение"},
+	{"id": "velzebul", "name": "Вельзевул", "title": "❄ Вельзевул • Гармония"},
+	{"id": "rimes_ascension", "name": "Раймс • Восхождение", "title": "🔮 Раймс • Восхождение • Память"},
+	{"id": "sanguinia", "name": "Сангиния Ял", "title": "🔥 Сангиния Ял • Гармония"},
+	{"id": "kaori_sky_guardian", "name": "Каори • Хранитель небес", "title": "🔥 Каори • Хранитель небес • Память"},
+	{"id": "dyad", "name": "Диада", "title": "🌪 Диада • Память"},
+	{"id": "sicir", "name": "Сицир", "title": "⚡ Сицир • Небытие"},
+	{"id": "matvey_sky_guardian", "name": "Матвей • Хранитель небес", "title": "🛡 Матвей • Хранитель небес • Память"},
+	{"id": "sara_harbinger", "name": "Сара • Предвестница войны", "title": "⚡ Сара • Предвестница войны • Небытие"},
+	{"id": "satomi", "name": "Сатоми", "title": "⚡ Сатоми • Эрудиция"},
+	{"id": "musienko_light_devourer", "name": "Мусиенко • Пожиратель света", "title": "🌪 Мусиенко • Пожиратель света • Разрушение"},
+	{"id": "naama_light_devourer", "name": "Наама • Пожирательница света", "title": "❄ Наама • Пожирательница света • Гармония"},
+	{"id": "matvey_admin", "name": "Матвей • Права администратора", "title": "❄ Матвей • Права администратора • Память"},
+	{"id": "lenskaya_admin", "name": "Ленская • Права администратора", "title": "🔥 Ленская • Права администратора • Изобилие"},
+	{"id": "crimson_tears", "type": "weapon", "title": "⚔ Басня о Багровых слезах (Конус)"},
+	{"id": "perfect_metamorphosis", "type": "weapon", "title": "⚔ Идеальный Метаморфоз (Конус)"},
+	{"id": "save_the_world_plan", "type": "weapon", "title": "⚔ План по спасению мира (Конус)"},
+	{"id": "edge_of_existence", "type": "weapon", "title": "⚔ Рубеж Бытия (Конус)"},
+	{"id": "inevitable_fall", "type": "weapon", "title": "⚔ Падение мира неизбежно (Конус)"},
+	{"id": "corrupted_save", "type": "weapon", "title": "⚔ Повреждённое сохранение (Конус)"},
+	{"id": "server_crash_moment", "type": "weapon", "title": "⚔ Момент, когда падают сервера (Конус)"},
+	{"id": "history_soaked_in_blood", "type": "weapon", "title": "🩸 История, вымоченная в крови (Конус)"},
+	{"id": "why_did_you_remember_me", "type": "weapon", "title": "⚔ Почему ты вспомнила меня? (Конус)"},
+	{"id": "behind_the_curtains", "type": "weapon", "title": "🎭 Выход из-за кулис (Конус)"},
+	{"id": "i_will_become_god", "type": "weapon", "title": "👑 Я стану богом (Конус)"},
+	{"id": "sun_eclipses_moon", "type": "weapon", "title": "⚔ Солнце, что затмевает луну (Конус)"},
+	{"id": "feel_my_presence", "type": "weapon", "title": "⚔ Ощути моё присутствие (Конус)"},
+	{"id": "last_summer", "type": "weapon", "title": "🌸 Последнее лето (Конус)"},
+	{"id": "alone_again", "type": "weapon", "title": "🕊️ И вновь я один (Конус)"},
+	{"id": "unfading_star", "type": "weapon", "title": "⭐ Неугасающая звезда (Конус)"},
+	{"id": "tango_of_world_saviors", "type": "weapon", "title": "⚔ Танго спасителей мира (Конус)"},
+	{"id": "flow_of_blood", "type": "weapon", "title": "⚔ Течение крови (Конус)"},
+	{"id": "my_favorite_candy", "type": "weapon", "title": "🍬 Моя любимая конфета (Конус)"},
+	{"id": "synthesis_of_sins", "type": "weapon", "title": "🌪 Синтез грехов (Конус)"},
+	{"id": "she_who_loves_love", "type": "weapon", "title": "💖 Та, кто любит любовь (Конус)"},
+	{"id": "communication_i_believed_in", "type": "weapon", "title": "⚡ Общение, в которое я верила (Конус)"},
+	{"id": "doomed_recipient", "type": "weapon", "title": "🩸 Обречённый реципиент (Конус)"}
 ]
 
-const POOL_4LC := ["warm_embraces", "echoes_of_the_past", "forget_past_self", "better_world", "medical_smell", "what_is_reality", "new_life_start", "moon_dance", "quarantine", "first_minutes_of_war", "farewell_before_awakening"]
+const POOL_4LC := ["warm_embraces", "echoes_of_the_past", "forget_past_self", "better_world", "medical_smell", "what_is_reality", "new_life_start", "moon_dance", "quarantine", "first_minutes_of_war", "farewell_before_awakening", "solo_dinner", "carefree_days", "world_destroyers_gathering"]
 
 var active_banner_idx: int = 0
 var banner_select_option: OptionButton
+var gacha_current_tab: String = "characters" # "characters" or "weapons"
+var gacha_banner_list_container: VBoxContainer
+var gacha_tab_btn_chars: Button
+var gacha_tab_btn_weapons: Button
+var current_rotation_banners: Array[Dictionary] = []
+var _last_rotation_idx: int = -1
+var _last_banners_dev_mode: bool = false
+var gacha_rotation_timer_label: Label
+var btn_banner_schedule: Button
+var btn_dev_grant_banner_char: Button
+var btn_dev_admin_skip: Button
+
+func get_current_gacha_banners() -> Array[Dictionary]:
+	if TeamConfig.dev_mode:
+		if current_rotation_banners.is_empty() or not _last_banners_dev_mode:
+			_last_banners_dev_mode = true
+			current_rotation_banners.clear()
+			for c in BannerRotationManager.EVENT_CHARACTERS:
+				var c_copy: Dictionary = c.duplicate()
+				c_copy["type"] = "character"
+				current_rotation_banners.append(c_copy)
+			for cone_id in BannerRotationManager.CONE_BANNERS:
+				var w_copy: Dictionary = BannerRotationManager.CONE_BANNERS[cone_id].duplicate()
+				w_copy["type"] = "weapon"
+				current_rotation_banners.append(w_copy)
+		return current_rotation_banners
+
+	var cur_rot_idx := BannerRotationManager.get_rotation_index()
+	if current_rotation_banners.is_empty() or cur_rot_idx != _last_rotation_idx or _last_banners_dev_mode:
+		_last_banners_dev_mode = false
+		_last_rotation_idx = cur_rot_idx
+		var rot_data := BannerRotationManager.get_current_rotation()
+		current_rotation_banners.clear()
+		for b in rot_data.all_banners:
+			current_rotation_banners.append(b)
+	return current_rotation_banners
+
+func _find_banner_index_in_BANNERS(b_id: String) -> int:
+	for i in BANNERS.size():
+		if BANNERS[i].get("id", "") == b_id:
+			return i
+	return 0
+
+func get_active_banner_data() -> Dictionary:
+	if active_banner_idx >= 0 and active_banner_idx < BANNERS.size():
+		return BANNERS[active_banner_idx]
+	return BANNERS[0]
 
 func _fill_options(opt: OptionButton, items: Array) -> void:
 	opt.clear()
@@ -1978,74 +3577,629 @@ func _build_characters_screen() -> void:
 	characters_screen.visible = false
 	add_child(characters_screen)
 
-	var header := Label.new()
-	header.text = "👤 Настройка Персонажей и Сборок"
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 26)
-	characters_screen.add_child(header)
+	# 1. Верхняя панель заголовка и быстрых действий
+	var top_header := PanelContainer.new()
+	var top_sb := StyleBoxFlat.new()
+	top_sb.bg_color = Color(0.06, 0.08, 0.13, 0.95)
+	top_sb.border_color = Color(0.25, 0.35, 0.50, 0.7)
+	top_sb.set_border_width_all(1)
+	top_sb.set_corner_radius_all(10)
+	top_sb.content_margin_left = 16
+	top_sb.content_margin_right = 16
+	top_sb.content_margin_top = 8
+	top_sb.content_margin_bottom = 8
+	top_header.add_theme_stylebox_override("panel", top_sb)
+	characters_screen.add_child(top_header)
 
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 14)
+	top_header.add_child(header_hbox)
+
+	var header_title := Label.new()
+	header_title.text = "👤 Управление Персонажами & Сборками"
+	header_title.add_theme_font_size_override("font_size", 22)
+	header_title.add_theme_color_override("font_color", Color(0.95, 0.85, 0.4))
+	header_hbox.add_child(header_title)
+
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(sp)
+
+	btn_save_char_build = Button.new()
+	btn_save_char_build.text = "💾 Сохранить сборку"
+	btn_save_char_build.custom_minimum_size = Vector2(210, 40)
+	btn_save_char_build.add_theme_font_size_override("font_size", 14)
+	var save_sb := StyleBoxFlat.new()
+	save_sb.bg_color = Color(0.12, 0.28, 0.20, 0.95)
+	save_sb.border_color = Color(0.3, 0.85, 0.45, 0.95)
+	save_sb.set_border_width_all(2)
+	save_sb.set_corner_radius_all(8)
+	btn_save_char_build.add_theme_stylebox_override("normal", save_sb)
+	btn_save_char_build.pressed.connect(_save_current_char_build)
+	header_hbox.add_child(btn_save_char_build)
+
+	btn_char_back = Button.new()
+	btn_char_back.text = "↩ Назад в меню"
+	btn_char_back.custom_minimum_size = Vector2(150, 40)
+	btn_char_back.add_theme_font_size_override("font_size", 14)
+	btn_char_back.pressed.connect(func():
+		if is_menu_tutorial and menu_tut_step != 102 and menu_tut_step < 9:
+			return
+		_show_screen("hub")
+		if is_menu_tutorial and (menu_tut_step == 10 or menu_tut_step == 102):
+			_run_menu_tut_step(9)
+	)
+	header_hbox.add_child(btn_char_back)
+
+	# 2. Основная рабочая область: слева Ростер, справа панель героя
 	var main_hbox := HBoxContainer.new()
 	main_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	main_hbox.add_theme_constant_override("separation", 20)
+	main_hbox.add_theme_constant_override("separation", 14)
 	characters_screen.add_child(main_hbox)
 
-	var scroll_roster := ScrollContainer.new()
-	scroll_roster.custom_minimum_size = Vector2(250, 0)
-	main_hbox.add_child(scroll_roster)
+	# Левая панель: Ростер персонажей
+	var roster_panel := PanelContainer.new()
+	roster_panel.custom_minimum_size = Vector2(290, 0)
+	var rp_sb := StyleBoxFlat.new()
+	rp_sb.bg_color = Color(0.06, 0.08, 0.12, 0.95)
+	rp_sb.border_color = Color(0.24, 0.32, 0.46, 0.7)
+	rp_sb.set_border_width_all(1)
+	rp_sb.set_corner_radius_all(12)
+	rp_sb.content_margin_left = 10
+	rp_sb.content_margin_right = 10
+	rp_sb.content_margin_top = 10
+	rp_sb.content_margin_bottom = 10
+	roster_panel.add_theme_stylebox_override("panel", rp_sb)
+	main_hbox.add_child(roster_panel)
+
+	var roster_vbox := VBoxContainer.new()
+	roster_vbox.add_theme_constant_override("separation", 8)
+	roster_panel.add_child(roster_vbox)
+
+	var roster_title := Label.new()
+	roster_title.text = "👥 Доступные герои"
+	roster_title.add_theme_font_size_override("font_size", 16)
+	roster_title.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
+	roster_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	roster_vbox.add_child(roster_title)
+
+	var scroll_roster := SmoothScrollContainer.new()
+	scroll_roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_roster.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roster_vbox.add_child(scroll_roster)
 
 	char_build_roster_container = VBoxContainer.new()
+	char_build_roster_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	char_build_roster_container.add_theme_constant_override("separation", 8)
 	scroll_roster.add_child(char_build_roster_container)
 
-	var scroll_editor := SmoothScrollContainer.new()
-	scroll_editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	main_hbox.add_child(scroll_editor)
-
+	# Правая панель: Рабочая область выбранного героя
 	build_editor_panel = VBoxContainer.new()
 	build_editor_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	build_editor_panel.add_theme_constant_override("separation", 12)
-	scroll_editor.add_child(build_editor_panel)
+	build_editor_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	build_editor_panel.add_theme_constant_override("separation", 10)
+	main_hbox.add_child(build_editor_panel)
+
+	# Верхняя полоса информации о герое
+	var char_banner := PanelContainer.new()
+	var cb_sb := StyleBoxFlat.new()
+	cb_sb.bg_color = Color(0.08, 0.10, 0.16, 0.95)
+	cb_sb.border_color = Color(0.28, 0.38, 0.55, 0.8)
+	cb_sb.set_border_width_all(1)
+	cb_sb.set_corner_radius_all(10)
+	cb_sb.content_margin_left = 16
+	cb_sb.content_margin_right = 16
+	cb_sb.content_margin_top = 8
+	cb_sb.content_margin_bottom = 8
+	char_banner.add_theme_stylebox_override("panel", cb_sb)
+	build_editor_panel.add_child(char_banner)
+
+	var banner_hbox := HBoxContainer.new()
+	banner_hbox.add_theme_constant_override("separation", 14)
+	char_banner.add_child(banner_hbox)
 
 	build_char_title = Label.new()
 	build_char_title.add_theme_font_size_override("font_size", 22)
 	build_char_title.add_theme_color_override("font_color", Color(0.4, 0.8, 1.0))
-	build_editor_panel.add_child(build_char_title)
+	banner_hbox.add_child(build_char_title)
 
+	build_char_rarity_lbl = Label.new()
+	build_char_rarity_lbl.add_theme_font_size_override("font_size", 16)
+	build_char_rarity_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	banner_hbox.add_child(build_char_rarity_lbl)
+
+	build_char_elem_lbl = Label.new()
+	build_char_elem_lbl.add_theme_font_size_override("font_size", 14)
+	banner_hbox.add_child(build_char_elem_lbl)
+
+	build_char_path_lbl = Label.new()
+	build_char_path_lbl.add_theme_font_size_override("font_size", 14)
+	build_char_path_lbl.add_theme_color_override("font_color", Color(0.85, 0.90, 1.0))
+	banner_hbox.add_child(build_char_path_lbl)
+
+	var banner_sp := Control.new()
+	banner_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	banner_hbox.add_child(banner_sp)
+
+	build_char_eidolon_lbl = Label.new()
+	build_char_eidolon_lbl.add_theme_font_size_override("font_size", 15)
+	build_char_eidolon_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	banner_hbox.add_child(build_char_eidolon_lbl)
+
+	# Навигационная панель разделов (5 Табов)
+	var tabs_panel := PanelContainer.new()
+	var tp_sb := StyleBoxFlat.new()
+	tp_sb.bg_color = Color(0.05, 0.07, 0.11, 0.95)
+	tp_sb.set_corner_radius_all(10)
+	tp_sb.content_margin_left = 6
+	tp_sb.content_margin_right = 6
+	tp_sb.content_margin_top = 4
+	tp_sb.content_margin_bottom = 4
+	tabs_panel.add_theme_stylebox_override("panel", tp_sb)
+	build_editor_panel.add_child(tabs_panel)
+
+	var tabs_hbox := HBoxContainer.new()
+	tabs_hbox.add_theme_constant_override("separation", 10)
+	tabs_panel.add_child(tabs_hbox)
+
+	char_tab_btns.clear()
+	var tab_names := [
+		"🖼 Характеристики",
+		"🗡 Световой Конус",
+		"🛡 Реликвии",
+		"🌲 Умения и Следы",
+		"🌟 Эйдолоны",
+		"👗 Скины"
+	]
+	for t_idx in range(tab_names.size()):
+		var t_btn := Button.new()
+		t_btn.text = tab_names[t_idx]
+		t_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t_btn.custom_minimum_size = Vector2(170, 38)
+		t_btn.add_theme_font_size_override("font_size", 14)
+		t_btn.pressed.connect(_switch_char_section.bind(t_idx))
+		tabs_hbox.add_child(t_btn)
+		char_tab_btns.append(t_btn)
+
+	# Скрытые контролы для обратной совместимости
 	opt_eidolon = OptionButton.new()
-	opt_eidolon.add_item("E0 (По умолчанию)", 0)
-	build_editor_panel.add_child(_create_form_row("Уровень Эйдолона:", opt_eidolon))
+	opt_eidolon.visible = false
+	build_editor_panel.add_child(opt_eidolon)
 
 	opt_light_cone = OptionButton.new()
+	opt_light_cone.visible = false
+	build_editor_panel.add_child(opt_light_cone)
+
+	desc_light_cone = _create_info_box()
+	desc_light_cone.visible = false
+	build_editor_panel.add_child(desc_light_cone)
+
+	# --- КОНТЕЙНЕРЫ 5 РАЗДЕЛОВ ---
+	var sections_stack := PanelContainer.new()
+	sections_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var ss_sb := StyleBoxFlat.new()
+	ss_sb.bg_color = Color(0.06, 0.08, 0.13, 0.9)
+	ss_sb.border_color = Color(0.20, 0.26, 0.38, 0.7)
+	ss_sb.set_border_width_all(1)
+	ss_sb.set_corner_radius_all(12)
+	ss_sb.content_margin_left = 12
+	ss_sb.content_margin_right = 12
+	ss_sb.content_margin_top = 12
+	ss_sb.content_margin_bottom = 12
+	sections_stack.add_theme_stylebox_override("panel", ss_sb)
+	build_editor_panel.add_child(sections_stack)
+
+	# 1. РАЗДЕЛ 0: СПЛЕШ АРТ И ХАРАКТЕРИСТИКИ
+	char_sec_stats = _build_sec_stats()
+	sections_stack.add_child(char_sec_stats)
+
+	# 2. РАЗДЕЛ 1: СВЕТОВОЙ КОНУС
+	char_sec_cone = _build_sec_cone()
+	sections_stack.add_child(char_sec_cone)
+
+	# 3. РАЗДЕЛ 2: РЕЛИКВИИ
+	char_sec_relics = _build_sec_relics()
+	sections_stack.add_child(char_sec_relics)
+
+	# 4. РАЗДЕЛ 3: СЛЕДЫ И УМЕНИЯ
+	char_sec_traces = _build_sec_traces()
+	sections_stack.add_child(char_sec_traces)
+
+	# 5. РАЗДЕЛ 4: ЭЙДОЛОНЫ
+	char_sec_eidolons = _build_sec_eidolons()
+	sections_stack.add_child(char_sec_eidolons)
+
+	# 6. РАЗДЕЛ 5: СКИНЫ
+	char_sec_skins = VBoxContainer.new()
+	char_sec_skins.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	char_sec_skins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	char_sec_skins.add_theme_constant_override("separation", 12)
+	char_sec_skins.visible = false
+	sections_stack.add_child(char_sec_skins)
+
+	opt_light_cone.item_selected.connect(func(_idx):
+		var selected_id := String(opt_light_cone.get_item_metadata(opt_light_cone.selected))
+		if not selected_id.is_empty():
+			if not TeamConfig.can_equip_light_cone(selected_char_for_build, selected_id):
+				var eq := TeamConfig.get_light_cone_equipped_characters(selected_id)
+				if not eq.is_empty():
+					_show_lc_transfer_confirm(selected_char_for_build, selected_id, eq, func():
+						_update_lc_description()
+						if is_menu_tutorial and menu_tut_step == 3 and selected_id == "apocalypse":
+							_run_menu_tut_step(4)
+					)
+					return
+		_update_lc_description()
+		if is_menu_tutorial and menu_tut_step == 3:
+			if selected_id == "apocalypse":
+				_run_menu_tut_step(4)
+	)
+
+	_switch_char_section(0)
+
+func _build_sec_stats() -> Control:
+	var sec := HBoxContainer.new()
+	sec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sec.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sec.add_theme_constant_override("separation", 18)
+
+	# Левая часть: Сплеш-арт карточка
+	var splash_card := PanelContainer.new()
+	splash_card.custom_minimum_size = Vector2(380, 0)
+	splash_card.clip_contents = true
+	var sc_sb := StyleBoxFlat.new()
+	sc_sb.bg_color = Color(0.04, 0.05, 0.08, 0.98)
+	sc_sb.border_color = Color(0.35, 0.45, 0.65, 0.8)
+	sc_sb.set_border_width_all(2)
+	sc_sb.set_corner_radius_all(12)
+	splash_card.add_theme_stylebox_override("panel", sc_sb)
+	sec.add_child(splash_card)
+
+	char_stats_splash_rect = TextureRect.new()
+	char_stats_splash_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	char_stats_splash_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	char_stats_splash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	char_stats_splash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Опускаем кадр сплеш-арта чуть ниже, чтобы персонаж центрировался и не перекрывался верхней плашкой
+	char_stats_splash_rect.offset_top = 36.0
+	char_stats_splash_rect.offset_bottom = 36.0
+	char_stats_splash_rect.offset_left = 0.0
+	char_stats_splash_rect.offset_right = 0.0
+	char_stats_splash_rect.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	splash_card.add_child(char_stats_splash_rect)
+
+	# Верхняя плашка сплеш-арта: затемняем только верхнюю часть, где имя, путь и элемент
+	var splash_header := PanelContainer.new()
+	splash_header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	var sh_sb := StyleBoxFlat.new()
+	sh_sb.bg_color = Color(0.04, 0.05, 0.09, 0.88)
+	sh_sb.border_color = Color(0.24, 0.32, 0.48, 0.5)
+	sh_sb.border_width_bottom = 1
+	sh_sb.corner_radius_top_left = 12
+	sh_sb.corner_radius_top_right = 12
+	sh_sb.content_margin_left = 16
+	sh_sb.content_margin_right = 16
+	sh_sb.content_margin_top = 10
+	sh_sb.content_margin_bottom = 10
+	splash_header.add_theme_stylebox_override("panel", sh_sb)
+	splash_card.add_child(splash_header)
+
+	var header_vbox := VBoxContainer.new()
+	header_vbox.add_theme_constant_override("separation", 2)
+	splash_header.add_child(header_vbox)
+
+	char_stats_splash_name_lbl = Label.new()
+	char_stats_splash_name_lbl.add_theme_font_size_override("font_size", 20)
+	char_stats_splash_name_lbl.add_theme_color_override("font_color", Color.WHITE)
+	header_vbox.add_child(char_stats_splash_name_lbl)
+
+	char_stats_splash_sub_lbl = Label.new()
+	char_stats_splash_sub_lbl.add_theme_font_size_override("font_size", 12)
+	char_stats_splash_sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	header_vbox.add_child(char_stats_splash_sub_lbl)
+
+	char_stats_splash_factions_lbl = RichTextLabel.new()
+	char_stats_splash_factions_lbl.bbcode_enabled = true
+	char_stats_splash_factions_lbl.fit_content = true
+	char_stats_splash_factions_lbl.scroll_active = false
+	char_stats_splash_factions_lbl.add_theme_font_size_override("normal_font_size", 12)
+	header_vbox.add_child(char_stats_splash_factions_lbl)
+
+	# Заглушка, если нет сплеш-арта
+	char_stats_splash_fallback = PanelContainer.new()
+	char_stats_splash_fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fb_sb := StyleBoxFlat.new()
+	fb_sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	char_stats_splash_fallback.add_theme_stylebox_override("panel", fb_sb)
+	char_stats_splash_fallback.visible = false
+	splash_card.add_child(char_stats_splash_fallback)
+
+	var fb_center := CenterContainer.new()
+	fb_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	char_stats_splash_fallback.add_child(fb_center)
+
+	var fb_vbox := VBoxContainer.new()
+	fb_vbox.add_theme_constant_override("separation", 10)
+	fb_center.add_child(fb_vbox)
+
+	char_stats_fallback_elem_lbl = Label.new()
+	char_stats_fallback_elem_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	char_stats_fallback_elem_lbl.add_theme_font_size_override("font_size", 34)
+	fb_vbox.add_child(char_stats_fallback_elem_lbl)
+
+	char_stats_fallback_name_lbl = Label.new()
+	char_stats_fallback_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	char_stats_fallback_name_lbl.add_theme_font_size_override("font_size", 22)
+	char_stats_fallback_name_lbl.add_theme_color_override("font_color", Color.WHITE)
+	fb_vbox.add_child(char_stats_fallback_name_lbl)
+
+	char_stats_fallback_path_lbl = Label.new()
+	char_stats_fallback_path_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	char_stats_fallback_path_lbl.add_theme_font_size_override("font_size", 14)
+	char_stats_fallback_path_lbl.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9))
+	fb_vbox.add_child(char_stats_fallback_path_lbl)
+
+	char_stats_fallback_factions_lbl = RichTextLabel.new()
+	char_stats_fallback_factions_lbl.bbcode_enabled = true
+	char_stats_fallback_factions_lbl.fit_content = true
+	char_stats_fallback_factions_lbl.scroll_active = false
+	char_stats_fallback_factions_lbl.add_theme_font_size_override("normal_font_size", 13)
+	fb_vbox.add_child(char_stats_fallback_factions_lbl)
+
+	# Правая часть: Скролл характеристик
+	var scroll_st := SmoothScrollContainer.new()
+	scroll_st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_st.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sec.add_child(scroll_st)
+
+	var st_vbox := VBoxContainer.new()
+	st_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	st_vbox.add_theme_constant_override("separation", 12)
+	scroll_st.add_child(st_vbox)
+
+	# Блок описания
+	var bio_card := PanelContainer.new()
+	var bio_sb := StyleBoxFlat.new()
+	bio_sb.bg_color = Color(0.08, 0.10, 0.15, 0.85)
+	bio_sb.border_color = Color(0.24, 0.32, 0.45, 0.6)
+	bio_sb.set_border_width_all(1)
+	bio_sb.set_corner_radius_all(8)
+	bio_sb.content_margin_left = 14
+	bio_sb.content_margin_right = 14
+	bio_sb.content_margin_top = 10
+	bio_sb.content_margin_bottom = 10
+	bio_card.add_theme_stylebox_override("panel", bio_sb)
+	st_vbox.add_child(bio_card)
+
+	char_stats_bio_lbl = RichTextLabel.new()
+	char_stats_bio_lbl.bbcode_enabled = true
+	char_stats_bio_lbl.fit_content = true
+	char_stats_bio_lbl.scroll_active = false
+	char_stats_bio_lbl.add_theme_font_size_override("normal_font_size", 14)
+	char_stats_bio_lbl.add_theme_color_override("default_color", Color(0.85, 0.90, 0.98))
+	bio_card.add_child(char_stats_bio_lbl)
+
+	# Блок боевых характеристик
+	var rt_card := PanelContainer.new()
+	var rt_sb := StyleBoxFlat.new()
+	rt_sb.bg_color = Color(0.07, 0.09, 0.14, 0.95)
+	rt_sb.border_color = Color(0.28, 0.40, 0.60, 0.8)
+	rt_sb.set_border_width_all(1)
+	rt_sb.set_corner_radius_all(10)
+	rt_sb.content_margin_left = 16
+	rt_sb.content_margin_right = 16
+	rt_sb.content_margin_top = 12
+	rt_sb.content_margin_bottom = 12
+	rt_card.add_theme_stylebox_override("panel", rt_sb)
+	st_vbox.add_child(rt_card)
+
+	var rt_vbox := VBoxContainer.new()
+	rt_vbox.add_theme_constant_override("separation", 8)
+	rt_card.add_child(rt_vbox)
+
+	var rt_title := Label.new()
+	rt_title.text = "⚔️ Боевые характеристики (с учётом экипировки):"
+	rt_title.add_theme_font_size_override("font_size", 16)
+	rt_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	rt_vbox.add_child(rt_title)
+
+	rt_vbox.add_child(HSeparator.new())
+
+	char_stats_rt_lbl = RichTextLabel.new()
+	char_stats_rt_lbl.bbcode_enabled = true
+	char_stats_rt_lbl.fit_content = true
+	char_stats_rt_lbl.scroll_active = false
+	char_stats_rt_lbl.add_theme_font_size_override("normal_font_size", 14)
+	char_stats_rt_lbl.add_theme_font_size_override("bold_font_size", 14)
+	rt_vbox.add_child(char_stats_rt_lbl)
+
+	# Блок экипировки и рекомендаций
+	var gear_card := PanelContainer.new()
+	var gear_sb := StyleBoxFlat.new()
+	gear_sb.bg_color = Color(0.07, 0.09, 0.14, 0.85)
+	gear_sb.border_color = Color(0.25, 0.32, 0.46, 0.6)
+	gear_sb.set_border_width_all(1)
+	gear_sb.set_corner_radius_all(10)
+	gear_sb.content_margin_left = 16
+	gear_sb.content_margin_right = 16
+	gear_sb.content_margin_top = 10
+	gear_sb.content_margin_bottom = 10
+	gear_card.add_theme_stylebox_override("panel", gear_sb)
+	st_vbox.add_child(gear_card)
+
+	var gear_vbox := VBoxContainer.new()
+	gear_vbox.add_theme_constant_override("separation", 6)
+	gear_card.add_child(gear_vbox)
+
+	var gear_title := Label.new()
+	gear_title.text = "🛡️ Сводка экипировки и рекомендации:"
+	gear_title.add_theme_font_size_override("font_size", 15)
+	gear_title.add_theme_color_override("font_color", Color(0.75, 0.90, 1.0))
+	gear_vbox.add_child(gear_title)
+
+	gear_vbox.add_child(HSeparator.new())
+
+	char_stats_gear_summary_lbl = RichTextLabel.new()
+	char_stats_gear_summary_lbl.bbcode_enabled = true
+	char_stats_gear_summary_lbl.fit_content = true
+	char_stats_gear_summary_lbl.scroll_active = false
+	char_stats_gear_summary_lbl.add_theme_font_size_override("normal_font_size", 13)
+	gear_vbox.add_child(char_stats_gear_summary_lbl)
+
+	return sec
+
+func _build_sec_cone() -> Control:
+	var scroll := SmoothScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 16)
+	scroll.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🗡 Световой Конус (Оружие Героя)"
+	title_lbl.add_theme_font_size_override("font_size", 18)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	vbox.add_child(title_lbl)
+
+	# Панель активного конуса
+	char_cone_preview_panel = PanelContainer.new()
+	var cp_sb := StyleBoxFlat.new()
+	cp_sb.bg_color = Color(0.08, 0.11, 0.17, 0.98)
+	cp_sb.border_color = Color(0.35, 0.50, 0.75, 0.9)
+	cp_sb.set_border_width_all(2)
+	cp_sb.set_corner_radius_all(12)
+	cp_sb.content_margin_left = 20
+	cp_sb.content_margin_right = 20
+	cp_sb.content_margin_top = 16
+	cp_sb.content_margin_bottom = 16
+	char_cone_preview_panel.add_theme_stylebox_override("panel", cp_sb)
+	vbox.add_child(char_cone_preview_panel)
+
+	var cone_vbox := VBoxContainer.new()
+	cone_vbox.add_theme_constant_override("separation", 10)
+	char_cone_preview_panel.add_child(cone_vbox)
+
+	var cone_head := HBoxContainer.new()
+	cone_head.add_theme_constant_override("separation", 12)
+	cone_vbox.add_child(cone_head)
+
+	char_cone_rarity_lbl = Label.new()
+	char_cone_rarity_lbl.add_theme_font_size_override("font_size", 18)
+	cone_head.add_child(char_cone_rarity_lbl)
+
+	char_cone_title_lbl = Label.new()
+	char_cone_title_lbl.add_theme_font_size_override("font_size", 22)
+	cone_head.add_child(char_cone_title_lbl)
+
+	var c_sp := Control.new()
+	c_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cone_head.add_child(c_sp)
+
+	char_cone_path_lbl = Label.new()
+	char_cone_path_lbl.add_theme_font_size_override("font_size", 14)
+	char_cone_path_lbl.add_theme_color_override("font_color", Color(0.8, 0.88, 1.0))
+	cone_head.add_child(char_cone_path_lbl)
+
+	cone_vbox.add_child(HSeparator.new())
+
+	char_cone_desc_box = RichTextLabel.new()
+	char_cone_desc_box.bbcode_enabled = true
+	char_cone_desc_box.fit_content = true
+	char_cone_desc_box.scroll_active = false
+	char_cone_desc_box.add_theme_font_size_override("normal_font_size", 15)
+	char_cone_desc_box.add_theme_color_override("default_color", Color(0.85, 0.92, 1.0))
+	cone_vbox.add_child(char_cone_desc_box)
+
+	cone_vbox.add_child(HSeparator.new())
+
+	char_cone_owner_lbl = Label.new()
+	char_cone_owner_lbl.add_theme_font_size_override("font_size", 13)
+	char_cone_owner_lbl.add_theme_color_override("font_color", Color(0.4, 0.9, 0.6))
+	cone_vbox.add_child(char_cone_owner_lbl)
+
+	# Панель пустого слота
+	char_cone_empty_panel = PanelContainer.new()
+	var ce_sb := StyleBoxFlat.new()
+	ce_sb.bg_color = Color(0.08, 0.10, 0.14, 0.8)
+	ce_sb.border_color = Color(0.25, 0.30, 0.40, 0.5)
+	ce_sb.set_border_width_all(1)
+	ce_sb.set_corner_radius_all(10)
+	ce_sb.content_margin_left = 20
+	ce_sb.content_margin_right = 20
+	ce_sb.content_margin_top = 20
+	ce_sb.content_margin_bottom = 20
+	char_cone_empty_panel.add_theme_stylebox_override("panel", ce_sb)
+	vbox.add_child(char_cone_empty_panel)
+
+	var empty_vbox := VBoxContainer.new()
+	empty_vbox.add_theme_constant_override("separation", 6)
+	char_cone_empty_panel.add_child(empty_vbox)
+
+	var empty_title := Label.new()
+	empty_title.text = "🚫 Световой конус не экипирован"
+	empty_title.add_theme_font_size_override("font_size", 18)
+	empty_title.add_theme_color_override("font_color", Color(0.7, 0.75, 0.85))
+	empty_vbox.add_child(empty_title)
+
+	var empty_sub := Label.new()
+	empty_sub.text = "Световой конус значительно повышает базовые характеристики персонажа и наделяет его уникальными пассивными свойствами."
+	empty_sub.add_theme_font_size_override("font_size", 13)
+	empty_sub.add_theme_color_override("font_color", Color(0.55, 0.60, 0.70))
+	empty_vbox.add_child(empty_sub)
+
+	# Кнопки действий
+	var btn_hbox := HBoxContainer.new()
+	btn_hbox.add_theme_constant_override("separation", 14)
+	vbox.add_child(btn_hbox)
+
 	btn_choose_light_cone = Button.new()
 	btn_choose_light_cone.text = "🗡 Выбрать Световой Конус..."
-	btn_choose_light_cone.custom_minimum_size = Vector2(320, 36)
+	btn_choose_light_cone.custom_minimum_size = Vector2(320, 44)
 	btn_choose_light_cone.add_theme_font_size_override("font_size", 14)
+	var bcl_sb := StyleBoxFlat.new()
+	bcl_sb.bg_color = Color(0.12, 0.20, 0.32, 0.95)
+	bcl_sb.border_color = Color(0.35, 0.65, 0.95, 0.9)
+	bcl_sb.set_border_width_all(2)
+	bcl_sb.set_corner_radius_all(8)
+	btn_choose_light_cone.add_theme_stylebox_override("normal", bcl_sb)
 	btn_choose_light_cone.pressed.connect(func():
 		_open_light_cone_selection_dialog(selected_char_for_build)
 	)
+	btn_hbox.add_child(btn_choose_light_cone)
 
-	var lc_row_hbox := HBoxContainer.new()
-	lc_row_hbox.add_theme_constant_override("separation", 10)
-	lc_row_hbox.add_child(btn_choose_light_cone)
-	opt_light_cone.visible = false
-	lc_row_hbox.add_child(opt_light_cone)
+	btn_unequip_light_cone = Button.new()
+	btn_unequip_light_cone.text = "❌ Снять Световой Конус"
+	btn_unequip_light_cone.custom_minimum_size = Vector2(220, 44)
+	btn_unequip_light_cone.add_theme_font_size_override("font_size", 14)
+	btn_unequip_light_cone.pressed.connect(func():
+		if not selected_char_for_build.is_empty():
+			TeamConfig.unequip_light_cone_from_character(selected_char_for_build)
+			_select_option_by_meta(opt_light_cone, "")
+			_update_lc_description()
+			_refresh_char_cone_tab(selected_char_for_build)
+			_refresh_char_stats_tab(selected_char_for_build)
+	)
+	btn_hbox.add_child(btn_unequip_light_cone)
 
-	desc_light_cone = _create_info_box()
-	build_editor_panel.add_child(_create_form_row("Световой Конус:", lc_row_hbox, desc_light_cone))
+	return scroll
 
-	var sep_relics := HSeparator.new()
-	build_editor_panel.add_child(sep_relics)
+func _build_sec_relics() -> Control:
+	var scroll := SmoothScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	var relics_sec_label := Label.new()
-	relics_sec_label.text = "🛡 Экипированные реликвии (Индивидуальные слоты):"
-	relics_sec_label.add_theme_font_size_override("font_size", 18)
-	relics_sec_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
-	build_editor_panel.add_child(relics_sec_label)
+	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 14)
+	scroll.add_child(vbox)
 
 	var relics_main_hbox := HBoxContainer.new()
 	relics_main_hbox.add_theme_constant_override("separation", 16)
 	relics_main_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	build_editor_panel.add_child(relics_main_hbox)
+	vbox.add_child(relics_main_hbox)
 
 	# Левая часть (3/4): Сетка плиток реликвий
 	char_equipped_relics_container = VBoxContainer.new()
@@ -2058,7 +4212,7 @@ func _build_characters_screen() -> void:
 	var sets_panel := PanelContainer.new()
 	sets_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sets_panel.size_flags_stretch_ratio = 1.0
-	sets_panel.custom_minimum_size = Vector2(240, 0)
+	sets_panel.custom_minimum_size = Vector2(250, 0)
 	var sp_sb := StyleBoxFlat.new()
 	sp_sb.bg_color = Color(0.08, 0.10, 0.16, 0.95)
 	sp_sb.border_color = Color(0.35, 0.45, 0.65, 0.8)
@@ -2082,8 +4236,7 @@ func _build_characters_screen() -> void:
 	sets_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sets_vbox.add_child(sets_title)
 
-	var sets_sep := HSeparator.new()
-	sets_vbox.add_child(sets_sep)
+	sets_vbox.add_child(HSeparator.new())
 
 	char_active_sets_label = Label.new()
 	char_active_sets_label.add_theme_font_size_override("font_size", 13)
@@ -2091,41 +4244,230 @@ func _build_characters_screen() -> void:
 	char_active_sets_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sets_vbox.add_child(char_active_sets_label)
 
-	opt_light_cone.item_selected.connect(func(_idx):
-		var selected_id := String(opt_light_cone.get_item_metadata(opt_light_cone.selected))
-		if not selected_id.is_empty():
-			if not TeamConfig.can_equip_light_cone(selected_char_for_build, selected_id):
-				var eq := TeamConfig.get_light_cone_equipped_characters(selected_id)
-				if not eq.is_empty():
-					_show_lc_transfer_confirm(selected_char_for_build, selected_id, eq, func():
-						_update_lc_description()
-						if is_menu_tutorial and menu_tut_step == 3 and selected_id == "apocalypse":
-							_run_menu_tut_step(4)
-					)
-					return
-		_update_lc_description()
-		if is_menu_tutorial and menu_tut_step == 3:
-			if selected_id == "apocalypse":
-				_run_menu_tut_step(4)
-	)
+	return scroll
 
-	btn_save_char_build = Button.new()
-	btn_save_char_build.text = "💾 Сохранить сборку персонажа"
-	btn_save_char_build.custom_minimum_size = Vector2(0, 48)
-	btn_save_char_build.add_theme_font_size_override("font_size", 16)
-	btn_save_char_build.pressed.connect(_save_current_char_build)
-	build_editor_panel.add_child(btn_save_char_build)
+func _build_sec_traces() -> Control:
+	var root := VBoxContainer.new()
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_theme_constant_override("separation", 10)
 
-	btn_char_back = Button.new()
-	btn_char_back.text = "↩ Назад в меню"
-	btn_char_back.custom_minimum_size = Vector2(250, 48)
-	btn_char_back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn_char_back.pressed.connect(func():
-		_show_screen("hub")
-		if is_menu_tutorial and (menu_tut_step == 10 or menu_tut_step == 102):
-			_run_menu_tut_step(9)
+	char_traces_title_lbl = Label.new()
+	char_traces_title_lbl.text = "🌲 Дерево умений и следов"
+	char_traces_title_lbl.add_theme_font_size_override("font_size", 18)
+	char_traces_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	root.add_child(char_traces_title_lbl)
+
+	var sub_hint := Label.new()
+	sub_hint.text = "Нажимайте на иконки способностей, возвышений и характеристик в дереве, чтобы открыть подробное описание."
+	sub_hint.add_theme_font_size_override("font_size", 12)
+	sub_hint.add_theme_color_override("font_color", Color(0.70, 0.76, 0.88))
+	root.add_child(sub_hint)
+
+	root.add_child(HSeparator.new())
+
+	var main_hbox := HBoxContainer.new()
+	main_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main_hbox.add_theme_constant_override("separation", 16)
+	root.add_child(main_hbox)
+
+	# Левая панель: Интерактивное Дерево умений
+	var tree_panel := PanelContainer.new()
+	tree_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tree_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tree_panel.size_flags_stretch_ratio = 1.3
+	tree_panel.custom_minimum_size = Vector2(490, 530)
+	var tp_sb := StyleBoxFlat.new()
+	tp_sb.bg_color = Color(0.05, 0.07, 0.11, 0.95)
+	tp_sb.border_color = Color(0.24, 0.34, 0.50, 0.6)
+	tp_sb.set_border_width_all(1)
+	tp_sb.set_corner_radius_all(12)
+	tree_panel.add_theme_stylebox_override("panel", tp_sb)
+	main_hbox.add_child(tree_panel)
+
+	var tree_scroll := SmoothScrollContainer.new()
+	tree_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tree_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tree_panel.add_child(tree_scroll)
+
+	# char_traces_container служит холстом (canvas) для нод дерева
+	char_traces_container = Control.new()
+	char_traces_container.custom_minimum_size = Vector2(480, 560)
+	char_traces_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	char_traces_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tree_scroll.add_child(char_traces_container)
+
+	# Слой рисования соединительных линий между нодами
+	char_traces_lines_canvas = Control.new()
+	char_traces_lines_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	char_traces_lines_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	char_traces_lines_canvas.draw.connect(_draw_tree_lines)
+	char_traces_container.add_child(char_traces_lines_canvas)
+
+	# Правая панель: Инспектор деталей выбранного умения / следа
+	char_traces_detail_panel = PanelContainer.new()
+	char_traces_detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	char_traces_detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	char_traces_detail_panel.size_flags_stretch_ratio = 1.0
+	char_traces_detail_panel.custom_minimum_size = Vector2(340, 0)
+	var dp_sb := StyleBoxFlat.new()
+	dp_sb.bg_color = Color(0.07, 0.09, 0.14, 0.95)
+	dp_sb.border_color = Color(0.30, 0.42, 0.62, 0.75)
+	dp_sb.set_border_width_all(1)
+	dp_sb.set_corner_radius_all(12)
+	dp_sb.content_margin_left = 16
+	dp_sb.content_margin_right = 16
+	dp_sb.content_margin_top = 16
+	dp_sb.content_margin_bottom = 16
+	char_traces_detail_panel.add_theme_stylebox_override("panel", dp_sb)
+	main_hbox.add_child(char_traces_detail_panel)
+
+	var detail_vbox := VBoxContainer.new()
+	detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_vbox.add_theme_constant_override("separation", 12)
+	char_traces_detail_panel.add_child(detail_vbox)
+
+	var detail_head_hbox := HBoxContainer.new()
+	detail_head_hbox.add_theme_constant_override("separation", 12)
+	detail_vbox.add_child(detail_head_hbox)
+
+	var icon_panel := PanelContainer.new()
+	icon_panel.custom_minimum_size = Vector2(50, 50)
+	var ip_sb := StyleBoxFlat.new()
+	ip_sb.bg_color = Color(0.12, 0.16, 0.24, 0.95)
+	ip_sb.border_color = Color(1.0, 0.85, 0.3, 0.8)
+	ip_sb.set_border_width_all(2)
+	ip_sb.set_corner_radius_all(25)
+	icon_panel.add_theme_stylebox_override("panel", ip_sb)
+	detail_head_hbox.add_child(icon_panel)
+
+	char_trace_detail_icon_lbl = Label.new()
+	char_trace_detail_icon_lbl.text = "⚔"
+	char_trace_detail_icon_lbl.add_theme_font_size_override("font_size", 24)
+	char_trace_detail_icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	char_trace_detail_icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	char_trace_detail_icon_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon_panel.add_child(char_trace_detail_icon_lbl)
+
+	var head_info_vbox := VBoxContainer.new()
+	head_info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_info_vbox.add_theme_constant_override("separation", 4)
+	detail_head_hbox.add_child(head_info_vbox)
+
+	char_trace_detail_title_lbl = Label.new()
+	char_trace_detail_title_lbl.text = "Базовая атака"
+	char_trace_detail_title_lbl.add_theme_font_size_override("font_size", 17)
+	char_trace_detail_title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	head_info_vbox.add_child(char_trace_detail_title_lbl)
+
+	var badges_hbox := HBoxContainer.new()
+	badges_hbox.add_theme_constant_override("separation", 6)
+	head_info_vbox.add_child(badges_hbox)
+
+	char_trace_detail_category_badge = Label.new()
+	char_trace_detail_category_badge.text = "[Базовая атака]"
+	char_trace_detail_category_badge.add_theme_font_size_override("font_size", 12)
+	char_trace_detail_category_badge.add_theme_color_override("font_color", Color(0.95, 0.55, 0.55))
+	badges_hbox.add_child(char_trace_detail_category_badge)
+
+	char_trace_detail_cost_badge = Label.new()
+	char_trace_detail_cost_badge.text = "+1 ОН, +20 ЭН"
+	char_trace_detail_cost_badge.add_theme_font_size_override("font_size", 12)
+	char_trace_detail_cost_badge.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
+	badges_hbox.add_child(char_trace_detail_cost_badge)
+
+	detail_vbox.add_child(HSeparator.new())
+
+	var desc_scroll := SmoothScrollContainer.new()
+	desc_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desc_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_vbox.add_child(desc_scroll)
+
+	char_trace_detail_desc_box = RichTextLabel.new()
+	char_trace_detail_desc_box.bbcode_enabled = true
+	char_trace_detail_desc_box.fit_content = true
+	char_trace_detail_desc_box.scroll_active = false
+	char_trace_detail_desc_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	char_trace_detail_desc_box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	char_trace_detail_desc_box.add_theme_font_size_override("normal_font_size", 14)
+	char_trace_detail_desc_box.add_theme_font_size_override("bold_font_size", 14)
+	char_trace_detail_desc_box.add_theme_color_override("default_color", Color(0.88, 0.93, 1.0))
+	desc_scroll.add_child(char_trace_detail_desc_box)
+
+	var btn_expand := Button.new()
+	btn_expand.text = "🔍 Открыть описание во весь экран"
+	btn_expand.custom_minimum_size = Vector2(0, 36)
+	btn_expand.add_theme_font_size_override("font_size", 13)
+	btn_expand.pressed.connect(func():
+		for n in char_trace_nodes_data:
+			if n.id == char_trace_selected_node_id:
+				_show_skill_modal(n)
+				break
 	)
-	characters_screen.add_child(btn_char_back)
+	detail_vbox.add_child(btn_expand)
+
+	return root
+
+func _build_sec_eidolons() -> Control:
+	var scroll := SmoothScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 14)
+	scroll.add_child(vbox)
+
+	var eidolon_head_card := PanelContainer.new()
+	var eh_sb := StyleBoxFlat.new()
+	eh_sb.bg_color = Color(0.08, 0.10, 0.16, 0.95)
+	eh_sb.border_color = Color(0.35, 0.45, 0.65, 0.8)
+	eh_sb.set_border_width_all(1)
+	eh_sb.set_corner_radius_all(10)
+	eh_sb.content_margin_left = 16
+	eh_sb.content_margin_right = 16
+	eh_sb.content_margin_top = 12
+	eh_sb.content_margin_bottom = 12
+	eidolon_head_card.add_theme_stylebox_override("panel", eh_sb)
+	vbox.add_child(eidolon_head_card)
+
+	var eh_vbox := VBoxContainer.new()
+	eh_vbox.add_theme_constant_override("separation", 8)
+	eidolon_head_card.add_child(eh_vbox)
+
+	char_eidolon_status_lbl = RichTextLabel.new()
+	char_eidolon_status_lbl.bbcode_enabled = true
+	char_eidolon_status_lbl.fit_content = true
+	char_eidolon_status_lbl.scroll_active = false
+	char_eidolon_status_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	char_eidolon_status_lbl.add_theme_font_size_override("normal_font_size", 16)
+	eh_vbox.add_child(char_eidolon_status_lbl)
+
+	var sel_row := HBoxContainer.new()
+	sel_row.add_theme_constant_override("separation", 10)
+	eh_vbox.add_child(sel_row)
+
+	var sel_lbl := Label.new()
+	sel_lbl.text = "Активный уровень эйдолона в сборке:"
+	sel_lbl.add_theme_font_size_override("font_size", 14)
+	sel_lbl.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	sel_row.add_child(sel_lbl)
+
+	char_eidolon_level_btns_row = HBoxContainer.new()
+	char_eidolon_level_btns_row.add_theme_constant_override("separation", 8)
+	sel_row.add_child(char_eidolon_level_btns_row)
+
+	vbox.add_child(HSeparator.new())
+
+	char_eidolons_container = VBoxContainer.new()
+	char_eidolons_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	char_eidolons_container.add_theme_constant_override("separation", 10)
+	vbox.add_child(char_eidolons_container)
+
+	return scroll
+
 
 func _create_form_row(label_text: String, control: Control, desc_box: RichTextLabel = null) -> VBoxContainer:
 	var row_vbox := VBoxContainer.new()
@@ -2220,15 +4562,19 @@ func _update_lc_description() -> void:
 
 	if lc_id.is_empty():
 		desc_light_cone.text = "[color=gray]Оружие не выбрано.[/color]"
-		return
+	else:
+		var cone: Dictionary = LightConeRegistry.get_cone(lc_id)
+		if not cone.is_empty():
+			desc_light_cone.text = "⚔ [b]%s[/b] (%d★)\n%s" % [
+				cone.get("name", "Конус"),
+				cone.get("rarity", 3),
+				cone.get("desc", "Описание отсутствует.")
+			]
 
-	var cone: Dictionary = LightConeRegistry.get_cone(lc_id)
-	if not cone.is_empty():
-		desc_light_cone.text = "⚔ [b]%s[/b] (%d★)\n%s" % [
-			cone.get("name", "Конус"),
-			cone.get("rarity", 3),
-			cone.get("desc", "Описание отсутствует.")
-		]
+	if not selected_char_for_build.is_empty():
+		_refresh_char_cone_tab(selected_char_for_build)
+		_refresh_char_stats_tab(selected_char_for_build)
+
 
 func _open_light_cone_selection_dialog(char_id: String) -> void:
 	if char_id.is_empty():
@@ -2459,13 +4805,16 @@ func _open_light_cone_selection_dialog(char_id: String) -> void:
 			action_btn.text = "Надеть"
 			action_btn.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6))
 			var chosen_lc_id: String = lc.id
+			if is_menu_tutorial and menu_tut_step == 3 and chosen_lc_id == "apocalypse":
+				call_deferred("_show_menu_pointer_for_control", action_btn, "left")
 			action_btn.pressed.connect(func():
 				TeamConfig.equip_light_cone_to_character(char_id, chosen_lc_id)
 				_select_option_by_meta(opt_light_cone, chosen_lc_id)
 				_update_lc_description()
+				overlay.visible = false
+				overlay.queue_free()
 				if is_menu_tutorial and menu_tut_step == 3 and chosen_lc_id == "apocalypse":
 					_run_menu_tut_step(4)
-				overlay.queue_free()
 			)
 		else:
 			action_btn.text = "🔄 Перенести"
@@ -2602,6 +4951,80 @@ func _update_relic_description(opt: OptionButton, target_label: RichTextLabel) -
 	else:
 		target_label.text = "[color=gray]Описание комплекта отсутствует.[/color]"
 
+func _create_roster_face_portrait(char_id: String, card_w: float = 52.0, card_h: float = 52.0) -> Control:
+	var char_data := CharacterRegistry.get_character(char_id)
+	var elem: int = int(char_data.get("element", 0))
+	var elem_col: Color = CombatConstants.get_element_color(elem)
+
+	var icon := Panel.new()
+	icon.custom_minimum_size = Vector2(card_w, card_h)
+	icon.size = Vector2(card_w, card_h)
+	icon.clip_contents = true
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var icon_sb := StyleBoxFlat.new()
+	icon_sb.set_corner_radius_all(8)
+	icon_sb.set_border_width_all(1)
+	icon_sb.border_color = Color(elem_col.r, elem_col.g, elem_col.b, 0.8)
+
+	var splash_tex: Texture2D = CharacterRegistry.get_character_splash(char_id)
+	if splash_tex != null:
+		icon_sb.bg_color = Color(0.04, 0.06, 0.10, 0.95)
+		icon.add_theme_stylebox_override("panel", icon_sb)
+
+		var splash_rect := TextureRect.new()
+		splash_rect.texture = splash_tex
+		splash_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		splash_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		splash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		splash_rect.modulate = Color(0.95, 0.95, 0.97, 1.0)
+
+		var tex_w: float = float(splash_tex.get_width())
+		var tex_h: float = float(splash_tex.get_height())
+		if tex_w <= 0.0:
+			tex_w = 1.0
+		if tex_h <= 0.0:
+			tex_h = 1.0
+
+		var base_scale: float = maxf(card_w / tex_w, card_h / tex_h)
+		var zoom: float = 3.4
+		var final_scale: float = base_scale * zoom
+		var draw_w: float = tex_w * final_scale
+		var draw_h: float = tex_h * final_scale
+
+		# Точка фокуса: центр по X (0.50), по Y чуть ниже макушки (0.22)
+		var focus_x: float = 0.50
+		var focus_y: float = 0.22
+		var target_center_x: float = card_w * 0.5
+		var target_center_y: float = card_h * 0.30
+		if SkinRegistry.normalize_character_id(char_id) == "marina_sky_guardian" and SkinRegistry.get_equipped_skin_id("marina_sky_guardian") == "marina_sg_carefree":
+			focus_x = 0.52 # правее
+			focus_y = 0.14 # выше
+			target_center_x = card_w * 0.50
+			target_center_y = card_h * 0.42
+
+		var pos_x: float = clampf(target_center_x - (focus_x * draw_w), card_w - draw_w, 0.0)
+		var pos_y: float = clampf(target_center_y - (focus_y * draw_h), card_h - draw_h, 0.0)
+
+		splash_rect.name = "RosterFaceTex"
+		splash_rect.position = Vector2(pos_x, pos_y)
+		splash_rect.size = Vector2(draw_w, draw_h)
+		icon.add_child(splash_rect)
+	else:
+		icon_sb.bg_color = Color(elem_col.r * 0.25, elem_col.g * 0.25, elem_col.b * 0.25, 0.95)
+		icon.add_theme_stylebox_override("panel", icon_sb)
+
+		var elem_lbl := Label.new()
+		elem_lbl.text = CombatConstants.ELEMENT_SYMBOLS.get(elem, "✦")
+		elem_lbl.add_theme_font_size_override("font_size", 22)
+		elem_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		elem_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		elem_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		elem_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.add_child(elem_lbl)
+
+	return icon
+
 func _refresh_characters_screen() -> void:
 	for child in char_build_roster_container.get_children():
 		child.queue_free()
@@ -2616,12 +5039,1068 @@ func _refresh_characters_screen() -> void:
 			continue
 
 		var btn := Button.new()
-		btn.text = "%s %s  [%s]" % [CombatConstants.ELEMENT_SYMBOLS[data.element], data.name, CombatConstants.get_element_name(data.element)]
-		btn.custom_minimum_size = Vector2(230, 46)
+		btn.custom_minimum_size = Vector2(268, 64)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.set_meta("char_id", char_id)
+
+		var m_box := MarginContainer.new()
+		m_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		m_box.add_theme_constant_override("margin_left", 6)
+		m_box.add_theme_constant_override("margin_right", 6)
+		m_box.add_theme_constant_override("margin_top", 6)
+		m_box.add_theme_constant_override("margin_bottom", 6)
+		m_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		btn.add_child(m_box)
+
+		var hbox := HBoxContainer.new()
+		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hbox.add_theme_constant_override("separation", 10)
+		hbox.alignment = BoxContainer.ALIGNMENT_BEGIN
+		m_box.add_child(hbox)
+
+		var portrait := _create_roster_face_portrait(char_id, 52.0, 52.0)
+		hbox.add_child(portrait)
+
+		var info_vbox := VBoxContainer.new()
+		info_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_vbox.add_theme_constant_override("separation", 2)
+		info_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+		hbox.add_child(info_vbox)
+
+		var top_row := HBoxContainer.new()
+		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info_vbox.add_child(top_row)
+
+		var name_lbl := Label.new()
+		name_lbl.text = data.name
+		name_lbl.add_theme_font_size_override("font_size", 14)
+		var rar: int = int(data.get("rarity", 4))
+		var n_col: Color = Color(1.0, 0.85, 0.35) if rar == 5 else (Color(0.85, 0.65, 1.0) if rar == 4 else Color(0.5, 0.8, 1.0))
+		name_lbl.add_theme_color_override("font_color", n_col)
+		top_row.add_child(name_lbl)
+
+		var sp := Control.new()
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top_row.add_child(sp)
+
+		var saved_b := TeamConfig.get_saved_build(char_id)
+		var e_lvl: int = int(saved_b.get("eidolon", 0))
+		var e_badge := Label.new()
+		e_badge.name = "EidolonBadge"
+		e_badge.text = "E%d" % e_lvl
+		e_badge.add_theme_font_size_override("font_size", 11)
+		e_badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if e_lvl > 0 else Color(0.6, 0.7, 0.85))
+		top_row.add_child(e_badge)
+
+		var sub_lbl := Label.new()
+		sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var path_val: int = int(data.get("path", 0))
+		var elem_val: int = int(data.get("element", 0))
+		sub_lbl.text = "%s %s • %s %s" % [
+			CharacterRegistry.get_path_icon(path_val),
+			CharacterRegistry.get_path_name(path_val),
+			CombatConstants.ELEMENT_SYMBOLS.get(elem_val, "✦"),
+			CombatConstants.get_element_name(elem_val)
+		]
+		sub_lbl.add_theme_font_size_override("font_size", 11)
+		sub_lbl.add_theme_color_override("font_color", Color(0.65, 0.72, 0.82))
+		info_vbox.add_child(sub_lbl)
+
 		btn.pressed.connect(_select_char_for_build.bind(char_id))
 		char_build_roster_container.add_child(btn)
 
-	_select_char_for_build(TeamConfig.unlocked_characters[0])
+	var initial_id: String = selected_char_for_build
+	if initial_id.is_empty() or not (initial_id in TeamConfig.unlocked_characters):
+		initial_id = TeamConfig.unlocked_characters[0]
+	_select_char_for_build(initial_id)
+	_switch_char_section(_char_current_tab)
+	if btn_char_back and is_instance_valid(btn_char_back):
+		if is_menu_tutorial and menu_tut_step != 102 and menu_tut_step < 9:
+			btn_char_back.disabled = true
+
+func _update_roster_selection_visuals() -> void:
+	for child in char_build_roster_container.get_children():
+		if not child is Button: continue
+		var btn: Button = child as Button
+		var c_id: String = String(btn.get_meta("char_id", ""))
+		var is_selected := (c_id == selected_char_for_build)
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(10)
+		sb.set_border_width_all(2 if is_selected else 1)
+		if is_selected:
+			sb.bg_color = Color(0.18, 0.24, 0.36, 0.95)
+			sb.border_color = Color(1.0, 0.85, 0.30, 0.95)
+		else:
+			sb.bg_color = Color(0.08, 0.10, 0.16, 0.85)
+			sb.border_color = Color(0.24, 0.30, 0.42, 0.5)
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", sb)
+		btn.add_theme_stylebox_override("pressed", sb)
+
+		var badge: Label = btn.find_child("EidolonBadge", true, false) as Label
+		if badge:
+			var s_b := TeamConfig.get_saved_build(c_id)
+			var e: int = int(s_b.get("eidolon", 0))
+			badge.text = "E%d" % e
+			badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if e > 0 else Color(0.6, 0.7, 0.85))
+
+func _switch_char_section(tab_idx: int) -> void:
+	_char_current_tab = tab_idx
+	if char_sec_stats: char_sec_stats.visible = (tab_idx == 0)
+	if char_sec_cone: char_sec_cone.visible = (tab_idx == 1)
+	if char_sec_relics: char_sec_relics.visible = (tab_idx == 2)
+	if char_sec_traces: char_sec_traces.visible = (tab_idx == 3)
+	if char_sec_eidolons: char_sec_eidolons.visible = (tab_idx == 4)
+	if char_sec_skins: char_sec_skins.visible = (tab_idx == 5)
+
+	for i in range(char_tab_btns.size()):
+		var btn: Button = char_tab_btns[i]
+		if not is_instance_valid(btn): continue
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(8)
+		sb.content_margin_left = 16
+		sb.content_margin_right = 16
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		if i == tab_idx:
+			sb.bg_color = ObsidianAtlasTheme.GOLD
+			sb.border_color = ObsidianAtlasTheme.GOLD_BRIGHT
+			sb.set_border_width_all(1)
+			btn.add_theme_color_override("font_color", Color(0.06, 0.05, 0.04))
+		else:
+			sb.bg_color = Color(0.068, 0.075, 0.108, 0.78)
+			sb.border_color = Color(0.92, 0.74, 0.34, 0.22)
+			sb.set_border_width_all(1)
+			btn.add_theme_color_override("font_color", ObsidianAtlasTheme.TEXT_MUTED)
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", sb)
+		btn.add_theme_stylebox_override("pressed", sb)
+
+	if tab_idx == 0 and not selected_char_for_build.is_empty():
+		_refresh_char_stats_tab(selected_char_for_build)
+	elif tab_idx == 1 and not selected_char_for_build.is_empty():
+		_refresh_char_cone_tab(selected_char_for_build)
+	elif tab_idx == 2 and not selected_char_for_build.is_empty():
+		_update_equipped_relics_ui(selected_char_for_build)
+	elif tab_idx == 3 and not selected_char_for_build.is_empty():
+		_refresh_char_traces_tab(selected_char_for_build)
+	elif tab_idx == 4 and not selected_char_for_build.is_empty():
+		_refresh_char_eidolons_tab(selected_char_for_build)
+	elif tab_idx == 5 and not selected_char_for_build.is_empty():
+		_refresh_char_skins_tab(selected_char_for_build)
+
+func _lock_char_tabs_during_tutorial(locked: bool, allow_tab: int = -1) -> void:
+	for t_i in range(char_tab_btns.size()):
+		var btn: Button = char_tab_btns[t_i]
+		if not is_instance_valid(btn): continue
+		if locked:
+			btn.disabled = (t_i != allow_tab)
+		else:
+			btn.disabled = false
+
+func _calculate_realtime_character_stats(char_id: String) -> Dictionary:
+	var dummy := _create_dummy_unit_for_db(char_id)
+	var base_hp: float = dummy.stats.max_hp if dummy != null else 3000.0
+	var base_atk: float = dummy.stats.atk if dummy != null else 1200.0
+	var base_def: float = dummy.stats.def if dummy != null else 800.0
+	var base_spd: float = dummy.stats.spd if dummy != null else 100.0
+	var base_cr: float = dummy.stats.crit_rate if dummy != null else 0.05
+	var base_cd: float = dummy.stats.crit_dmg if dummy != null else 0.50
+	var base_be: float = dummy.stats.break_effect if dummy != null else 0.0
+	var base_ehr: float = dummy.stats.effect_hit_rate if dummy != null else 0.0
+	var base_res: float = dummy.stats.effect_res if dummy != null else 0.0
+	var max_energy: float = dummy.max_energy if dummy != null else 120.0
+
+	var equipped := TeamConfig.get_equipped_relics(char_id)
+	var total_stats: Dictionary = {}
+
+	for slot_k in equipped:
+		var r: Dictionary = equipped[slot_k]
+		var m: Dictionary = r.get("main_stat", {})
+		if not m.is_empty():
+			var m_t := String(m.get("type", ""))
+			var m_v := float(m.get("value", 0.0))
+			total_stats[m_t] = float(total_stats.get(m_t, 0.0)) + m_v
+		for s in r.get("substats", []):
+			if s is Dictionary:
+				var s_t := String(s.get("type", ""))
+				var s_v := float(s.get("value", 0.0))
+				total_stats[s_t] = float(total_stats.get(s_t, 0.0)) + s_v
+
+	var set_counts := RelicSystem.get_set_counts_from_equipped(equipped)
+	if set_counts.is_empty():
+		var saved_b := TeamConfig.get_saved_build(char_id)
+		if saved_b.has("relics") and saved_b["relics"] is Dictionary:
+			set_counts = RelicSystem.get_set_counts_from_equipped(saved_b["relics"])
+	RelicSystem.apply_set_bonuses_to_stats(set_counts, total_stats, base_spd)
+
+	var cur_hp_pct: float = float(total_stats.get("hp_pct", 0.0))
+	var cur_flat_hp: float = float(total_stats.get("flat_hp", 0.0))
+	var cur_atk_pct: float = float(total_stats.get("atk_pct", 0.0))
+	var cur_flat_atk: float = float(total_stats.get("flat_atk", 0.0))
+	var cur_def_pct: float = float(total_stats.get("def_pct", 0.0))
+	var cur_flat_def: float = float(total_stats.get("flat_def", 0.0))
+	var cur_spd_add: float = float(total_stats.get("speed", 0.0))
+	var cur_cr_add: float = float(total_stats.get("crit_rate", 0.0))
+	var cur_cd_add: float = float(total_stats.get("crit_dmg", 0.0))
+	var cur_be_add: float = float(total_stats.get("break_effect", 0.0))
+	var cur_ehr_add: float = float(total_stats.get("ehr", 0.0))
+	var cur_res_add: float = float(total_stats.get("eff_res", 0.0))
+
+	var total_hp: float = (base_hp * (1.0 + cur_hp_pct)) + cur_flat_hp
+	var total_atk: float = (base_atk * (1.0 + cur_atk_pct)) + cur_flat_atk
+	var total_def: float = (base_def * (1.0 + cur_def_pct)) + cur_flat_def
+	var total_spd: float = base_spd + cur_spd_add
+	var total_cr: float = base_cr + cur_cr_add
+	var total_cd: float = base_cd + cur_cd_add
+	var total_be: float = base_be + cur_be_add
+	var total_ehr: float = base_ehr + cur_ehr_add
+	var total_res: float = base_res + cur_res_add
+
+	return {
+		"base_hp": base_hp, "bonus_hp": total_hp - base_hp, "total_hp": total_hp,
+		"base_atk": base_atk, "bonus_atk": total_atk - base_atk, "total_atk": total_atk,
+		"base_def": base_def, "bonus_def": total_def - base_def, "total_def": total_def,
+		"base_spd": base_spd, "bonus_spd": cur_spd_add, "total_spd": total_spd,
+		"base_cr": base_cr, "bonus_cr": cur_cr_add, "total_cr": total_cr,
+		"base_cd": base_cd, "bonus_cd": cur_cd_add, "total_cd": total_cd,
+		"base_be": base_be, "bonus_be": cur_be_add, "total_be": total_be,
+		"total_ehr": total_ehr, "total_res": total_res, "max_energy": max_energy
+	}
+
+func _refresh_char_stats_tab(char_id: String) -> void:
+	if not char_sec_stats or not is_instance_valid(char_sec_stats): return
+	var data := CharacterRegistry.get_character(char_id)
+	if data.is_empty(): return
+
+	var elem_val: int = int(data.get("element", 0))
+	var elem_sym: String = CombatConstants.ELEMENT_SYMBOLS.get(elem_val, "✦")
+	var elem_name: String = CombatConstants.get_element_name(elem_val)
+	var elem_col: Color = CombatConstants.get_element_color(elem_val)
+	var path_val: int = int(data.get("path", 0))
+	var path_icon: String = CharacterRegistry.get_path_icon(path_val)
+	var path_name: String = CharacterRegistry.get_path_name(path_val)
+
+	var factions_formatted: String = FactionSystem.get_unit_factions_formatted(char_id)
+
+	var splash_tex: Texture2D = CharacterRegistry.get_character_splash(char_id)
+	if splash_tex != null:
+		char_stats_splash_rect.texture = splash_tex
+		char_stats_splash_rect.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		if SkinRegistry.normalize_character_id(char_id) == "marina_sky_guardian" and SkinRegistry.get_equipped_skin_id("marina_sky_guardian") == "marina_sg_carefree":
+			# Поднимаем камеру чуть выше и правее для скина «Марина: Беспечные деньки»
+			char_stats_splash_rect.offset_top = 0.0
+			char_stats_splash_rect.offset_bottom = 96.0
+			char_stats_splash_rect.offset_left = -78.0
+			char_stats_splash_rect.offset_right = 18.0
+		else:
+			char_stats_splash_rect.offset_top = 36.0
+			char_stats_splash_rect.offset_bottom = 36.0
+			char_stats_splash_rect.offset_left = 0.0
+			char_stats_splash_rect.offset_right = 0.0
+		char_stats_splash_rect.visible = true
+		char_stats_splash_fallback.visible = false
+		char_stats_splash_name_lbl.text = SkinRegistry.get_display_name(char_id, data.name)
+		char_stats_splash_sub_lbl.text = "%s %s  •  %s %s" % [elem_sym, elem_name, path_icon, path_name]
+		if char_stats_splash_factions_lbl:
+			char_stats_splash_factions_lbl.text = factions_formatted
+	else:
+		char_stats_splash_rect.visible = false
+		char_stats_splash_fallback.visible = true
+		char_stats_fallback_elem_lbl.text = "%s %s" % [elem_sym, elem_name]
+		char_stats_fallback_elem_lbl.add_theme_color_override("font_color", elem_col)
+		char_stats_fallback_name_lbl.text = SkinRegistry.get_display_name(char_id, data.name)
+		char_stats_fallback_path_lbl.text = "%s %s" % [path_icon, path_name]
+		if char_stats_fallback_factions_lbl:
+			char_stats_fallback_factions_lbl.text = factions_formatted
+
+	char_stats_bio_lbl.text = "« [i]%s[/i] »" % data.get("description", "")
+
+	var st := _calculate_realtime_character_stats(char_id)
+	var stats_lines: Array[String] = [
+		"❤️ [b]Макс. HP:[/b] %d [color=#4ade80](+%d)[/color] ➔ [b][color=#4ade80]%d[/color][/b]" % [int(st.base_hp), int(st.bonus_hp), int(st.total_hp)],
+		"⚔️ [b]Сила атаки (АТК):[/b] %d [color=#f87171](+%d)[/color] ➔ [b][color=#f87171]%d[/color][/b]" % [int(st.base_atk), int(st.bonus_atk), int(st.total_atk)],
+		"🛡️ [b]Защита (ЗАЩ):[/b] %d [color=#60a5fa](+%d)[/color] ➔ [b][color=#60a5fa]%d[/color][/b]" % [int(st.base_def), int(st.bonus_def), int(st.total_def)],
+		"⚡ [b]Скорость (СКОР):[/b] %d [color=#38bdf8](+%d)[/color] ➔ [b][color=#38bdf8]%d[/color][/b]" % [int(st.base_spd), int(st.bonus_spd), int(st.total_spd)],
+		"🎯 [b]Крит. шанс:[/b] %.1f%% [color=#fbbf24](+%.1f%%)[/color] ➔ [b][color=#fbbf24]%.1f%%[/color][/b]" % [st.base_cr * 100.0, st.bonus_cr * 100.0, st.total_cr * 100.0],
+		"💥 [b]Крит. урон:[/b] %.1f%% [color=#fbbf24](+%.1f%%)[/color] ➔ [b][color=#fbbf24]%.1f%%[/color][/b]" % [st.base_cd * 100.0, st.bonus_cd * 100.0, st.total_cd * 100.0],
+		"🔨 [b]Эффект пробития:[/b] %.1f%% [color=#c084fc](+%.1f%%)[/color] ➔ [b][color=#c084fc]%.1f%%[/color][/b]" % [st.base_be * 100.0, st.bonus_be * 100.0, st.total_be * 100.0],
+		"👁️ [b]Шанс попадания (ШПЭ):[/b] [b]%.1f%%[/b]" % [st.total_ehr * 100.0],
+		"🔰 [b]Сопротивление эффектам:[/b] [b]%.1f%%[/b]" % [st.total_res * 100.0],
+		"✨ [b]Макс. энергия:[/b] [b]%d[/b]" % [int(st.max_energy)]
+	]
+	char_stats_rt_lbl.text = "\n".join(stats_lines)
+
+	var saved_b := TeamConfig.get_saved_build(char_id)
+	var lc_id: String = String(saved_b.get("light_cone", ""))
+	var lc_str := "[color=gray]Без оружия[/color]"
+	if not lc_id.is_empty():
+		var cone := LightConeRegistry.get_cone(lc_id)
+		var rar_c: int = int(cone.get("rarity", 3))
+		var c_col := "gold" if rar_c == 5 else ("#c084fc" if rar_c == 4 else "#60a5fa")
+		lc_str = "[color=%s]🗡 %s (%d★)[/color]" % [c_col, cone.get("name", lc_id), rar_c]
+
+	var eq_relics := TeamConfig.get_equipped_relics(char_id)
+	var all_set_counts := RelicSystem.get_set_counts_from_equipped(eq_relics)
+	if all_set_counts.is_empty() and saved_b.has("relics") and saved_b["relics"] is Dictionary:
+		all_set_counts = RelicSystem.get_set_counts_from_equipped(saved_b["relics"])
+	var set_strs: Array[String] = []
+	for s_id in all_set_counts:
+		var cnt: int = int(all_set_counts[s_id])
+		if cnt >= 4:
+			set_strs.append("✦ %s (4 части)" % RelicSystem.get_set_name(s_id))
+		elif cnt >= 2:
+			var is_pl: bool = (s_id in ["detroit", "lost_edge", "japan_island", "krasnodar", "other_side_universe", "irkutsk", "server_depths", "inverted_depths", "risen_krasnodar", "ruins_hq"])
+			if is_pl:
+				set_strs.append("✦ %s (Планарный сет 2 части)" % RelicSystem.get_set_name(s_id))
+			else:
+				set_strs.append("✦ %s (2 части)" % RelicSystem.get_set_name(s_id))
+	var relics_summary := ", ".join(set_strs) if not set_strs.is_empty() else "[color=gray]Активные сеты отсутствуют[/color]"
+
+	var tip_str := _get_db_recommendation(char_id, "tip")
+	var allies_str := _get_db_recommendation(char_id, "allies")
+
+	var summary_text := "• [b]Фракции:[/b] %s\n• [b]Световой конус:[/b] %s\n• [b]Активные сеты:[/b] %s\n" % [factions_formatted, lc_str, relics_summary]
+	if not allies_str.is_empty():
+		summary_text += "\n• [b]Рекомендуемые союзники:[/b]\n%s\n" % allies_str
+	if not tip_str.is_empty():
+		summary_text += "\n%s" % tip_str
+	char_stats_gear_summary_lbl.text = summary_text
+
+func _refresh_char_cone_tab(char_id: String) -> void:
+	if not char_sec_cone or not is_instance_valid(char_sec_cone): return
+	var saved := TeamConfig.get_saved_build(char_id)
+	var lc_id: String = String(saved.get("light_cone", ""))
+
+	if lc_id.is_empty():
+		char_cone_preview_panel.visible = false
+		char_cone_empty_panel.visible = true
+		btn_unequip_light_cone.visible = false
+		btn_choose_light_cone.text = "🗡 Выбрать Световой Конус..."
+	else:
+		char_cone_empty_panel.visible = false
+		char_cone_preview_panel.visible = true
+		btn_unequip_light_cone.visible = true
+		btn_choose_light_cone.text = "🔄 Сменить Световой Конус..."
+
+		var cone := LightConeRegistry.get_cone(lc_id)
+		var rar: int = int(cone.get("rarity", 3))
+		var col: Color = Color(1.0, 0.85, 0.3) if rar == 5 else (Color(0.8, 0.5, 1.0) if rar == 4 else Color(0.4, 0.7, 1.0))
+
+		var cp_sb := StyleBoxFlat.new()
+		cp_sb.bg_color = Color(0.08, 0.11, 0.17, 0.98)
+		cp_sb.border_color = col
+		cp_sb.set_border_width_all(2)
+		cp_sb.set_corner_radius_all(12)
+		cp_sb.content_margin_left = 20
+		cp_sb.content_margin_right = 20
+		cp_sb.content_margin_top = 16
+		cp_sb.content_margin_bottom = 16
+		char_cone_preview_panel.add_theme_stylebox_override("panel", cp_sb)
+
+		char_cone_title_lbl.text = cone.get("name", lc_id)
+		char_cone_title_lbl.add_theme_color_override("font_color", col)
+		char_cone_rarity_lbl.text = "★".repeat(rar)
+		char_cone_rarity_lbl.add_theme_color_override("font_color", col)
+		var p_val: int = int(cone.get("path", 0))
+		char_cone_path_lbl.text = "Путь: %s %s" % [CharacterRegistry.get_path_icon(p_val), CharacterRegistry.get_path_name(p_val)]
+		char_cone_desc_box.text = "[b]Пассивный навык конуса:[/b]\n\n" + cone.get("desc", "Описание отсутствует.")
+		char_cone_owner_lbl.text = "✓ Экипировано на герое: %s" % CharacterRegistry.get_character(char_id).get("name", char_id)
+
+func _refresh_char_traces_tab(char_id: String) -> void:
+	if not char_sec_traces or not is_instance_valid(char_sec_traces): return
+	var char_data := CharacterRegistry.get_character(char_id)
+	char_traces_title_lbl.text = "🌲 Дерево умений и следов: %s" % char_data.get("name", char_id)
+
+	# Очищаем холст нод, сохраняя слой линий char_traces_lines_canvas
+	for child in char_traces_container.get_children():
+		if child == char_traces_lines_canvas:
+			continue
+		char_traces_container.remove_child(child)
+		child.queue_free()
+
+	char_trace_node_buttons.clear()
+	char_trace_nodes_data = _parse_character_skill_tree_nodes(char_id)
+
+	var max_tree_y: float = 560.0
+	for n_data in char_trace_nodes_data:
+		var pos_v: Vector2 = n_data.get("tree_pos", Vector2.ZERO)
+		max_tree_y = max(max_tree_y, pos_v.y + 100.0)
+	char_traces_container.custom_minimum_size = Vector2(480, max_tree_y)
+
+	# Создаем интерактивные ноды дерева на холсте
+	for n_data in char_trace_nodes_data:
+		var n_id: String = String(n_data.get("id", ""))
+		var pos_v: Vector2 = n_data.get("tree_pos", Vector2.ZERO)
+		var accent_col: Color = n_data.get("accent_color", Color(0.4, 0.7, 1.0))
+
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(60, 60)
+		btn.size = Vector2(60, 60)
+		btn.position = pos_v
+
+		var btn_sb := StyleBoxFlat.new()
+		btn_sb.set_corner_radius_all(30)
+		btn_sb.bg_color = Color(0.08, 0.11, 0.18, 0.95)
+		btn_sb.border_color = accent_col
+		btn_sb.set_border_width_all(2)
+		btn.add_theme_stylebox_override("normal", btn_sb)
+		btn.add_theme_stylebox_override("hover", btn_sb)
+		btn.add_theme_stylebox_override("pressed", btn_sb)
+		btn.set_meta("stylebox", btn_sb)
+		btn.set_meta("accent_color", accent_col)
+
+		var icon_lbl := Label.new()
+		icon_lbl.text = String(n_data.get("icon", "✦"))
+		icon_lbl.add_theme_font_size_override("font_size", 22)
+		icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		icon_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(icon_lbl)
+
+		var node_captured: Dictionary = n_data
+		btn.pressed.connect(func():
+			_select_tree_node(node_captured)
+		)
+
+		char_traces_container.add_child(btn)
+		char_trace_node_buttons[n_id] = btn
+
+		var sub_lbl := Label.new()
+		sub_lbl.text = String(n_data.get("short_name", ""))
+		sub_lbl.add_theme_font_size_override("font_size", 11)
+		sub_lbl.add_theme_color_override("font_color", accent_col)
+		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub_lbl.position = Vector2(pos_v.x - 25, pos_v.y + 62)
+		sub_lbl.size = Vector2(110, 18)
+		sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		char_traces_container.add_child(sub_lbl)
+
+	# Выбираем базовую атаку или первую доступную ноду
+	var default_node: Dictionary = char_trace_nodes_data[0]
+	for n in char_trace_nodes_data:
+		if n.id == "basic":
+			default_node = n
+			break
+	_select_tree_node(default_node)
+
+func _select_tree_node(node_data: Dictionary) -> void:
+	char_trace_selected_node_id = String(node_data.get("id", ""))
+	if char_trace_detail_icon_lbl:
+		char_trace_detail_icon_lbl.text = String(node_data.get("icon", "✦"))
+	if char_trace_detail_title_lbl:
+		char_trace_detail_title_lbl.text = String(node_data.get("name", ""))
+	if char_trace_detail_category_badge:
+		char_trace_detail_category_badge.text = "[%s]" % String(node_data.get("category", ""))
+		char_trace_detail_category_badge.add_theme_color_override("font_color", Color(node_data.get("accent_color", Color.WHITE)))
+	if char_trace_detail_cost_badge:
+		char_trace_detail_cost_badge.text = String(node_data.get("cost", ""))
+	if char_trace_detail_desc_box:
+		char_trace_detail_desc_box.text = String(node_data.get("desc", ""))
+
+	# Обновляем визуальные стили кнопок на холсте дерева
+	for n_id in char_trace_node_buttons:
+		var btn: Button = char_trace_node_buttons[n_id]
+		if not is_instance_valid(btn): continue
+		var is_cur: bool = (n_id == char_trace_selected_node_id)
+		var btn_sb: StyleBoxFlat = btn.get_meta("stylebox", null)
+		if btn_sb:
+			if is_cur:
+				btn_sb.border_color = Color(1.0, 0.88, 0.35, 1.0)
+				btn_sb.set_border_width_all(3)
+				btn_sb.bg_color = Color(0.18, 0.24, 0.38, 0.98)
+			else:
+				var orig_col: Color = btn.get_meta("accent_color", Color(0.3, 0.5, 0.8))
+				btn_sb.border_color = orig_col
+				btn_sb.set_border_width_all(2)
+				btn_sb.bg_color = Color(0.08, 0.11, 0.18, 0.95)
+
+	if char_traces_lines_canvas and is_instance_valid(char_traces_lines_canvas):
+		char_traces_lines_canvas.queue_redraw()
+
+func _draw_tree_lines() -> void:
+	if not char_traces_lines_canvas or not is_instance_valid(char_traces_lines_canvas):
+		return
+	for n_data in char_trace_nodes_data:
+		var from_id: String = String(n_data.get("id", ""))
+		var conns: Array = n_data.get("connect_to", [])
+		if not char_trace_node_buttons.has(from_id):
+			continue
+		var btn_from: Control = char_trace_node_buttons[from_id]
+		if not is_instance_valid(btn_from):
+			continue
+		var p1: Vector2 = btn_from.position + Vector2(30, 30)
+
+		for to_id_any in conns:
+			var to_id := String(to_id_any)
+			if not char_trace_node_buttons.has(to_id):
+				continue
+			var btn_to: Control = char_trace_node_buttons[to_id]
+			if not is_instance_valid(btn_to):
+				continue
+			var p2: Vector2 = btn_to.position + Vector2(30, 30)
+
+			var is_active := (from_id == char_trace_selected_node_id or to_id == char_trace_selected_node_id)
+			if is_active:
+				char_traces_lines_canvas.draw_line(p1, p2, Color(1.0, 0.85, 0.35, 0.4), 6.0, true)
+				char_traces_lines_canvas.draw_line(p1, p2, Color(1.0, 0.90, 0.45, 0.95), 3.0, true)
+			else:
+				char_traces_lines_canvas.draw_line(p1, p2, Color(0.18, 0.28, 0.45, 0.4), 5.0, true)
+				char_traces_lines_canvas.draw_line(p1, p2, Color(0.32, 0.48, 0.70, 0.75), 2.0, true)
+
+func _show_skill_modal(node_data: Dictionary) -> void:
+	var modal_overlay := ColorRect.new()
+	modal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal_overlay.color = Color(0.0, 0.0, 0.0, 0.75)
+	add_child(modal_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 420)
+	var p_sb := StyleBoxFlat.new()
+	p_sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	p_sb.border_color = Color(node_data.get("accent_color", Color(1.0, 0.85, 0.3)))
+	p_sb.set_border_width_all(2)
+	p_sb.set_corner_radius_all(14)
+	p_sb.content_margin_left = 22
+	p_sb.content_margin_right = 22
+	p_sb.content_margin_top = 20
+	p_sb.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 12)
+	vbox.add_child(top_row)
+
+	var icon_lbl := Label.new()
+	icon_lbl.text = String(node_data.get("icon", "✦"))
+	icon_lbl.add_theme_font_size_override("font_size", 30)
+	top_row.add_child(icon_lbl)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(title_vbox)
+
+	var name_lbl := Label.new()
+	name_lbl.text = String(node_data.get("name", ""))
+	name_lbl.add_theme_font_size_override("font_size", 20)
+	name_lbl.add_theme_color_override("font_color", Color.WHITE)
+	title_vbox.add_child(name_lbl)
+
+	var tags_lbl := Label.new()
+	tags_lbl.text = "%s  •  %s" % [String(node_data.get("category", "")), String(node_data.get("cost", ""))]
+	tags_lbl.add_theme_font_size_override("font_size", 12)
+	tags_lbl.add_theme_color_override("font_color", Color(node_data.get("accent_color", Color(0.4, 0.8, 1.0))))
+	title_vbox.add_child(tags_lbl)
+
+	vbox.add_child(HSeparator.new())
+
+	var scroll := SmoothScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+
+	var desc := RichTextLabel.new()
+	desc.bbcode_enabled = true
+	desc.fit_content = true
+	desc.scroll_active = false
+	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.text = String(node_data.get("desc", ""))
+	desc.add_theme_font_size_override("normal_font_size", 15)
+	desc.add_theme_font_size_override("bold_font_size", 15)
+	desc.add_theme_color_override("default_color", Color(0.90, 0.94, 1.0))
+	scroll.add_child(desc)
+
+	var close_btn := Button.new()
+	close_btn.text = "✕ Закрыть"
+	close_btn.custom_minimum_size = Vector2(0, 42)
+	close_btn.add_theme_font_size_override("font_size", 14)
+	close_btn.pressed.connect(func(): modal_overlay.queue_free())
+	vbox.add_child(close_btn)
+
+func _parse_character_skill_tree_nodes(char_id: String) -> Array[Dictionary]:
+	var dummy := _create_dummy_unit_for_db(char_id)
+	var raw: String = BattleInfoProvider.get_skills_text(dummy) if dummy != null else ""
+	var char_data := CharacterRegistry.get_character(char_id)
+	var elem_val: int = int(char_data.get("element", 0))
+	var elem_name: String = CombatConstants.get_element_name(elem_val)
+	var path_val: int = int(char_data.get("path", 0))
+
+	# Маркеры и поиск ключевых секций в тексте
+	var basic_text := _extract_section_text(raw, ["⚔ [b]Базовая", "⚔ Базовая", "Базовая атака:", "Базовая:", "⚔"], ["🔷", "🔹", "✨", "💡", "🩸", "👁", "♻", "Талант", "⚡", "🎯"])
+	var skill_q_text := _extract_section_text(raw, ["🔷 [b]Навык Q", "🔷 Навык Q", "🔷 [b]Улучшенный Q", "🔷", "Навык Q:"], ["🔹", "✨", "💡", "🩸", "👁", "♻", "Талант", "⚡", "🎯"])
+	var skill_e_text := _extract_section_text(raw, ["🔹 [b]Навык E", "🔹 Навык E", "🔹 [b]Усиленный Навык E", "🔹", "Навык E:"], ["✨", "💡", "🩸", "👁", "♻", "Талант", "⚡", "🎯"])
+	var ult_text := _extract_section_text(raw, ["✨ [b]Сверхспособность", "✨ Сверхспособность", "✨ Аря", "✨"], ["💡", "🩸", "👁", "♻", "Талант", "⚡ [b]Следы", "⚡ Следы", "Следы:", "🎯", "Техника", "Эйдолоны"])
+	var talent_text := _extract_section_text(raw, ["💡 [b]Талант", "💡 Талант", "💡", "🩸 [b]Талант", "🩸", "👁 [b]Талант", "👁", "♻ [b]Талант", "♻", "Талант —", "Талант:"], ["⚡ [b]Следы", "⚡ Следы", "Следы:", "🎯", "Техника", "Эйдолоны"])
+	var traces_raw := _extract_section_text(raw, ["⚡ [b]Следы", "⚡ Следы", "[color=cyan]Следы:", "Следы:", "Следы"], ["🎯 [b]Техника", "🎯 Техника", "🎯", "[color=orange]⚡ Техника", "⚡ Техника", "Техника", "Эйдолоны", "[color=purple]Эйдолоны"])
+	var tech_text := _extract_section_text(raw, ["🎯 [b]Техника", "🎯 Техника", "🎯", "[color=orange]⚡ Техника", "⚡ Техника", "Техника"], ["⚡ [b]Следы", "Следы", "Эйдолоны", "[color=purple]Эйдолоны"])
+
+	if skill_q_text.is_empty():
+		skill_q_text = _extract_section_text(raw, ["Навык:"], ["🔹", "✨", "💡", "🩸", "👁", "♻", "Талант", "⚡", "🎯"])
+
+	var trace_1_text := _extract_trace_item(traces_raw, 1)
+	var trace_2_text := _extract_trace_item(traces_raw, 2)
+	var trace_3_text := _extract_trace_item(traces_raw, 3)
+
+	if trace_1_text.is_empty():
+		trace_1_text = "Информация недоступна"
+	if trace_2_text.is_empty():
+		trace_2_text = "Информация недоступна"
+	if trace_3_text.is_empty():
+		trace_3_text = "Информация недоступна"
+
+	if tech_text.is_empty():
+		tech_text = "Немедленно атакует противника перед началом боя, нанося урон стихии %s и накладывая ослабление на первую волну." % elem_name
+
+	var has_e := (not skill_e_text.is_empty())
+
+	# Статы следов в зависимости от пути
+	var stat_1_name := "💎 Крит. шанс +8.0%"
+	var stat_1_desc := "Повышает крит. шанс персонажа на 8.0% во всех битвах."
+	var stat_2_name := "💎 " + elem_name + " урон +14.4%"
+	var stat_2_desc := "Повышает элементальный урон стихии " + elem_name + " на 14.4%."
+	var stat_3_name := "💎 Сила атаки +18.0%"
+	var stat_3_desc := "Повышает базовую силу атаки персонажа на 18.0%."
+
+	match path_val:
+		CombatConstants.Path.PRESERVATION:
+			stat_1_name = "💎 Защита +15.0%"
+			stat_1_desc = "Повышает параметр защиты на 15.0%."
+			stat_2_name = "💎 Сопротивление эффектам +10.0%"
+			stat_2_desc = "Повышает сопротивление эффектам контроля на 10.0%."
+			stat_3_name = "💎 Макс. HP +12.0%"
+			stat_3_desc = "Повышает максимальное здоровье на 12.0%."
+		CombatConstants.Path.HARMONY:
+			stat_1_name = "💎 Скорость +5.0"
+			stat_1_desc = "Повышает базовую скорость на 5 единиц."
+			stat_2_name = "💎 Сопротивление эффектам +10.0%"
+			stat_2_desc = "Повышает сопротивление эффектам на 10.0%."
+			stat_3_name = "💎 Макс. HP +12.0%"
+			stat_3_desc = "Повышает максимальное здоровье на 12.0%."
+		CombatConstants.Path.ABUNDANCE:
+			stat_1_name = "💎 Исходящее исцеление +10.0%"
+			stat_1_desc = "Повышает исходящее лечение на 10.0%."
+			stat_2_name = "💎 Макс. HP +14.0%"
+			stat_2_desc = "Повышает запас здоровья персонажа на 14.0%."
+			stat_3_name = "💎 Скорость +5.0"
+			stat_3_desc = "Повышает базовую скорость на 5 единиц."
+		CombatConstants.Path.NIHILITY:
+			stat_1_name = "💎 Шанс попадания +10.0%"
+			stat_1_desc = "Повышает шанс попадания эффектов на 10.0%."
+			stat_2_name = "💎 " + elem_name + " урон +14.4%"
+			stat_2_desc = "Повышает элементальный урон на 14.4%."
+			stat_3_name = "💎 Эффект пробития +16.0%"
+			stat_3_desc = "Повышает эффект пробития стойкости на 16.0%."
+		CombatConstants.Path.DESTRUCTION:
+			stat_1_name = "💎 " + elem_name + " урон +14.4%"
+			stat_1_desc = "Повышает стихийный урон на 14.4%."
+			stat_2_name = "💎 Макс. HP +12.0%"
+			stat_2_desc = "Повышает максимальное здоровье на 12.0%."
+			stat_3_name = "💎 Крит. урон +16.0%"
+			stat_3_desc = "Повышает критический урон на 16.0%."
+
+	var nodes: Array[Dictionary] = []
+
+	# 1. Техника
+	nodes.append({
+		"id": "tech",
+		"name": "Техника",
+		"short_name": "Техника",
+		"icon": "🎯",
+		"category": "Техника",
+		"cost": "Перед боем",
+		"desc": tech_text,
+		"accent_color": Color(0.75, 0.48, 0.98),
+		"tree_pos": Vector2(210, 15),
+		"connect_to": ["basic"]
+	})
+
+	# 2. Базовая атака
+	nodes.append({
+		"id": "basic",
+		"name": "Базовая атака",
+		"short_name": "Базовая",
+		"icon": "⚔",
+		"category": "Базовая атака",
+		"cost": "+1 ОН, +20 ЭН",
+		"desc": basic_text if not basic_text.is_empty() else "Наносит базовый урон выбранному противнику, восстанавливает 1 Очко Навыков и 20 энергии.",
+		"accent_color": Color(0.95, 0.45, 0.45),
+		"tree_pos": Vector2(210, 100),
+		"connect_to": ["skill_q", "talent", "ult"]
+	})
+
+	# 3. Навык Q
+	nodes.append({
+		"id": "skill_q",
+		"name": "Навык Q" if has_e else "Боевой навык",
+		"short_name": "Навык Q" if has_e else "Навык",
+		"icon": "🔷",
+		"category": "Боевой навык",
+		"cost": "1 ОН, +30 ЭН",
+		"desc": skill_q_text if not skill_q_text.is_empty() else "Применяет активную боевую способность персонажа, нанося урон или усиливая союзников.",
+		"accent_color": Color(0.30, 0.65, 0.98),
+		"tree_pos": Vector2(55, 190),
+		"connect_to": ["skill_e"] if has_e else ["trace_1"]
+	})
+
+	var is_remembrance := (path_val == CombatConstants.Path.REMEMBRANCE)
+	var memo_skill_desc := ""
+	var memo_talent_desc := ""
+	if is_remembrance:
+		if char_id == "marina_sky_guardian" or char_id == "marina_sg":
+			memo_skill_desc = "• [b]Дежавю?[/b]: Совершает 4 удара, каждый из которых наносит случайному противнику ветряной урон, равный 30% от силы атаки Эго. В конце наносит всем противникам ветряной урон, равный 90% от силы атаки Эго.\n• [b]Реальность (100% Заряда)[/b]: Наносит выбранному противнику 180% СА и двум окружающим его целям 70% СА. Получаемый этими целями урон увеличивается на 30% на 2 хода, а атаки союзников по ним дополнительно наносят 5% чистого урона."
+			memo_talent_desc = "Повышает крит. урон всех духов памяти на 13% от крит. урона Эго + 30%.\nВо время своего действия Эго автоматически использует умение «Дежавю?». Если заряд достигает 100%, Эго выполняет действие немедленно и в следующем действии игрок выбирает противника для умения «Реальность»."
+		elif char_id.begins_with("rimes_asc"):
+			memo_skill_desc = "• [b]Con brio (< 4 зарядов)[/b]: 40% макс. ХП Лап. 1 удар по врагу с наибольшим ХП + по 1 случайному удару за каждый накопленный заряд выше 1 по 35% макс. ХП Лап (макс. 4 удара).\n• [b]Sforzando (4 заряда)[/b]: 3 удара по 30% макс. ХП Лап всем врагам + 4-й удар 45% макс. ХП Лап всем врагам. При наличии >= 60 Зеро тратит 20 Зеро и повторяет 4-й удар (45%). Сбрасывает заряды до 1."
+			memo_talent_desc = "• При гибели или исчезновении наносит 6 ударов по случайным врагам по 40% макс. ХП Лап и восстанавливает всему отряду 6% макс. ХП Лап + 400."
+		else:
+			memo_skill_desc = "Активное боевое умение Духа Памяти, применяемое в его ход."
+			memo_talent_desc = "Пассивная механика Духа Памяти, определяющая его свойства и синергию с отрядом."
+
+	# 4. Талант
+	nodes.append({
+		"id": "talent",
+		"name": "Талант",
+		"short_name": "Талант",
+		"icon": "💡",
+		"category": "Пассивный талант",
+		"cost": "Пассивный",
+		"desc": talent_text if not talent_text.is_empty() else "Определяет уникальную игровую механику персонажа в ходе пошагового сражения.",
+		"accent_color": Color(0.28, 0.85, 0.52),
+		"tree_pos": Vector2(210, 190),
+		"connect_to": ["memo_skill", "memo_talent"] if is_remembrance else ["trace_2"]
+	})
+
+	# 4.1 Навык и Талант Духа памяти (для Пути Памяти)
+	if is_remembrance:
+		nodes.append({
+			"id": "memo_skill",
+			"name": "Навык Духа памяти",
+			"short_name": "Навык духа",
+			"icon": "🐾",
+			"category": "Навык духа памяти",
+			"cost": "Дух памяти",
+			"desc": memo_skill_desc,
+			"accent_color": Color(0.40, 0.85, 0.98),
+			"tree_pos": Vector2(140, 275),
+			"connect_to": ["trace_2"]
+		})
+		nodes.append({
+			"id": "memo_talent",
+			"name": "Талант Духа памяти",
+			"short_name": "Талант духа",
+			"icon": "💡",
+			"category": "Талант духа памяти",
+			"cost": "Пассивный",
+			"desc": memo_talent_desc,
+			"accent_color": Color(0.32, 0.90, 0.60),
+			"tree_pos": Vector2(280, 275),
+			"connect_to": ["trace_2"]
+		})
+
+	# 5. Сверхспособность
+	nodes.append({
+		"id": "ult",
+		"name": "Сверхспособность",
+		"short_name": "Ультимейт",
+		"icon": "✨",
+		"category": "Сверхспособность",
+		"cost": "Энергия: %d" % int(dummy.max_energy if dummy != null else 120),
+		"desc": ult_text if not ult_text.is_empty() else "Сокрушительный ультимативный навык, активируемый в любой момент при полной шкале энергии.",
+		"accent_color": Color(1.0, 0.82, 0.28),
+		"tree_pos": Vector2(365, 190),
+		"connect_to": ["trace_3"]
+	})
+
+	# 6. Навык E (если есть)
+	if has_e:
+		nodes.append({
+			"id": "skill_e",
+			"name": "Навык E",
+			"short_name": "Навык E",
+			"icon": "🔹",
+			"category": "Особый навык",
+			"cost": "2 ОН, +30 ЭН",
+			"desc": skill_e_text,
+			"accent_color": Color(0.40, 0.80, 0.95),
+			"tree_pos": Vector2(55, 280),
+			"connect_to": ["trace_1"]
+		})
+
+	# 7. След 1
+	nodes.append({
+		"id": "trace_1",
+		"name": "След 1",
+		"short_name": "След 1",
+		"icon": "⚡",
+		"category": "Ключевой след",
+		"cost": "Пассивный",
+		"desc": trace_1_text,
+		"accent_color": Color(1.0, 0.85, 0.3),
+		"tree_pos": Vector2(55, 370 if has_e else 280),
+		"connect_to": ["stat_1"]
+	})
+
+	# 8. След 2
+	nodes.append({
+		"id": "trace_2",
+		"name": "След 2",
+		"short_name": "След 2",
+		"icon": "⚡",
+		"category": "Ключевой след",
+		"cost": "Пассивный",
+		"desc": trace_2_text,
+		"accent_color": Color(1.0, 0.85, 0.3),
+		"tree_pos": Vector2(210, 365 if is_remembrance else 280),
+		"connect_to": ["stat_2"]
+	})
+
+	# 9. След 3
+	nodes.append({
+		"id": "trace_3",
+		"name": "След 3",
+		"short_name": "След 3",
+		"icon": "⚡",
+		"category": "Ключевой след",
+		"cost": "Пассивный",
+		"desc": trace_3_text,
+		"accent_color": Color(1.0, 0.85, 0.3),
+		"tree_pos": Vector2(365, 280),
+		"connect_to": ["stat_3"]
+	})
+
+	# 10. Стат 1
+	nodes.append({
+		"id": "stat_1",
+		"name": stat_1_name,
+		"short_name": "Бонус 1",
+		"icon": "💎",
+		"category": "Усиление характеристик",
+		"cost": "Пассивный",
+		"desc": stat_1_desc,
+		"accent_color": Color(0.48, 0.68, 0.98),
+		"tree_pos": Vector2(55, 460 if has_e else 370),
+		"connect_to": []
+	})
+
+	# 11. Стат 2
+	nodes.append({
+		"id": "stat_2",
+		"name": stat_2_name,
+		"short_name": "Бонус 2",
+		"icon": "💎",
+		"category": "Усиление характеристик",
+		"cost": "Пассивный",
+		"desc": stat_2_desc,
+		"accent_color": Color(0.48, 0.68, 0.98),
+		"tree_pos": Vector2(210, 455 if is_remembrance else 370),
+		"connect_to": []
+	})
+
+	# 12. Стат 3
+	nodes.append({
+		"id": "stat_3",
+		"name": stat_3_name,
+		"short_name": "Бонус 3",
+		"icon": "💎",
+		"category": "Усиление характеристик",
+		"cost": "Пассивный",
+		"desc": stat_3_desc,
+		"accent_color": Color(0.48, 0.68, 0.98),
+		"tree_pos": Vector2(365, 370),
+		"connect_to": []
+	})
+
+	return nodes
+
+func _extract_section_text(source: String, start_patterns: Array, stop_patterns: Array) -> String:
+	var start_idx := -1
+	var match_pat := ""
+	for p_any in start_patterns:
+		var p := String(p_any)
+		var idx := source.find(p)
+		if idx != -1:
+			start_idx = idx
+			match_pat = p
+			break
+	if start_idx == -1:
+		return ""
+
+	var end_idx := source.length()
+	for s_any in stop_patterns:
+		var s := String(s_any)
+		if s == match_pat: continue
+		var s_idx := source.find(s, start_idx + match_pat.length())
+		if s_idx != -1 and s_idx < end_idx:
+			end_idx = s_idx
+
+	return source.substr(start_idx, end_idx - start_idx).strip_edges()
+
+func _extract_trace_item(traces_raw: String, trace_num: int) -> String:
+	if traces_raw.is_empty(): return ""
+	var start_prefixes := [
+		"• След %d:" % trace_num,
+		"• След %d" % trace_num,
+		"След %d:" % trace_num,
+		"След %d" % trace_num,
+		"• С%d:" % trace_num,
+		"С%d:" % trace_num
+	]
+	var idx := -1
+	var match_prefix := ""
+	for sp in start_prefixes:
+		var p_idx := traces_raw.find(sp)
+		if p_idx != -1:
+			idx = p_idx
+			match_prefix = sp
+			break
+	if idx == -1: return ""
+
+	var end_idx := traces_raw.length()
+	var next_prefixes := [
+		"• След %d" % (trace_num + 1),
+		"След %d" % (trace_num + 1),
+		"• С%d" % (trace_num + 1),
+		"С%d" % (trace_num + 1),
+		"Эйдолоны",
+		"[color=purple]Эйдолоны",
+		"Техника",
+		"🎯",
+		"⚡ Техника",
+		"[color=orange]⚡ Техника"
+	]
+	for np in next_prefixes:
+		var np_idx := traces_raw.find(np, idx + match_prefix.length())
+		if np_idx != -1 and np_idx < end_idx:
+			end_idx = np_idx
+
+	var res := traces_raw.substr(idx, end_idx - idx).strip_edges()
+	for sp in start_prefixes:
+		if res.begins_with(sp):
+			res = res.substr(sp.length()).strip_edges()
+			break
+	return res
+
+func _refresh_char_eidolons_tab(char_id: String) -> void:
+	if not char_sec_eidolons or not is_instance_valid(char_sec_eidolons): return
+	var saved := TeamConfig.get_saved_build(char_id)
+	var max_unlocked_e: int = int(saved.get("eidolon", 0))
+	var cur_e: int = opt_eidolon.selected
+	if cur_e > max_unlocked_e: cur_e = max_unlocked_e
+
+	char_eidolon_status_lbl.text = "Максимум разблокировано: [color=gold]E%d[/color] / E6   |   Активно в сборке: [color=cyan]E%d[/color]" % [max_unlocked_e, cur_e]
+
+	for child in char_eidolon_level_btns_row.get_children():
+		char_eidolon_level_btns_row.remove_child(child)
+		child.queue_free()
+
+	for e in range(max_unlocked_e + 1):
+		var btn := Button.new()
+		btn.text = "E%d %s" % [e, "(Базовый)" if e == 0 else ""]
+		btn.custom_minimum_size = Vector2(86, 32)
+		btn.add_theme_font_size_override("font_size", 12)
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(6)
+		if e == cur_e:
+			sb.bg_color = Color(0.20, 0.28, 0.42, 0.95)
+			sb.border_color = Color(1.0, 0.85, 0.3, 0.95)
+			sb.set_border_width_all(2)
+			btn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+		else:
+			sb.bg_color = Color(0.08, 0.10, 0.15, 0.8)
+			sb.border_color = Color(0.24, 0.30, 0.42, 0.5)
+			sb.set_border_width_all(1)
+			btn.add_theme_color_override("font_color", Color(0.70, 0.76, 0.88))
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", sb)
+		btn.add_theme_stylebox_override("pressed", sb)
+
+		btn.pressed.connect(func():
+			opt_eidolon.select(e)
+			_refresh_char_eidolons_tab(char_id)
+			_refresh_char_stats_tab(char_id)
+			_update_roster_selection_visuals()
+		)
+		char_eidolon_level_btns_row.add_child(btn)
+
+	for child in char_eidolons_container.get_children():
+		char_eidolons_container.remove_child(child)
+		child.queue_free()
+
+	var e_dict: Dictionary = EIDOLON_DESCRIPTIONS.get(char_id, {})
+	for i in range(1, 7):
+		var e_key := "E%d" % i
+		var e_desc: String = String(e_dict.get(e_key, "Описание эффекта эйдолона формируется."))
+		var is_unlocked := (max_unlocked_e >= i)
+		var is_active := (cur_e >= i)
+
+		var card := PanelContainer.new()
+		var card_sb := StyleBoxFlat.new()
+		card_sb.set_corner_radius_all(10)
+		card_sb.content_margin_left = 16
+		card_sb.content_margin_right = 16
+		card_sb.content_margin_top = 10
+		card_sb.content_margin_bottom = 10
+
+		if is_active:
+			card_sb.bg_color = Color(0.18, 0.14, 0.08, 0.95)
+			card_sb.border_color = Color(0.95, 0.80, 0.25, 0.95)
+			card_sb.set_border_width_all(2)
+		elif is_unlocked:
+			card_sb.bg_color = Color(0.10, 0.13, 0.18, 0.9)
+			card_sb.border_color = Color(0.35, 0.65, 0.85, 0.8)
+			card_sb.set_border_width_all(1)
+		else:
+			card_sb.bg_color = Color(0.07, 0.08, 0.12, 0.65)
+			card_sb.border_color = Color(0.22, 0.26, 0.35, 0.5)
+			card_sb.set_border_width_all(1)
+		card.add_theme_stylebox_override("panel", card_sb)
+
+		var c_vbox := VBoxContainer.new()
+		c_vbox.add_theme_constant_override("separation", 6)
+		card.add_child(c_vbox)
+
+		var top_row := HBoxContainer.new()
+		c_vbox.add_child(top_row)
+
+		var title_lbl := Label.new()
+		title_lbl.text = "🌟 Эйдолон %d" % i if is_unlocked else "🔒 Эйдолон %d (Заблокирован)" % i
+		title_lbl.add_theme_font_size_override("font_size", 15)
+		title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35) if is_active else (Color(0.65, 0.85, 1.0) if is_unlocked else Color(0.45, 0.52, 0.65)))
+		top_row.add_child(title_lbl)
+
+		var sp := Control.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top_row.add_child(sp)
+
+		var badge_lbl := Label.new()
+		badge_lbl.text = "✓ АКТИВЕН" if is_active else ("РАЗБЛОКИРОВАН" if is_unlocked else "ЗАБЛОКИРОВАН")
+		badge_lbl.add_theme_font_size_override("font_size", 11)
+		badge_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if is_active else (Color(0.4, 0.85, 1.0) if is_unlocked else Color(0.45, 0.50, 0.60)))
+		top_row.add_child(badge_lbl)
+
+		var desc_lbl := RichTextLabel.new()
+		desc_lbl.bbcode_enabled = true
+		desc_lbl.fit_content = true
+		desc_lbl.scroll_active = false
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.text = e_desc
+		desc_lbl.add_theme_font_size_override("normal_font_size", 13)
+		desc_lbl.add_theme_color_override("default_color", Color(0.98, 0.95, 0.85) if is_active else (Color(0.85, 0.92, 1.0) if is_unlocked else Color(0.50, 0.55, 0.65)))
+		c_vbox.add_child(desc_lbl)
+
+		char_eidolons_container.add_child(card)
 
 func _select_char_for_build(char_id: String) -> void:
 	selected_char_for_build = char_id
@@ -2630,10 +6109,37 @@ func _select_char_for_build(char_id: String) -> void:
 		return
 
 	build_editor_panel.visible = true
-	build_char_title.text = "Сборка: %s (%s)" % [data.name, CharacterRegistry.get_path_name(data.path)]
+	if characters_screen and characters_screen.visible:
+		build_editor_panel.modulate.a = 0.42
+		create_tween().tween_property(build_editor_panel, "modulate:a", 1.0, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	var elem: int = int(data.get("element", 0))
+	var elem_col: Color = CombatConstants.get_element_color(elem)
+	var elem_name: String = CombatConstants.get_element_name(elem)
+	var elem_sym: String = CombatConstants.ELEMENT_SYMBOLS.get(elem, "✦")
+	var path_val: int = int(data.get("path", 0))
+	var path_name: String = CharacterRegistry.get_path_name(path_val)
+	var path_icon: String = CharacterRegistry.get_path_icon(path_val)
+	var rarity: int = int(data.get("rarity", 4))
+
+	build_char_title.text = data.name
+	build_char_title.add_theme_color_override("font_color", elem_col)
+
+	if build_char_rarity_lbl:
+		build_char_rarity_lbl.text = "★".repeat(rarity)
+		build_char_rarity_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if rarity == 5 else (Color(0.8, 0.5, 1.0) if rarity == 4 else Color(0.4, 0.7, 1.0)))
+
+	if build_char_elem_lbl:
+		build_char_elem_lbl.text = "%s %s" % [elem_sym, elem_name]
+		build_char_elem_lbl.add_theme_color_override("font_color", elem_col)
+
+	if build_char_path_lbl:
+		build_char_path_lbl.text = "%s %s" % [path_icon, path_name]
 
 	var saved := TeamConfig.get_saved_build(char_id)
 	var max_unlocked_e: int = int(saved.get("eidolon", 0))
+
+	if build_char_eidolon_lbl:
+		build_char_eidolon_lbl.text = "🌟 E%d" % max_unlocked_e
 
 	opt_eidolon.clear()
 	for e in range(max_unlocked_e + 1):
@@ -2644,7 +6150,7 @@ func _select_char_for_build(char_id: String) -> void:
 	opt_light_cone.set_item_metadata(0, "")
 	var idx := 1
 	for lc in LightConeRegistry.LIST:
-		if lc.path == data.path and lc.id in TeamConfig.unlocked_light_cones:
+		if lc.path == data.path and (lc.id in TeamConfig.unlocked_light_cones or int(lc.get("rarity", 3)) == 3):
 			opt_light_cone.add_item("%s (%d★)" % [lc.name, lc.rarity])
 			opt_light_cone.set_item_metadata(idx, lc.id)
 			idx += 1
@@ -2660,9 +6166,25 @@ func _select_char_for_build(char_id: String) -> void:
 	_select_option_by_meta(opt_light_cone, saved.get("light_cone", ""))
 	opt_eidolon.select(max_unlocked_e)
 
-	_update_lc_description()
+	_update_roster_selection_visuals()
+	_refresh_char_stats_tab(char_id)
+	_refresh_char_cone_tab(char_id)
 	_update_equipped_relics_ui(char_id)
-	
+	_refresh_char_traces_tab(char_id)
+	_refresh_char_eidolons_tab(char_id)
+	_refresh_char_skins_tab(char_id)
+	_update_lc_description()
+
+func _refresh_char_skins_tab(char_id: String) -> void:
+	if not char_sec_skins or not is_instance_valid(char_sec_skins):
+		return
+	SkinShopUI.populate_character_skins_tab(char_sec_skins, char_id, func():
+		_refresh_char_skins_tab(char_id)
+		_refresh_char_stats_tab(char_id)
+		_refresh_characters_screen()
+		_refresh_level_team_slots()
+	)
+
 func _select_option_by_meta(opt: OptionButton, meta_val: String) -> void:
 	for i in opt.item_count:
 		if String(opt.get_item_metadata(i)) == meta_val:
@@ -2690,12 +6212,15 @@ func _save_current_char_build() -> void:
 	TeamConfig.save_game()
 	notification_label.text = "✓ Сборка сохранена!"
 
+	_update_roster_selection_visuals()
+	_refresh_char_stats_tab(selected_char_for_build)
+
 	if is_menu_tutorial and (menu_tut_step == 4 or menu_tut_step == 8 or menu_tut_step == 10):
 		_run_menu_tut_step(102)
 
-	# Сохранили сборку -> просим игрока выйти назад в главное меню!
 	if is_menu_tutorial and menu_tut_step == 10:
 		_run_menu_tut_step(102)
+
 		
 # --- МЕХАНИКА МАГАЗИНА И ИНВЕНТАРЯ ---
 
@@ -2711,7 +6236,7 @@ func _build_shop_screen() -> void:
 	shop_screen.add_child(top_bar)
 
 	var header := Label.new()
-	header.text = "🛒 Магазин Персонажей   |   "
+	header.text = "🛒 Магазин   |   "
 	header.add_theme_font_size_override("font_size", 28)
 	top_bar.add_child(header)
 
@@ -2720,10 +6245,38 @@ func _build_shop_screen() -> void:
 	shop_coins_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	top_bar.add_child(shop_coins_label)
 
+	btn_dev_shop_currency = _create_action_pill_button("🛠 +Валюта", top_bar, Vector2(130, 38))
+	btn_dev_shop_currency.visible = TeamConfig.dev_mode
+	btn_dev_shop_currency.pressed.connect(func():
+		DevModeUI.show_admin_currency_dialog(self, func():
+			_update_coins_display()
+			_refresh_shop_ui()
+		)
+	)
+
+	var tabs_bar := HBoxContainer.new()
+	tabs_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs_bar.add_theme_constant_override("separation", 16)
+	shop_screen.add_child(tabs_bar)
+
+	btn_shop_tab_chars = _create_action_pill_button("👤 Персонажи", tabs_bar, Vector2(180, 42))
+	btn_shop_tab_chars.pressed.connect(func(): _switch_shop_tab("characters"))
+
+	btn_shop_tab_mnema = _create_action_pill_button("🧶 Нити Мнемы", tabs_bar, Vector2(180, 42))
+	btn_shop_tab_mnema.pressed.connect(func(): _switch_shop_tab("mnema"))
+
+	btn_shop_tab_glamour = _create_action_pill_button("✨ Вселенский гламур", tabs_bar, Vector2(220, 42))
+	btn_shop_tab_glamour.pressed.connect(func(): _switch_shop_tab("glamour"))
+
+	shop_chars_container = VBoxContainer.new()
+	shop_chars_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_screen.add_child(shop_chars_container)
+
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 480)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	shop_screen.add_child(scroll)
+	shop_scroll = scroll
+	shop_chars_container.add_child(scroll)
 
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2734,6 +6287,46 @@ func _build_shop_screen() -> void:
 	shop_grid.add_theme_constant_override("h_separation", 20)
 	shop_grid.add_theme_constant_override("v_separation", 20)
 	center.add_child(shop_grid)
+
+	shop_mnema_container = VBoxContainer.new()
+	shop_mnema_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_mnema_container.visible = false
+	shop_screen.add_child(shop_mnema_container)
+
+	var mnema_scroll := ScrollContainer.new()
+	mnema_scroll.custom_minimum_size = Vector2(0, 480)
+	mnema_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_mnema_container.add_child(mnema_scroll)
+
+	var mnema_center := CenterContainer.new()
+	mnema_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mnema_scroll.add_child(mnema_center)
+
+	shop_mnema_grid = GridContainer.new()
+	shop_mnema_grid.columns = 2
+	shop_mnema_grid.add_theme_constant_override("h_separation", 30)
+	shop_mnema_grid.add_theme_constant_override("v_separation", 30)
+	mnema_center.add_child(shop_mnema_grid)
+
+	shop_glamour_container = VBoxContainer.new()
+	shop_glamour_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_glamour_container.visible = false
+	shop_screen.add_child(shop_glamour_container)
+
+	var glamour_scroll := ScrollContainer.new()
+	glamour_scroll.custom_minimum_size = Vector2(0, 480)
+	glamour_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_glamour_container.add_child(glamour_scroll)
+
+	var glamour_center := CenterContainer.new()
+	glamour_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	glamour_scroll.add_child(glamour_center)
+
+	shop_glamour_grid = GridContainer.new()
+	shop_glamour_grid.columns = 3
+	shop_glamour_grid.add_theme_constant_override("h_separation", 24)
+	shop_glamour_grid.add_theme_constant_override("v_separation", 24)
+	glamour_center.add_child(shop_glamour_grid)
 
 	btn_shop_back = Button.new()
 	btn_shop_back.text = "↩ Назад в меню"
@@ -2746,10 +6339,19 @@ func _build_shop_screen() -> void:
 	)
 	shop_screen.add_child(btn_shop_back)
 
+func _obsidian_polish_node(n: Node) -> void:
+	if n != null and is_instance_valid(n):
+		ObsidianAtlasTheme.harmonize_subtree(n)
+
 func _refresh_shop_ui() -> void:
+	ObsidianAtlasTheme.style_tab_button(btn_shop_tab_chars, shop_active_tab == "characters", ObsidianAtlasTheme.GOLD)
+	ObsidianAtlasTheme.style_tab_button(btn_shop_tab_mnema, shop_active_tab == "mnema", ObsidianAtlasTheme.ICE)
+	ObsidianAtlasTheme.style_tab_button(btn_shop_tab_glamour, shop_active_tab == "glamour", ObsidianAtlasTheme.VIOLET)
+	call_deferred("_obsidian_polish_node", shop_screen)
 	if not shop_grid:
 		return
 	for child in shop_grid.get_children():
+		shop_grid.remove_child(child)
 		child.queue_free()
 
 	for char_id in SHOP_PRICES:
@@ -2840,6 +6442,7 @@ func _refresh_shop_ui() -> void:
 		vbox.add_child(path_badge)
 
 		var btn_buy := Button.new()
+		btn_buy.name = "BtnBuy"
 		btn_buy.custom_minimum_size = Vector2(0, 45)
 		
 		var btn_sb := StyleBoxFlat.new()
@@ -2873,14 +6476,213 @@ func _refresh_shop_ui() -> void:
 		vbox.add_child(btn_buy)
 		shop_grid.add_child(panel)
 
+	_refresh_shop_mnema_ui()
+	if shop_glamour_grid:
+		SkinShopUI.populate_glamour_shop(shop_glamour_grid, func():
+			_update_coins_display()
+			_refresh_shop_ui()
+		)
+
+	if btn_shop_tab_chars and btn_shop_tab_mnema:
+		var sb_c: StyleBoxFlat = btn_shop_tab_chars.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+		if shop_active_tab == "characters":
+			sb_c.border_color = Color(0.95, 0.80, 0.35, 1.0)
+			sb_c.bg_color = Color(0.18, 0.24, 0.36, 0.95)
+			btn_shop_tab_chars.add_theme_color_override("font_color", Color(1.0, 0.92, 0.50))
+		else:
+			sb_c.border_color = Color(0.30, 0.40, 0.58, 0.70)
+			sb_c.bg_color = Color(0.12, 0.15, 0.22, 0.90)
+			btn_shop_tab_chars.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_shop_tab_chars.add_theme_stylebox_override("normal", sb_c)
+
+		var sb_m: StyleBoxFlat = btn_shop_tab_mnema.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+		if shop_active_tab == "mnema":
+			sb_m.border_color = Color(0.95, 0.80, 0.35, 1.0)
+			sb_m.bg_color = Color(0.18, 0.24, 0.36, 0.95)
+			btn_shop_tab_mnema.add_theme_color_override("font_color", Color(1.0, 0.92, 0.50))
+		else:
+			sb_m.border_color = Color(0.30, 0.40, 0.58, 0.70)
+			sb_m.bg_color = Color(0.12, 0.15, 0.22, 0.90)
+			btn_shop_tab_mnema.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_shop_tab_mnema.add_theme_stylebox_override("normal", sb_m)
+
+		if btn_shop_tab_glamour:
+			var sb_g: StyleBoxFlat = btn_shop_tab_glamour.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
+			if shop_active_tab == "glamour":
+				sb_g.border_color = Color(0.98, 0.60, 0.88, 1.0)
+				sb_g.bg_color = Color(0.24, 0.16, 0.34, 0.95)
+				btn_shop_tab_glamour.add_theme_color_override("font_color", Color(1.0, 0.82, 0.96))
+			else:
+				sb_g.border_color = Color(0.30, 0.40, 0.58, 0.70)
+				sb_g.bg_color = Color(0.12, 0.15, 0.22, 0.90)
+				btn_shop_tab_glamour.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+			btn_shop_tab_glamour.add_theme_stylebox_override("normal", sb_g)
+
+	if is_menu_tutorial and menu_tut_step == 16:
+		_lock_shop_except_arseniy()
+
+func _switch_shop_tab(tab_name: String) -> void:
+	shop_active_tab = tab_name
+	if shop_chars_container:
+		shop_chars_container.visible = (tab_name == "characters")
+	if shop_mnema_container:
+		shop_mnema_container.visible = (tab_name == "mnema")
+	if shop_glamour_container:
+		shop_glamour_container.visible = (tab_name == "glamour")
+	ObsidianAtlasTheme.style_tab_button(btn_shop_tab_chars, tab_name == "characters", ObsidianAtlasTheme.GOLD)
+	ObsidianAtlasTheme.style_tab_button(btn_shop_tab_mnema, tab_name == "mnema", ObsidianAtlasTheme.ICE)
+	ObsidianAtlasTheme.style_tab_button(btn_shop_tab_glamour, tab_name == "glamour", ObsidianAtlasTheme.VIOLET)
+	_refresh_shop_ui()
+
+var _shop_mnema_save_timer: Timer = null
+
+func _schedule_mnema_shop_save() -> void:
+	if _shop_mnema_save_timer == null or not is_instance_valid(_shop_mnema_save_timer):
+		_shop_mnema_save_timer = Timer.new()
+		_shop_mnema_save_timer.one_shot = true
+		_shop_mnema_save_timer.wait_time = 0.5
+		_shop_mnema_save_timer.timeout.connect(func():
+			TeamConfig.save_game()
+		)
+		add_child(_shop_mnema_save_timer)
+	_shop_mnema_save_timer.start()
+
+func _refresh_shop_mnema_ui() -> void:
+	if not shop_mnema_grid:
+		return
+	for c in shop_mnema_grid.get_children():
+		shop_mnema_grid.remove_child(c)
+		c.queue_free()
+
+	# Товар 1: 1 Блеск Свечения за 20 Нитей мнемы
+	var card1 := _create_mnema_shop_card(
+		"✨",
+		"Блеск Свечения",
+		"Особая валюта для круток в эксклюзивных баннерах.\nОбменивается из Нитей мнемы.",
+		"🧶 20 Нитей мнемы",
+		"Обменять на 1 ✨",
+		TeamConfig.mnema_threads >= 20,
+		Color(0.95, 0.80, 0.30),
+		func():
+			if TeamConfig.mnema_threads >= 20:
+				TeamConfig.mnema_threads -= 20
+				TeamConfig.shine += 1
+				_update_coins_display()
+				_refresh_shop_mnema_ui()
+				_schedule_mnema_shop_save()
+	)
+	shop_mnema_grid.add_child(card1)
+
+	# Товар 2: 2 Нити мнемы за 200 Монет
+	var card2 := _create_mnema_shop_card(
+		"🧶",
+		"Нить Мнемы (x2)",
+		"Ценная нить воспоминаний для обмена на ценные ресурсы и Блеск Свечения.",
+		"💰 200 Монет",
+		"Купить 2 🧶",
+		TeamConfig.coins >= 200,
+		Color(0.40, 0.85, 1.0),
+		func():
+			if TeamConfig.coins >= 200:
+				TeamConfig.coins -= 200
+				TeamConfig.mnema_threads += 2
+				_update_coins_display()
+				_refresh_shop_mnema_ui()
+				_schedule_mnema_shop_save()
+	)
+	shop_mnema_grid.add_child(card2)
+
+func _create_mnema_shop_card(
+	icon_str: String,
+	title_str: String,
+	desc_str: String,
+	price_str: String,
+	btn_text: String,
+	can_afford: bool,
+	theme_color: Color,
+	on_buy: Callable
+) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(280, 310)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.10, 0.16, 0.92)
+	sb.border_color = theme_color * 0.85
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 16
+	sb.content_margin_bottom = 16
+	card.add_theme_stylebox_override("panel", sb)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	card.add_child(vbox)
+
+	var icon_lbl := Label.new()
+	icon_lbl.text = icon_str
+	icon_lbl.add_theme_font_size_override("font_size", 42)
+	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(icon_lbl)
+
+	var title_lbl := Label.new()
+	title_lbl.text = title_str
+	title_lbl.add_theme_font_size_override("font_size", 18)
+	title_lbl.add_theme_color_override("font_color", theme_color)
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = desc_str
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_lbl.custom_minimum_size = Vector2(0, 50)
+	desc_lbl.add_theme_font_size_override("font_size", 13)
+	desc_lbl.add_theme_color_override("font_color", Color(0.70, 0.76, 0.88))
+	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(desc_lbl)
+
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(sp)
+
+	var price_lbl := Label.new()
+	price_lbl.text = "Цена: " + price_str
+	price_lbl.add_theme_font_size_override("font_size", 15)
+	price_lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.60))
+	price_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(price_lbl)
+
+	var btn := Button.new()
+	btn.text = btn_text
+	btn.custom_minimum_size = Vector2(0, 42)
+	btn.disabled = not can_afford
+	btn.add_theme_font_size_override("font_size", 14)
+	var b_sb := StyleBoxFlat.new()
+	b_sb.set_corner_radius_all(8)
+	if can_afford:
+		b_sb.bg_color = Color(theme_color.r * 0.35, theme_color.g * 0.35, theme_color.b * 0.35, 0.95)
+		b_sb.border_color = theme_color
+		b_sb.set_border_width_all(1)
+		btn.add_theme_color_override("font_color", Color.WHITE)
+		btn.pressed.connect(on_buy)
+	else:
+		b_sb.bg_color = Color(0.12, 0.14, 0.18, 0.6)
+		b_sb.border_color = Color(0.25, 0.28, 0.35, 0.4)
+		b_sb.set_border_width_all(1)
+		btn.add_theme_color_override("font_disabled_color", Color(0.50, 0.55, 0.65))
+	btn.add_theme_stylebox_override("normal", b_sb)
+	btn.add_theme_stylebox_override("disabled", b_sb)
+	vbox.add_child(btn)
+
+	return card
+
 # Покупка персонажа / Улучшение Эйдолона с запуском гача-анимации
 func _buy_character(char_id: String, price: int) -> void:
 	if TeamConfig.coins < price:
 		return
 
 	var is_owned: bool = char_id in TeamConfig.unlocked_characters
-	var build := TeamConfig.get_saved_build(char_id)
-	var current_e: int = int(build.get("eidolon", 0))
+	var current_e: int = TeamConfig.get_unlocked_eidolon(char_id)
 
 	if is_owned and current_e >= 6:
 		return
@@ -2892,14 +6694,16 @@ func _buy_character(char_id: String, price: int) -> void:
 
 	if is_new:
 		TeamConfig.unlocked_characters.append(char_id)
-		build["eidolon"] = 0
 		new_e = 0
 	else:
 		new_e = current_e + 1
-		build["eidolon"] = new_e
 
-	TeamConfig.set_saved_build(char_id, build)
+	TeamConfig.set_unlocked_eidolon(char_id, new_e)
+	TeamConfig.record_event_progress("shop_chars_bought", 1)
 	TeamConfig.save_game()
+
+	if char_id == "arseniy":
+		_stop_arseniy_buy_glow()
 
 	_update_coins_display()
 	_refresh_shop_ui()
@@ -2972,7 +6776,7 @@ func _build_inventory_screen() -> void:
 	inv_relics_container.visible = false
 	center.add_child(inv_relics_container)
 
-	# Фильтры реликвий
+	# Фильтры реликвий (Строка 1: Слот, Редкость, Основной стат)
 	var filters_hbox := HBoxContainer.new()
 	filters_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	filters_hbox.add_theme_constant_override("separation", 15)
@@ -2983,7 +6787,7 @@ func _build_inventory_screen() -> void:
 	filters_hbox.add_child(lbl_slot)
 
 	opt_inv_relic_slot_filter = OptionButton.new()
-	opt_inv_relic_slot_filter.custom_minimum_size = Vector2(160, 36)
+	opt_inv_relic_slot_filter.custom_minimum_size = Vector2(150, 36)
 	opt_inv_relic_slot_filter.add_item("Все слоты", 0)
 	opt_inv_relic_slot_filter.set_item_metadata(0, "")
 	var s_idx := 1
@@ -2991,7 +6795,10 @@ func _build_inventory_screen() -> void:
 		opt_inv_relic_slot_filter.add_item(RelicSystem.get_slot_name(slt), s_idx)
 		opt_inv_relic_slot_filter.set_item_metadata(s_idx, slt)
 		s_idx += 1
-	opt_inv_relic_slot_filter.item_selected.connect(func(_idx): _refresh_inventory_relics())
+	opt_inv_relic_slot_filter.item_selected.connect(func(_idx):
+		_inv_relics_page = 0
+		_refresh_inventory_relics()
+	)
 	filters_hbox.add_child(opt_inv_relic_slot_filter)
 
 	var lbl_rarity := Label.new()
@@ -2999,7 +6806,7 @@ func _build_inventory_screen() -> void:
 	filters_hbox.add_child(lbl_rarity)
 
 	opt_inv_relic_rarity_filter = OptionButton.new()
-	opt_inv_relic_rarity_filter.custom_minimum_size = Vector2(160, 36)
+	opt_inv_relic_rarity_filter.custom_minimum_size = Vector2(150, 36)
 	opt_inv_relic_rarity_filter.add_item("Все редкости", 0)
 	opt_inv_relic_rarity_filter.set_item_metadata(0, 0)
 	opt_inv_relic_rarity_filter.add_item("5★ Золотые", 1)
@@ -3008,14 +6815,133 @@ func _build_inventory_screen() -> void:
 	opt_inv_relic_rarity_filter.set_item_metadata(2, 4)
 	opt_inv_relic_rarity_filter.add_item("3★ Синие", 3)
 	opt_inv_relic_rarity_filter.set_item_metadata(3, 3)
-	opt_inv_relic_rarity_filter.item_selected.connect(func(_idx): _refresh_inventory_relics())
+	opt_inv_relic_rarity_filter.item_selected.connect(func(_idx):
+		_inv_relics_page = 0
+		_refresh_inventory_relics()
+	)
 	filters_hbox.add_child(opt_inv_relic_rarity_filter)
+
+	var lbl_main := Label.new()
+	lbl_main.text = "Основной стат:"
+	filters_hbox.add_child(lbl_main)
+
+	opt_inv_relic_main_stat_filter = OptionButton.new()
+	opt_inv_relic_main_stat_filter.custom_minimum_size = Vector2(180, 36)
+	opt_inv_relic_main_stat_filter.add_item("✦ Все осн. статы", 0)
+	opt_inv_relic_main_stat_filter.set_item_metadata(0, "")
+	var m_list: Array[String] = [
+		"flat_hp", "flat_atk", "hp_pct", "atk_pct", "def_pct",
+		"speed", "crit_rate", "crit_dmg", "ehr", "heal",
+		"break_effect", "err", "phys_dmg", "fire_dmg", "ice_dmg",
+		"lightning_dmg", "wind_dmg", "quantum_dmg", "imaginary_dmg"
+	]
+	var m_idx := 1
+	for m_id in m_list:
+		opt_inv_relic_main_stat_filter.add_item(RelicSystem.format_stat_name(m_id), m_idx)
+		opt_inv_relic_main_stat_filter.set_item_metadata(m_idx, m_id)
+		m_idx += 1
+	opt_inv_relic_main_stat_filter.item_selected.connect(func(_idx):
+		_inv_relics_page = 0
+		_refresh_inventory_relics()
+	)
+	filters_hbox.add_child(opt_inv_relic_main_stat_filter)
+
+	# Фильтры реликвий (Строка 2: Доп. статы, Не менее 1/2х, Сброс)
+	var filters_hbox_2 := HBoxContainer.new()
+	filters_hbox_2.alignment = BoxContainer.ALIGNMENT_CENTER
+	filters_hbox_2.add_theme_constant_override("separation", 15)
+	inv_relics_container.add_child(filters_hbox_2)
+
+	var lbl_sub := Label.new()
+	lbl_sub.text = "Доп. статы:"
+	filters_hbox_2.add_child(lbl_sub)
+
+	btn_inv_relic_substats_filter = Button.new()
+	btn_inv_relic_substats_filter.text = "⚙ Выбрать доп. статы (0) ▾"
+	btn_inv_relic_substats_filter.custom_minimum_size = Vector2(220, 36)
+	btn_inv_relic_substats_filter.add_theme_font_size_override("font_size", 13)
+	btn_inv_relic_substats_filter.pressed.connect(func():
+		_open_substats_filter_modal(_inv_selected_substats, func(new_subs: Array[String]):
+			_inv_selected_substats = new_subs
+			btn_inv_relic_substats_filter.text = "⚙ Выбрать доп. статы (%d) ▾" % new_subs.size()
+			_inv_relics_page = 0
+			_refresh_inventory_relics()
+		)
+	)
+	filters_hbox_2.add_child(btn_inv_relic_substats_filter)
+
+	opt_inv_relic_substats_match_mode = OptionButton.new()
+	opt_inv_relic_substats_match_mode.custom_minimum_size = Vector2(190, 36)
+	opt_inv_relic_substats_match_mode.add_item("Не менее 1 совпадения", 0)
+	opt_inv_relic_substats_match_mode.set_item_metadata(0, 1)
+	opt_inv_relic_substats_match_mode.add_item("Не менее 2х совпадений", 1)
+	opt_inv_relic_substats_match_mode.set_item_metadata(1, 2)
+	opt_inv_relic_substats_match_mode.item_selected.connect(func(_idx):
+		_inv_relics_page = 0
+		_refresh_inventory_relics()
+	)
+	filters_hbox_2.add_child(opt_inv_relic_substats_match_mode)
+
+	btn_inv_relic_enhanced_first = Button.new()
+	btn_inv_relic_enhanced_first.text = "Сначала усиленные"
+	btn_inv_relic_enhanced_first.custom_minimum_size = Vector2(165, 36)
+	btn_inv_relic_enhanced_first.add_theme_font_size_override("font_size", 13)
+	btn_inv_relic_enhanced_first.pressed.connect(_toggle_inv_relic_enhanced_first)
+	filters_hbox_2.add_child(btn_inv_relic_enhanced_first)
+
+	var btn_inv_reset := Button.new()
+	btn_inv_reset.text = "✕ Сброс фильтров"
+	btn_inv_reset.custom_minimum_size = Vector2(140, 36)
+	btn_inv_reset.add_theme_font_size_override("font_size", 13)
+	btn_inv_reset.pressed.connect(func():
+		if opt_inv_relic_slot_filter: opt_inv_relic_slot_filter.selected = 0
+		if opt_inv_relic_rarity_filter: opt_inv_relic_rarity_filter.selected = 0
+		if opt_inv_relic_main_stat_filter: opt_inv_relic_main_stat_filter.selected = 0
+		if opt_inv_relic_substats_match_mode: opt_inv_relic_substats_match_mode.selected = 0
+		_inv_selected_substats.clear()
+		if btn_inv_relic_substats_filter: btn_inv_relic_substats_filter.text = "⚙ Выбрать доп. статы (0) ▾"
+		_inv_relic_enhanced_first = false
+		_update_inv_enhanced_first_button()
+		_inv_relics_page = 0
+		_refresh_inventory_relics()
+	)
+	filters_hbox_2.add_child(btn_inv_reset)
 
 	inv_relics_grid = GridContainer.new()
 	inv_relics_grid.columns = 4
 	inv_relics_grid.add_theme_constant_override("h_separation", 15)
 	inv_relics_grid.add_theme_constant_override("v_separation", 15)
 	inv_relics_container.add_child(inv_relics_grid)
+
+	# Пагинация реликвий
+	var page_row := HBoxContainer.new()
+	page_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	page_row.add_theme_constant_override("separation", 20)
+	inv_relics_container.add_child(page_row)
+
+	_btn_inv_relics_prev = Button.new()
+	_btn_inv_relics_prev.text = "◀ Назад"
+	_btn_inv_relics_prev.custom_minimum_size = Vector2(110, 36)
+	_btn_inv_relics_prev.pressed.connect(func():
+		if _inv_relics_page > 0:
+			_inv_relics_page -= 1
+			_refresh_inventory_relics()
+	)
+	page_row.add_child(_btn_inv_relics_prev)
+
+	_inv_relics_page_lbl = Label.new()
+	_inv_relics_page_lbl.text = "Страница 1 / 1"
+	_inv_relics_page_lbl.add_theme_font_size_override("font_size", 14)
+	page_row.add_child(_inv_relics_page_lbl)
+
+	_btn_inv_relics_next = Button.new()
+	_btn_inv_relics_next.text = "Вперёд ▶"
+	_btn_inv_relics_next.custom_minimum_size = Vector2(110, 36)
+	_btn_inv_relics_next.pressed.connect(func():
+		_inv_relics_page += 1
+		_refresh_inventory_relics()
+	)
+	page_row.add_child(_btn_inv_relics_next)
 
 	btn_tab_chars.pressed.connect(func():
 		inv_characters_grid.visible = true
@@ -3031,6 +6957,7 @@ func _build_inventory_screen() -> void:
 		inv_characters_grid.visible = false
 		inv_cones_grid.visible = false
 		inv_relics_container.visible = true
+		_inv_relics_dirty = false
 		_refresh_inventory_relics()
 		if is_menu_tutorial and menu_tut_step == 12:
 			_run_menu_tut_step(13)
@@ -3171,30 +7098,96 @@ func _build_levels_screen() -> void:
 
 	levels_screen = VBoxContainer.new()
 	levels_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	levels_screen.add_theme_constant_override("separation", 10)
+	levels_screen.offset_left = 42
+	levels_screen.offset_right = -42
+	levels_screen.offset_top = 18
+	levels_screen.offset_bottom = -18
+	levels_screen.add_theme_constant_override("separation", 12)
 	levels_screen.visible = false
 	add_child(levels_screen)
 
-	var header := Label.new()
-	header.text = "🗺 Карта Уровней (Прокрутка вправо →)"
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 28)
-	levels_screen.add_child(header)
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 14)
+	levels_screen.add_child(header_hbox)
 
-	# Плавающий контейнер карты с круглой кнопкой поверх
-	var map_wrapper := Control.new()
-	map_wrapper.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	levels_screen.add_child(map_wrapper)
+	var lvl_title_vb := VBoxContainer.new()
+	lvl_title_vb.add_theme_constant_override("separation", -2)
+	header_hbox.add_child(lvl_title_vb)
+
+	var header := Label.new()
+	header.text = "КАРТА ЭКСПЕДИЦИЙ"
+	header.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	header.add_theme_font_size_override("font_size", 26)
+	header.add_theme_color_override("font_color", ObsidianAtlasTheme.TEXT_LIGHT)
+	lvl_title_vb.add_child(header)
+
+	var lvl_sub := Label.new()
+	lvl_sub.text = "ОСНОВНАЯ КАМПАНИЯ  •  ГЛАВЫ I–X  •  ДО 100 УРОВНЯ"
+	lvl_sub.add_theme_font_override("font", ObsidianAtlasTheme.get_font(false))
+	lvl_sub.add_theme_font_size_override("font_size", 10)
+	lvl_sub.add_theme_color_override("font_color", ObsidianAtlasTheme.GOLD)
+	lvl_title_vb.add_child(lvl_sub)
+
+	var lvl_sp := Control.new()
+	lvl_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(lvl_sp)
+
+	var prog_pill := PanelContainer.new()
+	prog_pill.add_theme_stylebox_override("panel", ObsidianAtlasTheme.make_panel_style(Color(0.062, 0.068, 0.100, 0.90), ObsidianAtlasTheme.ICE, 16, 1, 16, 6))
+	var prog_l := Label.new()
+	prog_l.text = "УРОВЕНЬ  %d / %d" % [TeamConfig.current_level_progress, LevelMapWidget.TOTAL_LEVELS]
+	prog_l.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	prog_l.add_theme_font_size_override("font_size", 13)
+	prog_l.add_theme_color_override("font_color", ObsidianAtlasTheme.ICE)
+	prog_pill.add_child(prog_l)
+	header_hbox.add_child(prog_pill)
+
+	var stars_pill := PanelContainer.new()
+	stars_pill.add_theme_stylebox_override("panel", ObsidianAtlasTheme.make_panel_style(Color(0.062, 0.068, 0.100, 0.90), ObsidianAtlasTheme.GOLD, 16, 1, 16, 6))
+	var stars_badge := Label.new()
+	stars_badge.text = "★  %d / %d" % [TeamConfig.get_total_stars(), (LevelMapWidget.TOTAL_LEVELS - 6) * 3]
+	stars_badge.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	stars_badge.add_theme_font_size_override("font_size", 14)
+	stars_badge.add_theme_color_override("font_color", ObsidianAtlasTheme.GOLD_BRIGHT)
+	stars_pill.add_child(stars_badge)
+	header_hbox.add_child(stars_pill)
+
+	var lvl_div := ColorRect.new()
+	lvl_div.name = "ObsidianGoldDivider"
+	lvl_div.custom_minimum_size = Vector2(0, 1)
+	lvl_div.color = Color(0.92, 0.74, 0.34, 0.34)
+	levels_screen.add_child(lvl_div)
 
 	var scroll := SmoothScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	levels_map_scroll = scroll
+
+	# Быстрая панель глав (1–10 ... 81–90) + кнопка к текущему уровню
+	var chapter_bar := LevelMapWidget.build_chapter_bar(scroll)
+	levels_screen.add_child(chapter_bar)
+
+	# Обсидиановая рамка вокруг интерактивной карты уровней
+	var map_frame := PanelContainer.new()
+	map_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_frame.add_theme_stylebox_override("panel", ObsidianAtlasTheme.make_panel_style(Color(0.036, 0.042, 0.068, 0.88), ObsidianAtlasTheme.GOLD_SOFT, 16, 1, 6, 6))
+	levels_screen.add_child(map_frame)
+
+	var map_wrapper := Control.new()
+	map_wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_wrapper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_wrapper.clip_contents = true
+	map_frame.add_child(map_wrapper)
 	map_wrapper.add_child(scroll)
 
-	var map_control := LevelMapControl.new()
-	map_control.custom_minimum_size = Vector2(5300, 440)
+	var map_control := LevelMapWidget.new()
+	map_control.custom_minimum_size = Vector2(LevelMapWidget.get_map_total_width(), LevelMapWidget.MAP_HEIGHT)
 	scroll.add_child(map_control)
+
+	if TeamConfig.current_level_progress > 5:
+		var auto_x: float = maxf(0.0, LevelMapWidget.get_level_x(TeamConfig.current_level_progress) - 420.0)
+		scroll.call_deferred("scroll_to_h", auto_x)
 
 	# Навигационная стрелка влево ◀
 	var btn_arrow_left := Button.new()
@@ -3206,13 +7199,13 @@ func _build_levels_screen() -> void:
 	btn_arrow_left.offset_top = -35
 	btn_arrow_left.offset_bottom = 35
 	var sb_arr_l := StyleBoxFlat.new()
-	sb_arr_l.bg_color = Color(0.12, 0.16, 0.24, 0.85)
-	sb_arr_l.border_color = Color(0.3, 0.6, 1.0, 0.6)
+	sb_arr_l.bg_color = Color(0.056, 0.064, 0.098, 0.90)
+	sb_arr_l.border_color = ObsidianAtlasTheme.GOLD
 	sb_arr_l.set_border_width_all(2)
 	sb_arr_l.set_corner_radius_all(10)
 	btn_arrow_left.add_theme_stylebox_override("normal", sb_arr_l)
 	btn_arrow_left.add_theme_font_size_override("font_size", 22)
-	btn_arrow_left.pressed.connect(func(): scroll.scroll_by(-250.0))
+	btn_arrow_left.pressed.connect(func(): scroll.scroll_by(-480.0))
 	map_wrapper.add_child(btn_arrow_left)
 
 	# Навигационная стрелка вправо ▶
@@ -3225,13 +7218,13 @@ func _build_levels_screen() -> void:
 	btn_arrow_right.offset_top = -35
 	btn_arrow_right.offset_bottom = 35
 	var sb_arr_r := StyleBoxFlat.new()
-	sb_arr_r.bg_color = Color(0.12, 0.16, 0.24, 0.85)
-	sb_arr_r.border_color = Color(0.3, 0.6, 1.0, 0.6)
+	sb_arr_r.bg_color = Color(0.056, 0.064, 0.098, 0.90)
+	sb_arr_r.border_color = ObsidianAtlasTheme.GOLD
 	sb_arr_r.set_border_width_all(2)
 	sb_arr_r.set_corner_radius_all(10)
 	btn_arrow_right.add_theme_stylebox_override("normal", sb_arr_r)
 	btn_arrow_right.add_theme_font_size_override("font_size", 22)
-	btn_arrow_right.pressed.connect(func(): scroll.scroll_by(250.0))
+	btn_arrow_right.pressed.connect(func(): scroll.scroll_by(480.0))
 	map_wrapper.add_child(btn_arrow_right)
 
 	# Аккуратная круглая плавающая кнопка подарка 🎁 строго в правом нижнем углу!
@@ -3245,8 +7238,8 @@ func _build_levels_screen() -> void:
 	gift_btn.offset_bottom = -26
 	
 	var gift_sb := StyleBoxFlat.new()
-	gift_sb.bg_color = Color(0.15, 0.55, 0.95, 1.0)
-	gift_sb.border_color = Color(1.0, 0.85, 0.3, 1.0)
+	gift_sb.bg_color = Color(0.12, 0.09, 0.04, 0.96)
+	gift_sb.border_color = ObsidianAtlasTheme.GOLD_BRIGHT
 	gift_sb.set_border_width_all(2)
 	gift_sb.set_corner_radius_all(32) # Идеальный круг
 	gift_btn.add_theme_stylebox_override("normal", gift_sb)
@@ -3268,6 +7261,35 @@ func _build_levels_screen() -> void:
 		btn_skip_tut.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 		btn_skip_tut.pressed.connect(_show_skip_tutorial_confirmation_dialog)
 		btn_hbox.add_child(btn_skip_tut)
+
+	btn_dev_admin_skip = Button.new()
+	btn_dev_admin_skip.name = "BtnDevAdminSkip"
+	btn_dev_admin_skip.text = "⚡ Админ-скип"
+	btn_dev_admin_skip.custom_minimum_size = Vector2(190, 48)
+	btn_dev_admin_skip.add_theme_font_size_override("font_size", 16)
+	var das_sb := StyleBoxFlat.new()
+	das_sb.bg_color = Color(0.28, 0.16, 0.04, 0.95)
+	das_sb.border_color = Color(1.0, 0.80, 0.25, 1.0)
+	das_sb.set_border_width_all(2)
+	das_sb.set_corner_radius_all(8)
+	btn_dev_admin_skip.add_theme_stylebox_override("normal", das_sb)
+	btn_dev_admin_skip.add_theme_color_override("font_color", Color(1.0, 0.90, 0.40))
+	btn_dev_admin_skip.visible = TeamConfig.dev_mode
+	btn_dev_admin_skip.pressed.connect(func():
+		DevModeUI.show_admin_skip_dialog(self, func(summary: Dictionary):
+			_update_coins_display()
+			_refresh_events_badge()
+			_refresh_training_badge()
+			_build_levels_screen()
+			_show_screen("levels")
+			var tgt: int = int(summary.get("target_level", 1))
+			var c_gain: int = int(summary.get("coins_gained", 0))
+			var s_gain: int = int(summary.get("shine_gained", 0))
+			var st_gain: int = int(summary.get("stars_gained", 0))
+			notification_label.text = "⚡ Админ-скип до ур. %d! +%d 🪙, +%d ✨, +%d ★" % [tgt, c_gain, s_gain, st_gain]
+		)
+	)
+	btn_hbox.add_child(btn_dev_admin_skip)
 
 	var btn_levels_shop := Button.new()
 	btn_levels_shop.text = "🛒 Магазин"
@@ -3300,6 +7322,8 @@ func _on_save_pressed() -> void:
 
 func _on_load_pressed() -> void:
 	if TeamConfig.load_game():
+		current_rotation_banners.clear()
+		_build_levels_screen()
 		_update_coins_display()
 		_show_screen("hub")
 		notification_label.text = "✓ Сохранение загружено!"
@@ -3356,6 +7380,8 @@ func _show_reset_confirmation_dialog() -> void:
 		if has_node("/root/NetworkManager"):
 			var nm = get_node("/root/NetworkManager")
 			if nm:
+				if nm.sync and nm.sync.has_method("sync_to_cloud"):
+					nm.sync.sync_to_cloud()
 				if nm.auth and nm.auth.is_anonymous:
 					nm.auth.sign_out()
 					nm.auth.sign_in_anonymously()
@@ -3365,6 +7391,7 @@ func _show_reset_confirmation_dialog() -> void:
 		_build_levels_screen() # Перерисовываем карту (кнопка пропуска снова вернется!)
 		_lock_hub_buttons(true)
 		_set_hub_card_disabled(btn_menu_levels, false)
+		_show_screen("hub")
 		overlay.queue_free()
 		notification_label.text = "🔥 Прогресс полностью сброшен!"
 	)
@@ -3387,7 +7414,7 @@ class LevelMapControl extends Control:
 
 	func _ready() -> void:
 		points.clear()
-		for i in 30:
+		for i in 90:
 			var x := 120.0 + float(i) * 170.0
 			var y := 220.0 + sin(float(i) * 0.9) * 100.0
 			points.append(Vector2(x, y))
@@ -3431,7 +7458,9 @@ class LevelMapControl extends Control:
 				stars_label.bbcode_enabled = true
 				stars_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-				var earned_stars: int = int(TeamConfig.level_stars.get("level_%d" % level_num, 0))
+				var earned_stars: int = 0
+				if is_unlocked and level_num < TeamConfig.current_level_progress:
+					earned_stars = int(TeamConfig.level_stars.get("level_%d" % level_num, 0))
 
 				match earned_stars:
 					3: stars_label.text = "[center][color=gold]★ ★ ★[/color][/center]"
@@ -3599,7 +7628,7 @@ func _show_light_cone_details_modal(cone_id: String) -> void:
 	overlay.name = "LightConeDetailsModal"
 	overlay.color = Color(0, 0, 0, 0.88)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.z_index = 200
+	overlay.z_index = 250
 	overlay.z_as_relative = false
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(overlay)
@@ -3687,16 +7716,31 @@ func _show_light_cone_details_modal(cone_id: String) -> void:
 			var c_data := CharacterRegistry.get_character(c_id)
 			wearers_names.append(c_data.get("name", c_id))
 
+	var copies: int = TeamConfig.get_cone_copies(cone_id)
 	var equip_status_lbl := RichTextLabel.new()
 	equip_status_lbl.name = "ConeCarrierText"
 	equip_status_lbl.bbcode_enabled = true
 	equip_status_lbl.fit_content = true
 	equip_status_lbl.add_theme_font_size_override("normal_font_size", 14)
 	if not wearers_names.is_empty():
-		equip_status_lbl.text = "🛡 [b]Надет на персонажей:[/b] [color=gold]%s[/color]" % (", ".join(wearers_names))
-	else:
+		equip_status_lbl.text = "🛡 [b]Надето на персонажей:[/b] [color=gold]%s[/color]" % (", ".join(wearers_names))
+	elif copies > 0:
 		equip_status_lbl.text = "✨ [color=lightgreen][b]Свободен[/b] (не надет ни на одного персонажа)[/color]"
+	else:
+		equip_status_lbl.text = "🔒 [color=gray]Конус не получен (0 шт.)[/color]"
 	vbox.add_child(equip_status_lbl)
+
+	var compatible_names: Array[String] = CharacterRegistry.get_suitable_characters_for_cone(cone_id)
+	var comp_lbl := RichTextLabel.new()
+	comp_lbl.name = "ConeCompatibleText"
+	comp_lbl.bbcode_enabled = true
+	comp_lbl.fit_content = true
+	comp_lbl.add_theme_font_size_override("normal_font_size", 14)
+	if not compatible_names.is_empty():
+		comp_lbl.text = "🎯 [b]Кому подходит конус:[/b]\n[color=#60d0ff]%s[/color]" % [", ".join(compatible_names)]
+	else:
+		comp_lbl.text = "🎯 [b]Кому подходит конус:[/b]\n[color=gray]Подходящие персонажи подбираются...[/color]"
+	vbox.add_child(comp_lbl)
 
 	var close_modal_btn := Button.new()
 	close_modal_btn.text = "Закрыть"
@@ -3710,135 +7754,535 @@ func _show_light_cone_details_modal(cone_id: String) -> void:
 func _build_gacha_screen() -> void:
 	gacha_screen = VBoxContainer.new()
 	gacha_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	gacha_screen.add_theme_constant_override("separation", 12)
+	gacha_screen.add_theme_constant_override("separation", 10)
 	gacha_screen.visible = false
 	add_child(gacha_screen)
 
+	# 1. Верхняя панель (Заголовок, Валюты, Табы Персонажи/Конусы и кнопка Назад)
 	var top_bar := HBoxContainer.new()
-	top_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	top_bar.custom_minimum_size = Vector2(0, 56)
+	top_bar.add_theme_constant_override("separation", 16)
 	gacha_screen.add_child(top_bar)
 
-	var header := Label.new()
-	header.text = "✨ Гача Баннеры   |   "
-	header.add_theme_font_size_override("font_size", 26)
-	top_bar.add_child(header)
+	var btn_back := Button.new()
+	btn_back.name = "BtnGachaBack"
+	btn_back.text = " ‹  НАЗАД В МЕНЮ "
+	btn_back.custom_minimum_size = Vector2(170, 42)
+	btn_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var back_sb := StyleBoxFlat.new()
+	back_sb.bg_color = Color(0.12, 0.14, 0.20, 0.85)
+	back_sb.border_color = Color(0.40, 0.45, 0.60, 0.60)
+	back_sb.set_border_width_all(1)
+	back_sb.set_corner_radius_all(8)
+	btn_back.add_theme_stylebox_override("normal", back_sb)
+	var back_sb_h := back_sb.duplicate() as StyleBoxFlat
+	back_sb_h.bg_color = Color(0.18, 0.22, 0.32, 0.95)
+	back_sb_h.border_color = Color(0.60, 0.70, 0.90, 0.90)
+	btn_back.add_theme_stylebox_override("hover", back_sb_h)
+	btn_back.pressed.connect(func(): _show_screen("hub"))
+	top_bar.add_child(btn_back)
 
-	shine_label = Label.new()
-	shine_label.add_theme_font_size_override("font_size", 26)
-	shine_label.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
-	top_bar.add_child(shine_label)
+	var title_lbl := Label.new()
+	title_lbl.text = "✦ ПРИЗЫВ ЗВЁЗД"
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	title_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_bar.add_child(title_lbl)
 
-	# Выпадающий переключатель баннеров
-	var sel_hbox := HBoxContainer.new()
-	sel_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	sel_hbox.add_theme_constant_override("separation", 10)
-	gacha_screen.add_child(sel_hbox)
+	# Переключатели категорий баннеров: Герои vs Световые конусы
+	var tabs_hbox := HBoxContainer.new()
+	tabs_hbox.add_theme_constant_override("separation", 8)
+	tabs_hbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_bar.add_child(tabs_hbox)
 
-	var sel_lbl := Label.new()
-	sel_lbl.text = "Выберите баннер:"
-	sel_lbl.add_theme_font_size_override("font_size", 16)
-	sel_hbox.add_child(sel_lbl)
+	gacha_tab_btn_chars = Button.new()
+	gacha_tab_btn_chars.text = "🌟 ПЕРСОНАЖИ"
+	gacha_tab_btn_chars.custom_minimum_size = Vector2(160, 38)
+	gacha_tab_btn_chars.pressed.connect(func():
+		if gacha_current_tab != "characters":
+			gacha_current_tab = "characters"
+			_select_first_banner_in_tab()
+	)
+	tabs_hbox.add_child(gacha_tab_btn_chars)
 
+	gacha_tab_btn_weapons = Button.new()
+	gacha_tab_btn_weapons.text = "⚔ СВЕТОВЫЕ КОНУСЫ"
+	gacha_tab_btn_weapons.custom_minimum_size = Vector2(180, 38)
+	gacha_tab_btn_weapons.pressed.connect(func():
+		if gacha_current_tab != "weapons":
+			gacha_current_tab = "weapons"
+			_select_first_banner_in_tab()
+	)
+	tabs_hbox.add_child(gacha_tab_btn_weapons)
+
+	# Таймер смены текущей ротации баннеров
+	gacha_rotation_timer_label = Label.new()
+	gacha_rotation_timer_label.text = "⏳ Смена через: %s" % BannerRotationManager.get_time_until_next_rotation_str()
+	gacha_rotation_timer_label.add_theme_font_size_override("font_size", 14)
+	gacha_rotation_timer_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
+	gacha_rotation_timer_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_bar.add_child(gacha_rotation_timer_label)
+
+	# Кнопка открытия расписания баннеров
+	btn_banner_schedule = Button.new()
+	btn_banner_schedule.text = "📅 РАСПИСАНИЕ БАННЕРОВ"
+	btn_banner_schedule.custom_minimum_size = Vector2(210, 38)
+	var sch_sb := StyleBoxFlat.new()
+	sch_sb.bg_color = Color(0.12, 0.18, 0.28, 0.90)
+	sch_sb.border_color = Color(0.40, 0.70, 1.0, 0.80)
+	sch_sb.set_border_width_all(1)
+	sch_sb.set_corner_radius_all(8)
+	sch_sb.content_margin_left = 12
+	sch_sb.content_margin_right = 12
+	btn_banner_schedule.add_theme_stylebox_override("normal", sch_sb)
+	var sch_sb_h := sch_sb.duplicate() as StyleBoxFlat
+	sch_sb_h.bg_color = Color(0.18, 0.26, 0.38, 0.95)
+	btn_banner_schedule.add_theme_stylebox_override("hover", sch_sb_h)
+	btn_banner_schedule.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
+	btn_banner_schedule.pressed.connect(func(): _show_banner_schedule_modal())
+	top_bar.add_child(btn_banner_schedule)
+
+	# Таймер периодического обновления таймера гачи
+	var rot_timer := Timer.new()
+	rot_timer.wait_time = 1.0
+	rot_timer.autostart = true
+	rot_timer.timeout.connect(func():
+		if gacha_screen and gacha_screen.visible and gacha_rotation_timer_label and is_instance_valid(gacha_rotation_timer_label):
+			if TeamConfig.dev_mode:
+				gacha_rotation_timer_label.text = "🛠 РЕЖИМ РАЗРАБОТЧИКА • Все баннеры"
+			else:
+				gacha_rotation_timer_label.text = "⏳ Смена через: %s" % BannerRotationManager.get_time_until_next_rotation_str()
+				var cur_idx := BannerRotationManager.get_rotation_index()
+				if cur_idx != _last_rotation_idx:
+					_refresh_gacha_ui()
+	)
+	top_bar.add_child(rot_timer)
+
+	# Скрытый OptionButton для обратной совместимости с автотестами и скриптами
 	banner_select_option = OptionButton.new()
-	banner_select_option.custom_minimum_size = Vector2(300, 42)
+	banner_select_option.visible = false
 	for i in BANNERS.size():
 		banner_select_option.add_item(BANNERS[i].title, i)
 	banner_select_option.item_selected.connect(func(idx):
 		active_banner_idx = idx
 		_refresh_gacha_ui()
 	)
-	sel_hbox.add_child(banner_select_option)
+	top_bar.add_child(banner_select_option)
 
-	# Панель вывода баннера
-	var banner_center := CenterContainer.new()
-	banner_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gacha_screen.add_child(banner_center)
+	# Разделитель-распорка для прижима валюты к правому краю
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_bar.add_child(spacer)
+
+	# Панель отображения валюты круток
+	var shine_badge := PanelContainer.new()
+	var shine_sb := StyleBoxFlat.new()
+	shine_sb.bg_color = Color(0.08, 0.12, 0.18, 0.90)
+	shine_sb.border_color = Color(0.35, 0.75, 1.0, 0.70)
+	shine_sb.set_border_width_all(1)
+	shine_sb.set_corner_radius_all(10)
+	shine_sb.content_margin_left = 16
+	shine_sb.content_margin_right = 16
+	shine_sb.content_margin_top = 4
+	shine_sb.content_margin_bottom = 4
+	shine_badge.add_theme_stylebox_override("panel", shine_sb)
+	top_bar.add_child(shine_badge)
+
+	var shine_hbox := HBoxContainer.new()
+	shine_hbox.add_theme_constant_override("separation", 8)
+	shine_badge.add_child(shine_hbox)
+
+	var shine_icon := Label.new()
+	shine_icon.text = "✨"
+	shine_icon.add_theme_font_size_override("font_size", 20)
+	shine_hbox.add_child(shine_icon)
+
+	shine_label = Label.new()
+	shine_label.add_theme_font_size_override("font_size", 18)
+	shine_label.add_theme_color_override("font_color", Color(0.50, 0.90, 1.0))
+	shine_hbox.add_child(shine_label)
+
+	# 2. Основная рабочая область гачи: Слева колонка баннеров, Справа витрина баннера
+	var main_content := HBoxContainer.new()
+	main_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main_content.add_theme_constant_override("separation", 16)
+	gacha_screen.add_child(main_content)
+
+	# Левая колонка баннеров со скроллом
+	var left_sidebar := PanelContainer.new()
+	left_sidebar.custom_minimum_size = Vector2(280, 0)
+	left_sidebar.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var side_sb := StyleBoxFlat.new()
+	side_sb.bg_color = Color(0.05, 0.07, 0.11, 0.88)
+	side_sb.border_color = Color(0.20, 0.25, 0.35, 0.60)
+	side_sb.set_border_width_all(1)
+	side_sb.set_corner_radius_all(12)
+	side_sb.content_margin_left = 8
+	side_sb.content_margin_right = 8
+	side_sb.content_margin_top = 8
+	side_sb.content_margin_bottom = 8
+	left_sidebar.add_theme_stylebox_override("panel", side_sb)
+	main_content.add_child(left_sidebar)
+
+	var sidebar_scroll := ScrollContainer.new()
+	sidebar_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sidebar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sidebar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	left_sidebar.add_child(sidebar_scroll)
+
+	gacha_banner_list_container = VBoxContainer.new()
+	gacha_banner_list_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gacha_banner_list_container.add_theme_constant_override("separation", 6)
+	sidebar_scroll.add_child(gacha_banner_list_container)
+
+	# Правая часть — витрина баннера
+	var right_area := VBoxContainer.new()
+	right_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_area.add_theme_constant_override("separation", 12)
+	main_content.add_child(right_area)
 
 	var banner_panel := PanelContainer.new()
 	banner_panel.name = "BannerPanel"
-	banner_panel.custom_minimum_size = Vector2(750, 360)
+	banner_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	banner_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	banner_panel.custom_minimum_size = Vector2(700, 360)
 	banner_panel.clip_contents = true
-	
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.10, 0.12, 0.18, 0.95)
-	sb.border_color = Color(0.9, 0.75, 0.3, 1.0)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(16)
-	sb.set_content_margin_all(20)
-	banner_panel.add_theme_stylebox_override("panel", sb)
-	banner_center.add_child(banner_panel)
 
-	var b_vbox := VBoxContainer.new()
-	b_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	b_vbox.add_theme_constant_override("separation", 14)
-	banner_panel.add_child(b_vbox)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.08, 0.13, 0.95)
+	sb.border_color = Color(0.85, 0.70, 0.28, 0.90)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(24)
+	banner_panel.add_theme_stylebox_override("panel", sb)
+	right_area.add_child(banner_panel)
+
+	# Внутренняя компоновка витрины
+	var showcase_vbox := VBoxContainer.new()
+	showcase_vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	showcase_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner_panel.add_child(showcase_vbox)
+
+	var b_sub := Label.new()
+	b_sub.name = "BannerSubTitle"
+	b_sub.text = "✦ СОБЫТИЕ ПРИЗЫВА • ПОВЫШЕННЫЙ ШАНС ✦"
+	b_sub.add_theme_font_size_override("font_size", 14)
+	b_sub.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+	showcase_vbox.add_child(b_sub)
 
 	var b_title := Label.new()
 	b_title.name = "BannerTitle"
-	b_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b_title.add_theme_font_size_override("font_size", 34)
-	b_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
-	b_vbox.add_child(b_title)
+	b_title.add_theme_font_size_override("font_size", 30)
+	b_title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.35))
+	showcase_vbox.add_child(b_title)
 
-	var b_sub := Label.new()
-	b_sub.text = "[ ПОВЫШЕННЫЙ ШАНС! ]"
-	b_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b_sub.add_theme_font_size_override("font_size", 18)
-	b_sub.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
-	b_vbox.add_child(b_sub)
+	var banner_details_label := RichTextLabel.new()
+	banner_details_label.name = "BannerDetailsLabel"
+	banner_details_label.bbcode_enabled = true
+	banner_details_label.fit_content = true
+	banner_details_label.custom_minimum_size = Vector2(0, 60)
+	banner_details_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	showcase_vbox.add_child(banner_details_label)
+
+	var meta_hbox := HBoxContainer.new()
+	meta_hbox.name = "BannerMetaHBox"
+	meta_hbox.add_theme_constant_override("separation", 12)
+	showcase_vbox.add_child(meta_hbox)
+
+	btn_banner_learn_more = Button.new()
+	btn_banner_learn_more.name = "BtnBannerLearnMore"
+	btn_banner_learn_more.text = "🔍 Узнать больше"
+	btn_banner_learn_more.custom_minimum_size = Vector2(210, 38)
+	btn_banner_learn_more.add_theme_font_size_override("font_size", 14)
+	var blm_sb := StyleBoxFlat.new()
+	blm_sb.bg_color = Color(0.12, 0.16, 0.24, 0.90)
+	blm_sb.border_color = Color(0.40, 0.75, 1.0, 0.80)
+	blm_sb.set_border_width_all(1)
+	blm_sb.set_corner_radius_all(8)
+	blm_sb.content_margin_left = 12
+	blm_sb.content_margin_right = 12
+	btn_banner_learn_more.add_theme_stylebox_override("normal", blm_sb)
+	var blm_sb_h := blm_sb.duplicate() as StyleBoxFlat
+	blm_sb_h.bg_color = Color(0.18, 0.26, 0.38, 0.95)
+	btn_banner_learn_more.add_theme_stylebox_override("hover", blm_sb_h)
+	btn_banner_learn_more.pressed.connect(_on_banner_learn_more_pressed)
+	meta_hbox.add_child(btn_banner_learn_more)
+
+	var banner_spacer := Control.new()
+	banner_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	banner_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	showcase_vbox.add_child(banner_spacer)
+
+	# Нижняя панель витрины: Индикатор гаранта слева, Кнопки круток справа
+	var bottom_bar := HBoxContainer.new()
+	bottom_bar.add_theme_constant_override("separation", 20)
+	showcase_vbox.add_child(bottom_bar)
+
+	var pity_badge := PanelContainer.new()
+	pity_badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pity_sb := StyleBoxFlat.new()
+	pity_sb.bg_color = Color(0.04, 0.06, 0.10, 0.80)
+	pity_sb.border_color = Color(0.30, 0.35, 0.48, 0.50)
+	pity_sb.set_border_width_all(1)
+	pity_sb.set_corner_radius_all(10)
+	pity_sb.content_margin_left = 16
+	pity_sb.content_margin_right = 16
+	pity_sb.content_margin_top = 10
+	pity_sb.content_margin_bottom = 10
+	pity_badge.add_theme_stylebox_override("panel", pity_sb)
+	bottom_bar.add_child(pity_badge)
 
 	gacha_info_label = Label.new()
-	gacha_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gacha_info_label.add_theme_font_size_override("font_size", 15)
-	gacha_info_label.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85))
-	b_vbox.add_child(gacha_info_label)
-
-	var btn_hbox := HBoxContainer.new()
-	btn_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_hbox.add_theme_constant_override("separation", 30)
-	b_vbox.add_child(btn_hbox)
+	gacha_info_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	gacha_info_label.add_theme_font_size_override("font_size", 14)
+	gacha_info_label.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
+	pity_badge.add_child(gacha_info_label)
 
 	var btn_pull_1 := Button.new()
 	btn_pull_1.name = "BtnPull1"
-	btn_pull_1.text = "1 раз (1 ✨)"
-	btn_pull_1.custom_minimum_size = Vector2(200, 50)
-	btn_pull_1.add_theme_font_size_override("font_size", 18)
+	btn_pull_1.text = "ПРИЗВАТЬ 1 РАЗ\n[ 1 ✨ ]"
+	btn_pull_1.custom_minimum_size = Vector2(175, 52)
+	btn_pull_1.add_theme_font_size_override("font_size", 15)
+	var p1_sb := StyleBoxFlat.new()
+	p1_sb.bg_color = Color(0.12, 0.18, 0.28, 0.90)
+	p1_sb.border_color = Color(0.35, 0.70, 0.95, 0.80)
+	p1_sb.set_border_width_all(1)
+	p1_sb.set_corner_radius_all(10)
+	btn_pull_1.add_theme_stylebox_override("normal", p1_sb)
+	var p1_sb_h := p1_sb.duplicate() as StyleBoxFlat
+	p1_sb_h.bg_color = Color(0.18, 0.28, 0.42, 0.95)
+	btn_pull_1.add_theme_stylebox_override("hover", p1_sb_h)
+	ObsidianAtlasTheme.style_editorial_row(btn_pull_1, ObsidianAtlasTheme.ICE, 0.06)
+	btn_pull_1.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	btn_pull_1.add_theme_color_override("font_color", ObsidianAtlasTheme.TEXT_LIGHT)
 	btn_pull_1.pressed.connect(func(): _execute_gacha_pulls(1))
-	btn_hbox.add_child(btn_pull_1)
+	bottom_bar.add_child(btn_pull_1)
 
 	var btn_pull_10 := Button.new()
 	btn_pull_10.name = "BtnPull10"
-	btn_pull_10.text = "10 раз (10 ✨)"
-	btn_pull_10.custom_minimum_size = Vector2(200, 50)
-	btn_pull_10.add_theme_font_size_override("font_size", 18)
+	btn_pull_10.text = "ПРИЗВАТЬ 10 РАЗ\n[ 10 ✨ ]"
+	btn_pull_10.custom_minimum_size = Vector2(195, 52)
+	btn_pull_10.add_theme_font_size_override("font_size", 15)
+	var p10_sb := StyleBoxFlat.new()
+	p10_sb.bg_color = Color(0.32, 0.22, 0.08, 0.95)
+	p10_sb.border_color = Color(1.0, 0.85, 0.30, 0.90)
+	p10_sb.set_border_width_all(2)
+	p10_sb.set_corner_radius_all(10)
+	btn_pull_10.add_theme_stylebox_override("normal", p10_sb)
+	btn_pull_10.add_theme_color_override("font_color", Color(1.0, 0.95, 0.70))
+	var p10_sb_h := p10_sb.duplicate() as StyleBoxFlat
+	p10_sb_h.bg_color = Color(0.48, 0.34, 0.12, 1.0)
+	btn_pull_10.add_theme_stylebox_override("hover", p10_sb_h)
+	ObsidianAtlasTheme.style_primary_cta(btn_pull_10, 0.07)
+	btn_pull_10.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	btn_pull_10.add_theme_color_override("font_color", Color(0.06, 0.05, 0.04))
+	btn_pull_10.add_theme_color_override("font_hover_color", Color(0.06, 0.05, 0.04))
+	btn_pull_10.add_theme_color_override("font_pressed_color", Color(0.06, 0.05, 0.04))
 	btn_pull_10.pressed.connect(func(): _execute_gacha_pulls(10))
-	btn_hbox.add_child(btn_pull_10)
+	bottom_bar.add_child(btn_pull_10)
 
-	var btn_back := Button.new()
-	btn_back.name = "BtnGachaBack"
-	btn_back.text = "↩ Назад в меню"
-	btn_back.custom_minimum_size = Vector2(250, 48)
-	btn_back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn_back.pressed.connect(func(): _show_screen("hub"))
-	gacha_screen.add_child(btn_back)
+	btn_dev_grant_banner_char = Button.new()
+	btn_dev_grant_banner_char.name = "BtnDevGrantBannerChar"
+	btn_dev_grant_banner_char.text = "🎁 ПОЛУЧИТЬ"
+	btn_dev_grant_banner_char.custom_minimum_size = Vector2(165, 52)
+	btn_dev_grant_banner_char.add_theme_font_size_override("font_size", 15)
+	var dgc_sb := StyleBoxFlat.new()
+	dgc_sb.bg_color = Color(0.10, 0.36, 0.20, 0.95)
+	dgc_sb.border_color = Color(0.35, 1.0, 0.55, 0.95)
+	dgc_sb.set_border_width_all(2)
+	dgc_sb.set_corner_radius_all(10)
+	btn_dev_grant_banner_char.add_theme_stylebox_override("normal", dgc_sb)
+	btn_dev_grant_banner_char.add_theme_color_override("font_color", Color(0.85, 1.0, 0.88))
+	var dgc_sb_h := dgc_sb.duplicate() as StyleBoxFlat
+	dgc_sb_h.bg_color = Color(0.15, 0.50, 0.28, 1.0)
+	btn_dev_grant_banner_char.add_theme_stylebox_override("hover", dgc_sb_h)
+	btn_dev_grant_banner_char.visible = false
+	btn_dev_grant_banner_char.pressed.connect(_on_dev_grant_banner_char_pressed)
+	bottom_bar.add_child(btn_dev_grant_banner_char)
+
+func _on_dev_grant_banner_char_pressed() -> void:
+	if not TeamConfig.dev_mode:
+		return
+	var active_b := get_active_banner_data()
+	if active_b.get("type", "character") == "weapon":
+		return
+	var char_id: String = String(active_b.get("id", ""))
+	if char_id.is_empty():
+		return
+	var res: Dictionary = TeamConfig.dev_grant_character(char_id)
+	var c_info := CharacterRegistry.get_character(char_id)
+	var char_name: String = String(c_info.get("name", active_b.get("name", char_id)))
+	if bool(res.get("is_new", false)):
+		notification_label.text = "🎁 [Dev] Получен персонаж: %s!" % char_name
+		_show_info_dialog("🎁 Персонаж получен!", "Персонаж «%s» добавлен в вашу коллекцию (E0)." % char_name)
+	else:
+		var e_lvl: int = int(res.get("eidolon", 0))
+		notification_label.text = "🎁 [Dev] Получен Эйдолон E%d: %s!" % [e_lvl, char_name]
+		_show_info_dialog("🎁 Эйдолон получен!", "Персонаж «%s» повышен до Эйдолона E%d!" % [char_name, e_lvl])
+	_update_coins_display()
+	_refresh_gacha_ui()
+
+func _select_first_banner_in_tab() -> void:
+	var rot_banners := get_current_gacha_banners()
+	for b in rot_banners:
+		var is_w: bool = (b.get("type", "character") == "weapon")
+		if (gacha_current_tab == "weapons" and is_w) or (gacha_current_tab == "characters" and not is_w):
+			active_banner_idx = _find_banner_index_in_BANNERS(b.id)
+			break
+	if banner_select_option and is_instance_valid(banner_select_option):
+		banner_select_option.select(active_banner_idx)
+	_refresh_gacha_ui()
+
+func _update_gacha_tabs_style() -> void:
+	if not gacha_tab_btn_chars or not gacha_tab_btn_weapons:
+		return
+	var is_chars := (gacha_current_tab == "characters")
+	
+	var active_sb := StyleBoxFlat.new()
+	active_sb.bg_color = Color(0.24, 0.18, 0.08, 0.95)
+	active_sb.border_color = Color(1.0, 0.85, 0.30, 1.0)
+	active_sb.set_border_width_all(2)
+	active_sb.set_corner_radius_all(8)
+	
+	var inactive_sb := StyleBoxFlat.new()
+	inactive_sb.bg_color = Color(0.08, 0.10, 0.14, 0.75)
+	inactive_sb.border_color = Color(0.25, 0.30, 0.40, 0.50)
+	inactive_sb.set_border_width_all(1)
+	inactive_sb.set_corner_radius_all(8)
+
+	ObsidianAtlasTheme.style_tab_button(gacha_tab_btn_chars, is_chars, ObsidianAtlasTheme.GOLD)
+	ObsidianAtlasTheme.style_tab_button(gacha_tab_btn_weapons, not is_chars, ObsidianAtlasTheme.ICE)
 
 func _refresh_gacha_ui() -> void:
+	if _oa_gacha_view and is_instance_valid(_oa_gacha_view) and _oa_gacha_view.visible:
+		_oa_gacha_view.refresh_from_game(get_current_gacha_banners())
 	if not gacha_screen or not gacha_screen.visible:
 		return
 
+	if active_banner_idx < 0 or active_banner_idx >= BANNERS.size():
+		active_banner_idx = 0
+
 	var active_b: Dictionary = BANNERS[active_banner_idx]
 	var is_weapon_banner: bool = (active_b.get("type", "character") == "weapon")
-	
+	gacha_current_tab = "weapons" if is_weapon_banner else "characters"
+	_update_gacha_tabs_style()
+
+	if gacha_rotation_timer_label and is_instance_valid(gacha_rotation_timer_label):
+		if TeamConfig.dev_mode:
+			gacha_rotation_timer_label.text = "🛠 РЕЖИМ РАЗРАБОТЧИКА • Все баннеры"
+		else:
+			gacha_rotation_timer_label.text = "⏳ Смена через: %s" % BannerRotationManager.get_time_until_next_rotation_str()
+
+	if btn_dev_grant_banner_char and is_instance_valid(btn_dev_grant_banner_char):
+		btn_dev_grant_banner_char.visible = TeamConfig.dev_mode and not is_weapon_banner
+
+	# Синхронизируем выпадающий OptionButton
+	if banner_select_option and is_instance_valid(banner_select_option):
+		banner_select_option.select(active_banner_idx)
+
+	# Перестраиваем левую колонку карточек баннеров
+	if gacha_banner_list_container and is_instance_valid(gacha_banner_list_container):
+		for child in gacha_banner_list_container.get_children():
+			child.queue_free()
+
+		var rot_banners := get_current_gacha_banners()
+		for b_data in rot_banners:
+			var is_w: bool = (b_data.get("type", "character") == "weapon")
+			if (gacha_current_tab == "weapons" and not is_w) or (gacha_current_tab == "characters" and is_w):
+				continue
+
+			var b_idx: int = _find_banner_index_in_BANNERS(b_data.id)
+			var is_selected: bool = (b_data.id == active_b.id)
+			var item_btn := Button.new()
+			item_btn.name = "BannerTabItem_%d" % b_idx
+			item_btn.custom_minimum_size = Vector2(0, 50)
+			item_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+			var b_title_text := ""
+			if is_w:
+				var c_item := LightConeRegistry.get_cone(b_data.id)
+				var c_path: int = int(c_item.get("path", -1))
+				var p_name: String = CharacterRegistry.get_path_name(c_path) if c_path != -1 else ""
+				b_title_text = "⚔ %s • %s" % [str(c_item.get("name", b_data.id)), p_name]
+			else:
+				var c_info := CharacterRegistry.get_character(b_data.id)
+				var char_name := str(c_info.get("name", b_data.get("name", b_data.id)))
+				var elem_sym := CombatConstants.get_element_symbol(c_info.element) if c_info.has("element") else "🌟"
+				var path_name := CharacterRegistry.get_path_name(c_info.path) if c_info.has("path") else ""
+				b_title_text = "%s %s • %s" % [elem_sym, char_name, path_name]
+
+			item_btn.text = b_title_text
+			item_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			item_btn.add_theme_font_size_override("font_size", 14)
+
+			var item_sb := StyleBoxFlat.new()
+			item_sb.set_corner_radius_all(8)
+			item_sb.content_margin_left = 12
+			item_sb.content_margin_right = 10
+			if is_selected:
+				item_sb.bg_color = Color(0.25, 0.20, 0.10, 0.95)
+				item_sb.border_color = Color(1.0, 0.85, 0.35, 1.0)
+				item_sb.set_border_width_all(2)
+				item_btn.add_theme_color_override("font_color", Color(1.0, 0.95, 0.60))
+			else:
+				item_sb.bg_color = Color(0.08, 0.10, 0.15, 0.70)
+				item_sb.border_color = Color(0.25, 0.30, 0.40, 0.40)
+				item_sb.set_border_width_all(1)
+				item_btn.add_theme_color_override("font_color", Color(0.75, 0.80, 0.90))
+
+			item_btn.add_theme_stylebox_override("normal", item_sb)
+			var item_sb_h := item_sb.duplicate() as StyleBoxFlat
+			item_sb_h.bg_color = item_sb.bg_color.lightened(0.12)
+			item_btn.add_theme_stylebox_override("hover", item_sb_h)
+
+			item_btn.pressed.connect(func():
+				active_banner_idx = b_idx
+				_refresh_gacha_ui()
+			)
+			gacha_banner_list_container.add_child(item_btn)
+
+	# Заголовок баннера
+	var b_sub: Label = gacha_screen.find_child("BannerSubTitle", true, false)
 	var b_title: Label = gacha_screen.find_child("BannerTitle", true, false)
 	if b_title:
 		if is_weapon_banner:
 			var cone := LightConeRegistry.get_cone(active_b.id)
-			b_title.text = "⚔ %s — 5★ Конус" % cone.get("name", "Конус")
+			var path_val: int = int(cone.get("path", -1))
+			var path_name := CharacterRegistry.get_path_name(path_val) if path_val != -1 else "Неизвестный"
+			b_title.text = "⚔ %s — Световой конус (%s)" % [cone.get("name", "Конус"), path_name]
+			b_title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.35))
+			if b_sub:
+				b_sub.text = "✦ СОБЫТИЕ ПРИЗЫВА • ПУТЬ: %s • СВЕТОВОЙ КОНУС • ПОВЫШЕННЫЙ ШАНС ✦" % path_name.to_upper()
+			if btn_banner_learn_more:
+				btn_banner_learn_more.visible = true
+				btn_banner_learn_more.text = "🔍 Узнать больше о конусе"
 		else:
 			var c_data := CharacterRegistry.get_character(active_b.id)
 			if not c_data.is_empty():
-				b_title.text = "🌟 %s (%s) — 5★ Персонаж" % [c_data.name, CharacterRegistry.get_path_name(c_data.path)]
+				var elem_sym: String = CombatConstants.get_element_symbol(c_data.element)
+				var path_name: String = CharacterRegistry.get_path_name(c_data.path)
+				b_title.text = "%s %s — %s" % [elem_sym, c_data.name, path_name]
+				b_title.add_theme_color_override("font_color", CombatConstants.get_element_color(c_data.element))
+				if b_sub:
+					b_sub.text = "✦ СОБЫТИЕ ПРИЗЫВА • ПУТЬ: %s • ПОВЫШЕННЫЙ ШАНС ✦" % path_name
+			if btn_banner_learn_more:
+				btn_banner_learn_more.visible = true
+				btn_banner_learn_more.text = "🔍 Узнать больше о герое"
 
+	# Краткое описание или цитата персонажа/конуса
+	var b_details: RichTextLabel = gacha_screen.find_child("BannerDetailsLabel", true, false)
+	if b_details:
+		if is_weapon_banner:
+			var cone_data := LightConeRegistry.get_cone(active_b.id)
+			var cone_desc: String = str(cone_data.get("desc", ""))
+			b_details.text = "[color=#c5cbe0]%s[/color]" % cone_desc
+		else:
+			var c_info := CharacterRegistry.get_character(active_b.id)
+			var c_desc: String = str(c_info.get("description", ""))
+			b_details.text = "[color=#d8e0f5]%s[/color]" % c_desc
+
+	# Фоновый сплеш-арт баннера
 	var b_panel: PanelContainer = gacha_screen.find_child("BannerPanel", true, false)
 	if b_panel:
 		var splash_bg: TextureRect = b_panel.get_node_or_null("BannerSplashBG") as TextureRect
@@ -3854,27 +8298,233 @@ func _refresh_gacha_ui() -> void:
 				b_panel.add_child(splash_bg)
 				b_panel.move_child(splash_bg, 0)
 			splash_bg.texture = splash_tex
-			splash_bg.modulate = Color(0.42, 0.42, 0.48, 0.32)
+			splash_bg.modulate = Color(0.46, 0.46, 0.52, 0.36)
 			splash_bg.visible = true
 		elif splash_bg != null:
 			splash_bg.visible = false
 
 	if gacha_info_label:
 		if is_weapon_banner:
-			var status_g := "ДА (100%)" if TeamConfig.gacha_weapon_guaranteed_featured else "70/30"
-			gacha_info_label.text = "Круток до 5★ Оружия: %d / 80  |  Круток до 4★: %d / 10  |  Гарант Ивента: %s" % [
+			var status_g := "ГАРАНТИРОВАН (100%)" if TeamConfig.gacha_weapon_guaranteed_featured else "70/30"
+			gacha_info_label.text = "До 5★ Оружия: %d / 80   |   До 4★: %d / 10   |   Гарант: %s" % [
 				TeamConfig.gacha_weapon_5star_pity,
 				TeamConfig.gacha_4star_pity,
 				status_g
 			]
 		else:
-			var status_g := "ДА (100%)" if TeamConfig.gacha_guaranteed_featured else "50/50 (60%)"
-			gacha_info_label.text = "Круток до 5★ Героя: %d / 90  |  Круток до 4★: %d / 10  |  Гарант Ивента: %s" % [
+			var status_g := "ГАРАНТИРОВАН (100%)" if TeamConfig.gacha_guaranteed_featured else "50/50 (60%)"
+			gacha_info_label.text = "До 5★ Героя: %d / 90   |   До 4★: %d / 10   |   Гарант: %s" % [
 				TeamConfig.gacha_5star_pity,
 				TeamConfig.gacha_4star_pity,
 				status_g
 			]
-			
+func _on_banner_learn_more_pressed() -> void:
+	var b_data: Dictionary = get_active_banner_data()
+	var is_w: bool = (b_data.get("type", "character") == "weapon")
+	if is_w:
+		_show_light_cone_details_modal(b_data.id)
+	else:
+		_show_screen("database")
+		_switch_db_tab("characters")
+		_select_char_for_database(b_data.id)
+
+func _show_banner_schedule_modal() -> void:
+	var canvas_layer := CanvasLayer.new()
+	canvas_layer.layer = 135
+	add_child(canvas_layer)
+
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.75)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	canvas_layer.add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(850, 620)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	sb.border_color = Color(0.35, 0.65, 0.95, 0.90)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var root_vbox := VBoxContainer.new()
+	root_vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(root_vbox)
+
+	# Заголовок
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 10)
+	root_vbox.add_child(header_hbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "📅 РАСПИСАНИЕ ИВЕНТОВЫХ БАННЕРОВ"
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(title_lbl)
+
+	var btn_close_x := Button.new()
+	btn_close_x.text = "✕"
+	btn_close_x.custom_minimum_size = Vector2(36, 36)
+	btn_close_x.pressed.connect(func(): canvas_layer.queue_free())
+	header_hbox.add_child(btn_close_x)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = "Ротация баннеров обновляется каждые 3 часа. Одновременно активны ровно 4 персонажа и их сигнатурные световые конусы.\nПравило ротации: Персонажи текущего баннера не могут появиться в следующей ротации."
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_lbl.add_theme_font_size_override("font_size", 13)
+	desc_lbl.add_theme_color_override("font_color", Color(0.70, 0.78, 0.90))
+	root_vbox.add_child(desc_lbl)
+
+	var sep := HSeparator.new()
+	root_vbox.add_child(sep)
+
+	# Скролл со всеми ротациями
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root_vbox.add_child(scroll)
+
+	var scroll_vbox := VBoxContainer.new()
+	scroll_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_vbox.add_theme_constant_override("separation", 16)
+	scroll.add_child(scroll_vbox)
+
+	# 1. ТЕКУЩАЯ РОТАЦИЯ
+	var cur_rot := BannerRotationManager.get_current_rotation()
+	var cur_panel := PanelContainer.new()
+	var cur_sb := StyleBoxFlat.new()
+	cur_sb.bg_color = Color(0.12, 0.16, 0.24, 0.95)
+	cur_sb.border_color = Color(1.0, 0.85, 0.35, 0.90)
+	cur_sb.set_border_width_all(2)
+	cur_sb.set_corner_radius_all(10)
+	cur_sb.set_content_margin_all(14)
+	cur_panel.add_theme_stylebox_override("panel", cur_sb)
+	scroll_vbox.add_child(cur_panel)
+
+	var cur_vbox := VBoxContainer.new()
+	cur_vbox.add_theme_constant_override("separation", 8)
+	cur_panel.add_child(cur_vbox)
+
+	var cur_header := HBoxContainer.new()
+	cur_vbox.add_child(cur_header)
+
+	var cur_badge := Label.new()
+	cur_badge.text = "🟢 ТЕКУЩАЯ АКТИВНАЯ РОТАЦИЯ"
+	cur_badge.add_theme_font_size_override("font_size", 16)
+	cur_badge.add_theme_color_override("font_color", Color(0.40, 1.0, 0.50))
+	cur_badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cur_header.add_child(cur_badge)
+
+	var cur_time_lbl := Label.new()
+	cur_time_lbl.text = "%s  |  Осталось: %s" % [
+		BannerRotationManager.format_rotation_time_range_gmt3(cur_rot.start_time, cur_rot.end_time),
+		BannerRotationManager.get_time_until_next_rotation_str()
+	]
+	cur_time_lbl.add_theme_font_size_override("font_size", 14)
+	cur_time_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.55))
+	cur_header.add_child(cur_time_lbl)
+
+	# Сетка персонажей и конусов текущей ротации
+	var cur_grid := GridContainer.new()
+	cur_grid.columns = 2
+	cur_grid.add_theme_constant_override("h_separation", 12)
+	cur_grid.add_theme_constant_override("v_separation", 8)
+	cur_vbox.add_child(cur_grid)
+
+	for c in cur_rot.characters:
+		var c_box := PanelContainer.new()
+		c_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var c_sb := StyleBoxFlat.new()
+		c_sb.bg_color = Color(0.06, 0.08, 0.12, 0.85)
+		c_sb.set_corner_radius_all(6)
+		c_sb.set_content_margin_all(8)
+		c_box.add_theme_stylebox_override("panel", c_sb)
+		cur_grid.add_child(c_box)
+
+		var c_vbox := VBoxContainer.new()
+		c_box.add_child(c_vbox)
+
+		var char_lbl := Label.new()
+		char_lbl.text = "🌟 %s" % c.title
+		char_lbl.add_theme_font_size_override("font_size", 14)
+		char_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.60))
+		c_vbox.add_child(char_lbl)
+
+		var cone_lbl := Label.new()
+		var cone_id: String = c.get("cone_id", "")
+		if not cone_id.is_empty() and BannerRotationManager.CONE_BANNERS.has(cone_id):
+			cone_lbl.text = "   ↳ %s" % BannerRotationManager.CONE_BANNERS[cone_id].title
+			cone_lbl.add_theme_color_override("font_color", Color(0.70, 0.85, 1.0))
+		else:
+			cone_lbl.text = "   ↳ (Нет сигнатурного конуса)"
+			cone_lbl.add_theme_color_override("font_color", Color(0.60, 0.65, 0.70))
+		cone_lbl.add_theme_font_size_override("font_size", 12)
+		c_vbox.add_child(cone_lbl)
+
+	# 2. БУДУЩИЕ РОТАЦИИ
+	var upcoming := BannerRotationManager.get_upcoming_rotations(5)
+	var up_hdr := Label.new()
+	up_hdr.text = "⏳ ПРЕДСТОЯЩИЕ РОТАЦИИ:"
+	up_hdr.add_theme_font_size_override("font_size", 16)
+	up_hdr.add_theme_color_override("font_color", Color(0.85, 0.90, 1.0))
+	scroll_vbox.add_child(up_hdr)
+
+	for rot in upcoming:
+		var r_panel := PanelContainer.new()
+		var r_sb := StyleBoxFlat.new()
+		r_sb.bg_color = Color(0.09, 0.12, 0.18, 0.90)
+		r_sb.border_color = Color(0.25, 0.35, 0.50, 0.60)
+		r_sb.set_border_width_all(1)
+		r_sb.set_corner_radius_all(8)
+		r_sb.set_content_margin_all(10)
+		r_panel.add_theme_stylebox_override("panel", r_sb)
+		scroll_vbox.add_child(r_panel)
+
+		var r_vbox := VBoxContainer.new()
+		r_vbox.add_theme_constant_override("separation", 6)
+		r_panel.add_child(r_vbox)
+
+		var r_time := Label.new()
+		r_time.text = "🕒 %s" % BannerRotationManager.format_rotation_time_range_gmt3(rot.start_time, rot.end_time)
+		r_time.add_theme_font_size_override("font_size", 14)
+		r_time.add_theme_color_override("font_color", Color(0.50, 0.85, 1.0))
+		r_vbox.add_child(r_time)
+
+		var r_grid := GridContainer.new()
+		r_grid.columns = 2
+		r_grid.add_theme_constant_override("h_separation", 10)
+		r_grid.add_theme_constant_override("v_separation", 4)
+		r_vbox.add_child(r_grid)
+
+		for c in rot.characters:
+			var item_lbl := Label.new()
+			var c_id: String = c.get("cone_id", "")
+			var cone_name := ""
+			if not c_id.is_empty() and BannerRotationManager.CONE_BANNERS.has(c_id):
+				cone_name = " + " + BannerRotationManager.CONE_BANNERS[c_id].title
+			item_lbl.text = "• %s%s" % [c.name, cone_name]
+			item_lbl.add_theme_font_size_override("font_size", 12)
+			item_lbl.add_theme_color_override("font_color", Color(0.80, 0.85, 0.95))
+			r_grid.add_child(item_lbl)
+
+	# Нижняя кнопка закрыть
+	var btn_close := Button.new()
+	btn_close.text = "ЗАКРЫТЬ"
+	btn_close.custom_minimum_size = Vector2(160, 42)
+	btn_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_close.pressed.connect(func(): canvas_layer.queue_free())
+	root_vbox.add_child(btn_close)
+
 # Выполнение 1 или 10 круток
 # Запуск 1 или 10 круток с переходом к шагу 20 во время обучения
 func _execute_gacha_pulls(count: int) -> void:
@@ -3898,28 +8548,42 @@ func _execute_gacha_pulls(count: int) -> void:
 		results.append(pull_res)
 		max_rarity = max(max_rarity, int(pull_res.get("rarity", 3)))
 
+	TeamConfig.record_event_progress("gacha_pulls", count)
 	TeamConfig.save_game()
-	_update_coins_display()
-	_refresh_gacha_ui()
+
+	# Непрерывная тёмная подложка на всё время серии круток, чтобы экран Гачи позади
+	# не мелькал при переключении карточек и не спойлерил 50/50 / гарант до окончания показа!
+	var seq_backdrop := ColorRect.new()
+	seq_backdrop.name = "GachaSequenceBackdrop"
+	seq_backdrop.color = Color(0.02, 0.02, 0.05, 1.0)
+	seq_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(seq_backdrop)
+
+	var finish_gacha_sequence := func():
+		if is_instance_valid(seq_backdrop):
+			seq_backdrop.queue_free()
+		_update_coins_display()
+		_refresh_gacha_ui()
 
 	# 1. Запуск цветной кат-сцены
 	_play_gacha_cutscene(max_rarity, func():
 		if count == 1:
 			# Колбэк: Если мы в обучении на шаге 19 (выпала Сара) -> переходим к шагу 20!
-			var on_close_cb := Callable()
-			if is_menu_tutorial and menu_tut_step == 19:
-				on_close_cb = func(): _run_menu_tut_step(20)
+			var on_close_cb := func():
+				finish_gacha_sequence.call()
+				if is_menu_tutorial and menu_tut_step == 19:
+					_run_menu_tut_step(20)
 
 			_show_single_gacha_result_with_step(results[0], "", on_close_cb)
 		else:
-			_show_sequential_ten_pulls(results, 0)
+			_show_sequential_ten_pulls(results, 0, finish_gacha_sequence)
 	)
 	
 # Пошаговый показ 10 карточек по одной друг за другом
-func _show_sequential_ten_pulls(results: Array[Dictionary], index: int) -> void:
+func _show_sequential_ten_pulls(results: Array[Dictionary], index: int, on_all_done: Callable = Callable()) -> void:
 	if index >= results.size():
 		# Все 10 карточек показаны -> выводим итоговую сетку наград!
-		_show_ten_gacha_results(results)
+		_show_ten_gacha_results(results, on_all_done)
 		return
 
 	var item := results[index]
@@ -3929,19 +8593,20 @@ func _show_sequential_ten_pulls(results: Array[Dictionary], index: int) -> void:
 	if rarity >= 5:
 		_play_hsr_five_star_warp_reveal(func():
 			_show_single_gacha_result_with_step(item, step_title, func():
-				_show_sequential_ten_pulls(results, index + 1)
+				_show_sequential_ten_pulls(results, index + 1, on_all_done)
 			)
 		)
 	else:
 		_show_single_gacha_result_with_step(item, step_title, func():
-			_show_sequential_ten_pulls(results, index + 1)
+			_show_sequential_ten_pulls(results, index + 1, on_all_done)
 		)
 
 func _show_single_gacha_result_with_step(res: Dictionary, step_txt: String, on_close: Callable) -> void:
+	var mnema_th: int = int(res.get("mnema_threads", 0))
 	if res.type == "character":
-		_show_character_unlock_animation(res.id, res.is_new, res.eidolon, step_txt, on_close)
+		_show_character_unlock_animation(res.id, res.is_new, res.eidolon, step_txt, on_close, mnema_th)
 	elif res.type == "light_cone":
-		_show_light_cone_unlock_animation(res.id, step_txt, on_close)
+		_show_light_cone_unlock_animation(res.id, step_txt, on_close, mnema_th)
 	elif res.type == "coins":
 		_show_coins_unlock_animation(res.amount, step_txt, on_close)
 	elif res.type == "relic_shards":
@@ -3959,38 +8624,19 @@ func _single_gacha_pull() -> Dictionary:
 
 		if is_new:
 			TeamConfig.unlocked_characters.append(c_id)
-			build["eidolon"] = 0
+			TeamConfig.set_unlocked_eidolon(c_id, 0)
 		else:
-			build["eidolon"] = mini(cur_e + 1, 6)
+			TeamConfig.set_unlocked_eidolon(c_id, mini(cur_e + 1, 6))
 
-		TeamConfig.set_saved_build(c_id, build)
-
-		# Сразу разблокируем кнопки в гаче и в меню после выпадения Сары
-		is_menu_tutorial = false
+		var mnema := TeamConfig.award_gacha_mnema_threads("character", c_id, 4, not is_new, cur_e)
 		TeamConfig.menu_tutorial_completed = true
+		TeamConfig.menu_tutorial_step = 0
 		TeamConfig.save_game()
-		if gacha_screen and is_instance_valid(gacha_screen):
-			var btn_b: Button = gacha_screen.find_child("BtnGachaBack", true, false)
-			if btn_b: btn_b.disabled = false
-			var btn_1: Button = gacha_screen.find_child("BtnPull1", true, false)
-			if btn_1: btn_1.disabled = false
-			var btn_10: Button = gacha_screen.find_child("BtnPull10", true, false)
-			if btn_10: btn_10.disabled = false
-			if banner_select_option:
-				banner_select_option.disabled = false
-		_lock_hub_buttons(false)
-		_set_hub_card_disabled(btn_menu_levels, false)
-		_set_hub_card_disabled(btn_menu_chars, false)
-		_set_hub_card_disabled(btn_menu_relics, false)
-		_set_hub_card_disabled(btn_menu_db, false)
-		_set_hub_card_disabled(btn_menu_inv, false)
-		_set_hub_card_disabled(btn_menu_shop, false)
-		_set_hub_card_disabled(btn_menu_gacha, false)
 
-		return {"type": "character", "id": c_id, "rarity": 4, "is_new": is_new, "eidolon": build["eidolon"]}
+		return {"type": "character", "id": c_id, "rarity": 4, "is_new": is_new, "eidolon": build["eidolon"], "mnema_threads": mnema}
 
 	TeamConfig.gacha_4star_pity += 1
-	var active_b: Dictionary = BANNERS[active_banner_idx]
+	var active_b: Dictionary = get_active_banner_data()
 	var is_weapon_banner: bool = (active_b.get("type", "character") == "weapon")
 
 	# --- 1. РАСЧЕТ И ПРОВЕРКА 5★ ---
@@ -4026,12 +8672,14 @@ func _single_gacha_pull() -> Dictionary:
 				TeamConfig.gacha_weapon_guaranteed_featured = false
 			else:
 				# Проиграл 70/30 -> Стандартный 5★ Конус
-				var std_lcs := ["cant_kill_you", "moment_of_happiness", "touch_waking_world", "new_life_start"]
+				var std_lcs := ["cant_kill_you", "touch_waking_world", "let_past_stay_behind", "moment_of_happiness", "concert_dead"]
 				target_lc_id = std_lcs[randi() % std_lcs.size()]
 				TeamConfig.gacha_weapon_guaranteed_featured = true
 
+			var is_dup_lc := target_lc_id in TeamConfig.unlocked_light_cones
 			TeamConfig.unlocked_light_cones.append(target_lc_id)
-			return {"type": "light_cone", "id": target_lc_id, "rarity": 5}
+			var mnema := TeamConfig.award_gacha_mnema_threads("light_cone", target_lc_id, 5, is_dup_lc)
+			return {"type": "light_cone", "id": target_lc_id, "rarity": 5, "mnema_threads": mnema}
 
 		else:
 			TeamConfig.gacha_5star_pity = 0
@@ -4047,27 +8695,30 @@ func _single_gacha_pull() -> Dictionary:
 				TeamConfig.gacha_guaranteed_featured = true
 				
 				if randf() < 0.70:
-					var std_5stars := ["marina", "pusenkov", "milena", "jeff"]
+					var std_5stars := ["marina", "pusenkov", "milena", "jeff", "marina_sky_guardian"]
 					char_id = std_5stars[randi() % std_5stars.size()]
 				else:
 					# Выпал стандартный 5★ Конус из персонажного баннера
-					var std_lcs := ["cant_kill_you", "moment_of_happiness", "touch_waking_world", "concert_dead"]
+					var std_lcs := ["cant_kill_you", "touch_waking_world", "concert_dead", "let_past_stay_behind"]
 					var dropped_lc_id: String = std_lcs[randi() % std_lcs.size()]
+					var is_dup_dropped := dropped_lc_id in TeamConfig.unlocked_light_cones
 					TeamConfig.unlocked_light_cones.append(dropped_lc_id)
-					return {"type": "light_cone", "id": dropped_lc_id, "rarity": 5}
+					var mnema_lc := TeamConfig.award_gacha_mnema_threads("light_cone", dropped_lc_id, 5, is_dup_dropped)
+					return {"type": "light_cone", "id": dropped_lc_id, "rarity": 5, "mnema_threads": mnema_lc}
 
 			var is_new := not (char_id in TeamConfig.unlocked_characters)
-			var build := TeamConfig.get_saved_build(char_id)
-			var cur_e: int = int(build.get("eidolon", 0))
+			var cur_e: int = TeamConfig.get_unlocked_eidolon(char_id)
+			var new_e: int = 0
 
 			if is_new:
 				TeamConfig.unlocked_characters.append(char_id)
-				build["eidolon"] = 0
+				new_e = 0
 			else:
-				build["eidolon"] = mini(cur_e + 1, 6)
+				new_e = mini(cur_e + 1, 6)
 
-			TeamConfig.set_saved_build(char_id, build)
-			return {"type": "character", "id": char_id, "rarity": 5, "is_new": is_new, "eidolon": build["eidolon"]}
+			TeamConfig.set_unlocked_eidolon(char_id, new_e)
+			var mnema := TeamConfig.award_gacha_mnema_threads("character", char_id, 5, not is_new, cur_e)
+			return {"type": "character", "id": char_id, "rarity": 5, "is_new": is_new, "eidolon": new_e, "mnema_threads": mnema}
 
 	# --- 2. ПРОВЕРКА ВЫПАДЕНИЯ 4★ ---
 	var pity_4: int = TeamConfig.gacha_4star_pity
@@ -4079,24 +8730,27 @@ func _single_gacha_pull() -> Dictionary:
 		TeamConfig.gacha_4star_pity = 0
 
 		if randf() < 0.50:
-			var pool_4c := ["sara", "arseniy", "kaori", "dasha", "danill", "naama", "isaac", "keloist", "joan", "arseniy_admin", "dasha_admin"]
+			var pool_4c := ["sara", "arseniy", "kaori", "dasha", "danill", "naama", "isaac", "keloist", "joan", "arseniy_admin", "dasha_admin", "lenskaya_sky_guardian", "pusenkov_sky_guardian", "mikhail", "dotseva_sky_guardian", "jeff_light_devourer", "danil_light_devourer", "rimes_admin"]
 			var c_id: String = pool_4c[randi() % pool_4c.size()]
 			var is_new := not (c_id in TeamConfig.unlocked_characters)
-			var build := TeamConfig.get_saved_build(c_id)
-			var cur_e: int = int(build.get("eidolon", 0))
+			var cur_e: int = TeamConfig.get_unlocked_eidolon(c_id)
+			var new_e: int = 0
 
 			if is_new:
 				TeamConfig.unlocked_characters.append(c_id)
-				build["eidolon"] = 0
+				new_e = 0
 			else:
-				build["eidolon"] = mini(cur_e + 1, 6)
+				new_e = mini(cur_e + 1, 6)
 
-			TeamConfig.set_saved_build(c_id, build)
-			return {"type": "character", "id": c_id, "rarity": 4, "is_new": is_new, "eidolon": build["eidolon"]}
+			TeamConfig.set_unlocked_eidolon(c_id, new_e)
+			var mnema := TeamConfig.award_gacha_mnema_threads("character", c_id, 4, not is_new, cur_e)
+			return {"type": "character", "id": c_id, "rarity": 4, "is_new": is_new, "eidolon": new_e, "mnema_threads": mnema}
 		else:
 			var lc_id: String = POOL_4LC[randi() % POOL_4LC.size()]
+			var is_dup_lc := lc_id in TeamConfig.unlocked_light_cones
 			TeamConfig.unlocked_light_cones.append(lc_id)
-			return {"type": "light_cone", "id": lc_id, "rarity": 4}
+			var mnema := TeamConfig.award_gacha_mnema_threads("light_cone", lc_id, 4, is_dup_lc)
+			return {"type": "light_cone", "id": lc_id, "rarity": 4, "mnema_threads": mnema}
 
 	# --- 3. ЕСЛИ НИЧЕГО НЕ ВЫПАЛО — 33% ШАНС НА ОСКОЛКИ РЕЛИКВИЙ, ИНАЧЕ 20 МОНЕТ ---
 	if randf() < 0.33:
@@ -4109,10 +8763,11 @@ func _single_gacha_pull() -> Dictionary:
 	
 # Показ одиночного результата
 func _show_single_gacha_result(res: Dictionary) -> void:
+	var mnema_th: int = int(res.get("mnema_threads", 0))
 	if res.type == "character":
-		_show_character_unlock_animation(res.id, res.is_new, res.eidolon)
+		_show_character_unlock_animation(res.id, res.is_new, res.eidolon, "", Callable(), mnema_th)
 	elif res.type == "light_cone":
-		_show_light_cone_unlock_animation(res.id)
+		_show_light_cone_unlock_animation(res.id, "", Callable(), mnema_th)
 	elif res.type == "coins":
 		_show_coins_unlock_animation(res.amount)
 	elif res.type == "relic_shards":
@@ -4120,7 +8775,7 @@ func _show_single_gacha_result(res: Dictionary) -> void:
 
 # Итоговое окно 10 круток
 # Итоговое окно 10 круток (с динамическим выводом редкости конусов 3★ / 4★ / 5★)
-func _show_ten_gacha_results(results: Array[Dictionary]) -> void:
+func _show_ten_gacha_results(results: Array[Dictionary], on_close: Callable = Callable()) -> void:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.88)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -4187,13 +8842,27 @@ func _show_ten_gacha_results(results: Array[Dictionary]) -> void:
 			lbl.text = "💰 20 Монет"
 
 		iv.add_child(lbl)
+
+		var mnema_th: int = int(item.get("mnema_threads", 0))
+		if mnema_th > 0:
+			var mnema_lbl := Label.new()
+			mnema_lbl.text = "+%d 🪡" % mnema_th
+			mnema_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mnema_lbl.add_theme_font_size_override("font_size", 12)
+			mnema_lbl.add_theme_color_override("font_color", Color(0.35, 0.95, 0.95))
+			iv.add_child(mnema_lbl)
+
 		grid.add_child(p)
 
 	var close_btn := Button.new()
 	close_btn.text = "Продолжить"
 	close_btn.custom_minimum_size = Vector2(180, 44)
 	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close_btn.pressed.connect(func(): overlay.queue_free())
+	close_btn.pressed.connect(func():
+		overlay.queue_free()
+		if on_close.is_valid():
+			on_close.call()
+	)
 	vbox.add_child(close_btn)
 	
 # Эпическая кат-сцена «Восхождение Звезды» с массивным золотым салютом
@@ -4291,7 +8960,7 @@ func _play_gacha_cutscene(max_rarity: int, on_complete: Callable) -> void:
 	)
 
 # Карточка Героя с белой вспышкой и вылетом 28 золотых искорок из центра экрана
-func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl: int, step_txt: String = "", on_close: Callable = Callable()) -> void:
+func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl: int, step_txt: String = "", on_close: Callable = Callable(), mnema_threads_awarded: int = 0) -> void:
 	var data := CharacterRegistry.get_character(char_id)
 	if data.is_empty(): return
 
@@ -4307,10 +8976,18 @@ func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl
 
 	var splash_tex: Texture2D = CharacterRegistry.get_character_splash(char_id)
 	var has_splash := (splash_tex != null)
+	var is_horizontal_splash: bool = has_splash and (splash_tex.get_width() > splash_tex.get_height())
 
 	var card_panel := PanelContainer.new()
-	card_panel.custom_minimum_size = Vector2(540, 620) if has_splash else Vector2(520, 440)
-	card_panel.pivot_offset = Vector2(270, 310) if has_splash else Vector2(260, 220)
+	if is_horizontal_splash:
+		card_panel.custom_minimum_size = Vector2(960, 650)
+		card_panel.pivot_offset = Vector2(480, 325)
+	elif has_splash:
+		card_panel.custom_minimum_size = Vector2(540, 620)
+		card_panel.pivot_offset = Vector2(270, 310)
+	else:
+		card_panel.custom_minimum_size = Vector2(520, 440)
+		card_panel.pivot_offset = Vector2(260, 220)
 	card_panel.clip_contents = true
 	center.add_child(card_panel)
 
@@ -4320,7 +8997,7 @@ func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl
 	sb.border_color = rarity_color
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(16)
-	sb.set_content_margin_all(20 if has_splash else 24)
+	sb.set_content_margin_all(14 if is_horizontal_splash else (20 if has_splash else 24))
 	card_panel.add_theme_stylebox_override("panel", sb)
 
 	# Затемненный сплеш-арт на заднем плане карточки
@@ -4331,12 +9008,12 @@ func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl
 		bg_splash.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		bg_splash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bg_splash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		bg_splash.modulate = Color(0.30, 0.30, 0.35, 0.35)
+		bg_splash.modulate = Color(0.20, 0.20, 0.25, 0.25)
 		card_panel.add_child(bg_splash)
 
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 8 if has_splash else 12)
+	vbox.add_theme_constant_override("separation", 6 if is_horizontal_splash else (8 if has_splash else 12))
 	card_panel.add_child(vbox)
 
 	if not step_txt.is_empty():
@@ -4348,7 +9025,14 @@ func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl
 		vbox.add_child(step_lbl)
 
 	var status_lbl := Label.new()
-	status_lbl.text = "🎉 НОВЫЙ ПЕРСОНАЖ!" if is_new else "✨ ПОЛУЧЕН ЭЙДОЛОН [E%d]!" % eidolon_lvl
+	if is_new:
+		status_lbl.text = "🎉 НОВЫЙ ПЕРСОНАЖ!"
+	elif eidolon_lvl >= 6 and mnema_threads_awarded > 0:
+		status_lbl.text = "✨ ЭЙДОЛОН [E6] (МАКСИМУМ) • +%d 🪡 Нитей мнемы" % mnema_threads_awarded
+	elif mnema_threads_awarded > 0:
+		status_lbl.text = "✨ ПОЛУЧЕН ЭЙДОЛОН [E%d] • +%d 🪡" % [eidolon_lvl, mnema_threads_awarded]
+	else:
+		status_lbl.text = "✨ ПОЛУЧЕН ЭЙДОЛОН [E%d]!" % eidolon_lvl
 	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_lbl.add_theme_font_size_override("font_size", 22)
 	status_lbl.add_theme_color_override("font_color", rarity_color)
@@ -4359,18 +9043,20 @@ func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl
 	var stars_lbl := Label.new()
 	stars_lbl.text = stars_str.strip_edges()
 	stars_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stars_lbl.add_theme_font_size_override("font_size", 26 if has_splash else 28)
+	stars_lbl.add_theme_font_size_override("font_size", 22 if is_horizontal_splash else (26 if has_splash else 28))
 	stars_lbl.add_theme_color_override("font_color", rarity_color)
 	vbox.add_child(stars_lbl)
 
 	if has_splash:
-		# Красивый центральный портрет персонажа с золотой/фиолетовой рамкой
+		# Центральная витрина полного сплеш-арта: крупный 16:9 (880x495) при горизонтальном арте или портретная рамка при вертикальном
 		var frame_container := CenterContainer.new()
-		frame_container.custom_minimum_size = Vector2(0, 240)
+		var frame_w: float = 880.0 if is_horizontal_splash else 190.0
+		var frame_h: float = 495.0 if is_horizontal_splash else 235.0
+		frame_container.custom_minimum_size = Vector2(0, frame_h)
 		vbox.add_child(frame_container)
 
 		var frame := PanelContainer.new()
-		frame.custom_minimum_size = Vector2(190, 235)
+		frame.custom_minimum_size = Vector2(frame_w, frame_h)
 		frame.clip_contents = true
 		var frame_sb := StyleBoxFlat.new()
 		frame_sb.bg_color = Color(0.04, 0.05, 0.08, 0.90)
@@ -4388,13 +9074,51 @@ func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl
 		portrait_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		frame.add_child(portrait_rect)
 
-		# Стильная плашка элемента в углу рамки
-		var elem_tag := Label.new()
-		elem_tag.text = "%s %s" % [CombatConstants.ELEMENT_SYMBOLS.get(data.element, ""), CombatConstants.get_element_name(data.element)]
-		elem_tag.add_theme_font_size_override("font_size", 12)
-		elem_tag.add_theme_color_override("font_color", CombatConstants.get_element_color(data.element))
-		elem_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		vbox.add_child(elem_tag)
+		if is_horizontal_splash:
+			# Для горизонтального полного арта выводим аккуратную плашку с именем, стихией и путем в один ряд
+			var meta_hbox := HBoxContainer.new()
+			meta_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+			meta_hbox.add_theme_constant_override("separation", 14)
+			vbox.add_child(meta_hbox)
+
+			var elem_tag := Label.new()
+			elem_tag.text = "%s %s" % [CombatConstants.ELEMENT_SYMBOLS.get(data.element, ""), CombatConstants.get_element_name(data.element)]
+			elem_tag.add_theme_font_size_override("font_size", 16)
+			elem_tag.add_theme_color_override("font_color", CombatConstants.get_element_color(data.element))
+			meta_hbox.add_child(elem_tag)
+
+			var name_lbl := Label.new()
+			name_lbl.text = data.name
+			name_lbl.add_theme_font_size_override("font_size", 24)
+			name_lbl.add_theme_color_override("font_color", Color.WHITE)
+			meta_hbox.add_child(name_lbl)
+
+			var info_lbl := Label.new()
+			info_lbl.text = "•  Путь: %s" % CharacterRegistry.get_path_name(data.path)
+			info_lbl.add_theme_font_size_override("font_size", 16)
+			info_lbl.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9))
+			meta_hbox.add_child(info_lbl)
+		else:
+			# Стильная плашка элемента в углу рамки
+			var elem_tag := Label.new()
+			elem_tag.text = "%s %s" % [CombatConstants.ELEMENT_SYMBOLS.get(data.element, ""), CombatConstants.get_element_name(data.element)]
+			elem_tag.add_theme_font_size_override("font_size", 12)
+			elem_tag.add_theme_color_override("font_color", CombatConstants.get_element_color(data.element))
+			elem_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			vbox.add_child(elem_tag)
+
+			var name_lbl := Label.new()
+			name_lbl.text = data.name
+			name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			name_lbl.add_theme_font_size_override("font_size", 30)
+			vbox.add_child(name_lbl)
+
+			var info_lbl := Label.new()
+			info_lbl.text = "Путь: %s" % CharacterRegistry.get_path_name(data.path)
+			info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			info_lbl.add_theme_font_size_override("font_size", 15)
+			info_lbl.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9))
+			vbox.add_child(info_lbl)
 	else:
 		var elem_symbol := Label.new()
 		elem_symbol.text = "%s  %s" % [CombatConstants.ELEMENT_SYMBOLS[data.element], CombatConstants.get_element_name(data.element)]
@@ -4403,18 +9127,18 @@ func _show_character_unlock_animation(char_id: String, is_new: bool, eidolon_lvl
 		elem_symbol.add_theme_color_override("font_color", CombatConstants.get_element_color(data.element))
 		vbox.add_child(elem_symbol)
 
-	var name_lbl := Label.new()
-	name_lbl.text = data.name
-	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_font_size_override("font_size", 30 if has_splash else 34)
-	vbox.add_child(name_lbl)
+		var name_lbl := Label.new()
+		name_lbl.text = data.name
+		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.add_theme_font_size_override("font_size", 34)
+		vbox.add_child(name_lbl)
 
-	var info_lbl := Label.new()
-	info_lbl.text = "Путь: %s" % CharacterRegistry.get_path_name(data.path)
-	info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info_lbl.add_theme_font_size_override("font_size", 15 if has_splash else 16)
-	info_lbl.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9))
-	vbox.add_child(info_lbl)
+		var info_lbl := Label.new()
+		info_lbl.text = "Путь: %s" % CharacterRegistry.get_path_name(data.path)
+		info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		info_lbl.add_theme_font_size_override("font_size", 16)
+		info_lbl.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9))
+		vbox.add_child(info_lbl)
 
 	var btn_cont := Button.new()
 	btn_cont.text = "Далее ➔" if not step_txt.is_empty() else "Продолжить"
@@ -4659,7 +9383,7 @@ func _show_shards_unlock_animation(amount: int, step_txt: String = "", on_close:
 # Обновленная карточка 4★ Светового Конуса
 # Анимация выпадения Светового Конуса (динамический цвет 4★ / 5★)
 # Обновленная карточка Светового Конуса (с белой вспышкой и золотым салютом для 5★!)
-func _show_light_cone_unlock_animation(lc_id: String, step_txt: String = "", on_close: Callable = Callable()) -> void:
+func _show_light_cone_unlock_animation(lc_id: String, step_txt: String = "", on_close: Callable = Callable(), mnema_threads_awarded: int = 0) -> void:
 	var cone := LightConeRegistry.get_cone(lc_id)
 	if cone.is_empty(): return
 
@@ -4702,7 +9426,10 @@ func _show_light_cone_unlock_animation(lc_id: String, step_txt: String = "", on_
 		vbox.add_child(step_lbl)
 
 	var status_lbl := Label.new()
-	status_lbl.text = "⚔ СВЕТОВОЙ КОНУС (%d★)" % rarity
+	if mnema_threads_awarded > 0:
+		status_lbl.text = "⚔ СВЕТОВОЙ КОНУС (%d★) • +%d 🪡 Нитей мнемы" % [rarity, mnema_threads_awarded]
+	else:
+		status_lbl.text = "⚔ СВЕТОВОЙ КОНУС (%d★)" % rarity
 	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_lbl.add_theme_font_size_override("font_size", 20)
 	status_lbl.add_theme_color_override("font_color", rarity_color)
@@ -5083,6 +9810,9 @@ func _set_menu_tut_panel_pos(pos: String = "right") -> void:
 
 func _run_menu_tut_step(step: int) -> void:
 	menu_tut_step = step
+	if is_menu_tutorial and not TeamConfig.menu_tutorial_completed:
+		TeamConfig.menu_tutorial_step = step
+		TeamConfig.save_game(false)
 	if menu_guide_overlay and is_instance_valid(menu_guide_overlay):
 		menu_guide_overlay.hide_pointer()
 		menu_guide_overlay.btn_next.visible = false
@@ -5101,6 +9831,12 @@ func _run_menu_tut_step(step: int) -> void:
 		if hub_overview_panel:
 			hub_overview_panel.visible = true
 
+	if btn_char_back and is_instance_valid(btn_char_back):
+		if step in [3, 4, 5, 6, 7, 8]:
+			btn_char_back.disabled = true
+		elif step == 102:
+			btn_char_back.disabled = false
+
 	match step:
 		1:
 			_set_menu_tut_text("Поздравляю с победой на 4 уровне!\n\n[b]Теперь выйди в главное меню![/b]", 1, "🗺 Экспедиция завершена")
@@ -5111,7 +9847,7 @@ func _run_menu_tut_step(step: int) -> void:
 			_set_menu_tut_text("Тебе открылась [b]🏺 Добыча реликвий[/b]!\n\nРеликвии дают огромную прибавку к характеристикам персонажей. Сначала отправимся в подземелье и добудем твой первый комплект для Вики!\n\nЗаходи в [b]«Добыча реликвий»[/b].", 2, "🏺 Реликвии")
 			if btn_menu_relics and is_instance_valid(btn_menu_relics):
 				_set_hub_card_disabled(btn_menu_relics, false)
-				_show_menu_pointer_for_control(btn_menu_relics)
+				_show_menu_pointer_for_control(btn_menu_relics, "right")
 		201:
 			_set_menu_tut_text("Это пещера коррозии [b]«Академия»[/b]. Здесь добывается квантовый сет [b]«Истинный родоначальник хаоса»[/b], идеально подходящий для Вики!\n\nНажми [b]«⚡ Быстрая зачистка»[/b] (или «В бой»), чтобы получить первые реликвии!", 3, "⚔ Пещера коррозии")
 			if tut_academy_instant_btn and is_instance_valid(tut_academy_instant_btn):
@@ -5133,34 +9869,46 @@ func _run_menu_tut_step(step: int) -> void:
 						break
 		202:
 			_set_menu_tut_text("Отлично! Ты получил реликвии Хаоса и материал для прокачки!\n\nВозвращайся назад в меню.", 4, "🏺 Реликвии получены")
-			if btn_farming_back and is_instance_valid(btn_farming_back):
-				btn_farming_back.disabled = false
-				_show_menu_pointer_for_control(btn_farming_back, "up")
+			var _rf_back: Button = _oa_relics_view.get("btn_back") if (_oa_relics_view and _oa_relics_view.visible) else btn_farming_back
+			if _rf_back and is_instance_valid(_rf_back):
+				_rf_back.disabled = false
+				_show_menu_pointer_for_control(_rf_back, "right" if (_oa_relics_view and _oa_relics_view.visible) else "up")
 		203:
 			_set_menu_tut_text("Теперь зайдём в меню [b]«👤 Персонажи»[/b], чтобы настроить и экипировать полученные реликвии!", 5, "👤 Отряд")
 			if btn_menu_chars and is_instance_valid(btn_menu_chars):
 				_set_hub_card_disabled(btn_menu_chars, false)
-				_show_menu_pointer_for_control(btn_menu_chars)
+				_show_menu_pointer_for_control(btn_menu_chars, "right")
 		3:
-			_set_menu_tut_text("Сейчас у тебя имеются 3 бесплатных персонажа. Давай настроим Вику!\n\nСначала выбери световой конус [b]«Апокалипсис»[/b] — он увеличивает урон её навыков.", 6, "🗡 Световой конус")
+			_set_menu_tut_text("В меню персонажей ты можешь переключаться между разделами: [b]Характеристики, Конус, Реликвии, Умения и Эйдолоны[/b]!\n\nСейчас мы во вкладке [b]«🗡 Световой конус»[/b]. Нажми [b]«🗡 Выбрать Световой Конус...»[/b] и экипируй конус [b]«Апокалипсис»[/b]!", 6, "🗡 Световой конус")
 			_select_char_for_build("vika")
+			_switch_char_section(1)
+			_lock_char_tabs_during_tutorial(true, 1)
 			if btn_choose_light_cone and is_instance_valid(btn_choose_light_cone):
 				btn_choose_light_cone.disabled = false
-				_show_menu_pointer_for_control(btn_choose_light_cone, "right")
+				_show_menu_pointer_for_control(btn_choose_light_cone, "down")
 			elif opt_light_cone and is_instance_valid(opt_light_cone):
 				opt_light_cone.disabled = false
-				_show_menu_pointer_for_control(opt_light_cone, "right")
+				_show_menu_pointer_for_control(opt_light_cone, "down")
 		4:
-			_set_menu_tut_text("Теперь наденем реликвии! Реликвии пещер занимают 4 верхних слота (Голова, Руки, Тело, Ноги), а планарные — 2 нижних.\n\nНажми [b]«+ Надеть»[/b] на слоте [b]👑 Голова[/b] и выбери 4★ реликвию Хаоса!", 7, "👑 Слот Головы")
+			_select_char_for_build("vika")
+			_switch_char_section(2)
+			_lock_char_tabs_during_tutorial(true, 2)
+			_set_menu_tut_text("Теперь перейдём во вкладку [b]«🛡 Реликвии»[/b]!\n\nРеликвии пещер занимают 4 верхних слота (Голова, Руки, Тело, Ноги), а планарные — 2 нижних.\n\nНажми [b]«+ Надеть»[/b] на слоте [b]👑 Голова[/b] и выбери 4★ реликвию Хаоса!", 7, "👑 Слот Головы")
 			if tut_slot_btn_head and is_instance_valid(tut_slot_btn_head):
 				tut_slot_btn_head.disabled = false
 				_show_menu_pointer_for_control(tut_slot_btn_head, "left")
 		5:
+			_select_char_for_build("vika")
+			_switch_char_section(2)
+			_lock_char_tabs_during_tutorial(true, 2)
 			_set_menu_tut_text("Отлично! Теперь нажми [b]«+ Надеть»[/b] на слоте [b]🧤 Руки[/b] и выбери вторую 4★ реликвию Хаоса.", 8, "🧤 Слот Рук")
 			if tut_slot_btn_hands and is_instance_valid(tut_slot_btn_hands):
 				tut_slot_btn_hands.disabled = false
 				_show_menu_pointer_for_control(tut_slot_btn_hands, "left")
 		6:
+			_select_char_for_build("vika")
+			_switch_char_section(2)
+			_lock_char_tabs_during_tutorial(true, 2)
 			if TeamConfig.relic_shards < 30:
 				TeamConfig.add_relic_shards(30)
 			_set_menu_tut_text("Посмотри на панель справа: активировался [b]Бонус 2 частей сета Хаоса (+10% Квантового урона)[/b]!\n\nА теперь улучшим Голову. Нажми [b]«⚡ Прокачать»[/b] на слоте Головы!", 9, "⚡ Улучшение сета")
@@ -5179,83 +9927,108 @@ func _run_menu_tut_step(step: int) -> void:
 			elif _upgrade_btn_apply and is_instance_valid(_upgrade_btn_apply):
 				_show_menu_pointer_for_control(_upgrade_btn_apply, "up")
 		8:
-			_set_menu_tut_text("Поздравляю с первой прокачкой реликвии! Запомни: не забывай сохранять сборку.\n\nНажми [b]«💾 Сохранить сборку персонажа»[/b]!", 11, "💾 Сохранение сборки")
+			_select_char_for_build("vika")
+			_switch_char_section(2)
+			_set_menu_tut_text("Поздравляю с первой прокачкой реликвии! Запомни: не забывай сохранять сборку.\n\nНажми [b]«💾 Сохранить сборку»[/b] вверху справа!", 11, "💾 Сохранение сборки")
 			if btn_save_char_build and is_instance_valid(btn_save_char_build):
 				btn_save_char_build.disabled = false
-				_show_menu_pointer_for_control(btn_save_char_build, "up")
+				_show_menu_pointer_for_control(btn_save_char_build, "down")
 		102:
-			_set_menu_tut_text("Сборка сохранена! Теперь выходи обратно в главное меню.", 12, "↩ Возврат в меню")
+			_lock_char_tabs_during_tutorial(false)
+			_set_menu_tut_text("Сборка сохранена! Ты также можешь изучить [b]«🖼 Характеристики»[/b], [b]«🌲 Умения»[/b] и [b]«🌟 Эйдолоны»[/b] Вики в разделах выше.\n\nТеперь выходи обратно в главное меню.", 12, "↩ Возврат в меню")
 			if btn_char_back and is_instance_valid(btn_char_back):
 				btn_char_back.disabled = false
-				_show_menu_pointer_for_control(btn_char_back, "up")
+				_show_menu_pointer_for_control(btn_char_back, "down")
+
 		9:
 			_set_menu_tut_text("Следующее — [b]База данных[/b]. Заходи!", 13, "📚 База данных")
 			if btn_menu_db and is_instance_valid(btn_menu_db):
 				_set_hub_card_disabled(btn_menu_db, false)
-				_show_menu_pointer_for_control(btn_menu_db)
+				_show_menu_pointer_for_control(btn_menu_db, "right")
 		10:
 			_set_menu_tut_text("Здесь ты можешь почитать всё обо всех персонажах, посмотреть советы по сборкам и союзникам. Однако, никогда не бойся выходить за рамки — вдруг ты откроешь новую мету? Когда дочитаешь — выходи в меню.", 14, "📚 Энциклопедия")
-			if btn_db_back and is_instance_valid(btn_db_back):
-				btn_db_back.disabled = false
-				_show_menu_pointer_for_control(btn_db_back, "up")
+			var _db_back: Button = _oa_db_view.get("btn_back") if (_oa_db_view and _oa_db_view.visible) else btn_db_back
+			if _db_back and is_instance_valid(_db_back):
+				_db_back.disabled = false
+				_show_menu_pointer_for_control(_db_back, "right" if (_oa_db_view and _oa_db_view.visible) else "up")
 		11:
 			_set_menu_tut_text("Далее — [b]Инвентарь[/b]! Заходи!", 15, "🎒 Инвентарь")
 			if btn_menu_inv and is_instance_valid(btn_menu_inv):
 				_set_hub_card_disabled(btn_menu_inv, false)
-				_show_menu_pointer_for_control(btn_menu_inv)
+				_show_menu_pointer_for_control(btn_menu_inv, "right")
 		12:
 			_set_menu_tut_text("Здесь можно посмотреть, какие у тебя есть персонажи и какие Эйдолоны, а также почитать, что эти Эйдолоны делают и какие баффы дают.\n\nТеперь перейди на вкладку [b]«🛡 Реликвии»[/b]!", 16, "🛡 Вкладка реликвий")
-			if btn_tab_relics and is_instance_valid(btn_tab_relics):
-				btn_tab_relics.disabled = false
-				_show_menu_pointer_for_control(btn_tab_relics, "down")
+			var _inv_rel_tab: Button = _oa_inv_view.get("btn_tab_relics") if (_oa_inv_view and _oa_inv_view.visible) else btn_tab_relics
+			if _inv_rel_tab and is_instance_valid(_inv_rel_tab):
+				_inv_rel_tab.disabled = false
+				call_deferred("_show_menu_pointer_for_control", _inv_rel_tab, "down")
 		13:
-			_set_menu_tut_text("Лишние или слабые реликвии можно уничтожать (разбирать) на Осколки!\n\nНажми [b]«🗑 Разобрать»[/b] на любой 3★ реликвии, чтобы превратить её в Осколки для прокачки!", 17, "🗑 Разбор реликвий")
-			if btn_tab_relics and is_instance_valid(btn_tab_relics):
-				btn_tab_relics.disabled = false
-			if inv_characters_grid and inv_relics_container:
-				inv_characters_grid.visible = false
-				inv_cones_grid.visible = false
-				inv_relics_container.visible = true
-				_refresh_inventory_relics()
-			if tut_dismantle_btn and is_instance_valid(tut_dismantle_btn):
-				tut_dismantle_btn.disabled = false
-				_show_menu_pointer_for_control(tut_dismantle_btn, "left")
+			_set_menu_tut_text("Выбери любую реликвию и нажми [b]«Разобрать»[/b] рядом с кнопкой [b]«Улучшить»[/b].", 17, "🗑 Разбор реликвий")
+			if _oa_inv_view and _oa_inv_view.visible:
+				_oa_inv_view.set("_tab", "relics")
+				_oa_inv_view.call("refresh")
+				var _oa_dism: Button = _oa_inv_view.get("tut_salvage_btn")
+				if _oa_dism and is_instance_valid(_oa_dism):
+					_oa_dism.disabled = false
+					call_deferred("_show_menu_pointer_for_control", _oa_dism, "left")
+			else:
+				if btn_tab_relics and is_instance_valid(btn_tab_relics):
+					btn_tab_relics.disabled = false
+				if inv_characters_grid and inv_relics_container:
+					inv_characters_grid.visible = false
+					inv_cones_grid.visible = false
+					inv_relics_container.visible = true
+					_refresh_inventory_relics()
+				if tut_dismantle_btn and is_instance_valid(tut_dismantle_btn):
+					tut_dismantle_btn.disabled = false
+					_show_menu_pointer_for_control(tut_dismantle_btn, "left")
 		14:
 			_set_menu_tut_text("Отлично! Реликвия разобрана на Осколки. Теперь у тебя есть универсальный ресурс для улучшения экипировки!\n\nВозвращайся в меню.", 18, "🔮 Осколки получены")
-			if btn_inv_back and is_instance_valid(btn_inv_back):
-				btn_inv_back.disabled = false
-				_show_menu_pointer_for_control(btn_inv_back, "up")
+			var _iv_back: Button = _oa_inv_view.get("btn_back") if (_oa_inv_view and _oa_inv_view.visible) else btn_inv_back
+			if _iv_back and is_instance_valid(_iv_back):
+				_iv_back.disabled = false
+				_show_menu_pointer_for_control(_iv_back, "right" if (_oa_inv_view and _oa_inv_view.visible) else "up")
 		15:
 			TeamConfig.coins = max(TeamConfig.coins, 500)
 			_update_coins_display()
 			_set_menu_tut_text("Далее — [b]Магазин[/b]!", 19, "🛒 Магазин")
 			if btn_menu_shop and is_instance_valid(btn_menu_shop):
 				_set_hub_card_disabled(btn_menu_shop, false)
-				_show_menu_pointer_for_control(btn_menu_shop)
+				_show_menu_pointer_for_control(btn_menu_shop, "right")
 		16:
 			_set_menu_tut_text("Здесь ты можешь купить любого персонажа, который тебе нравится (если у тебя, конечно, есть на него деньги). Стандартные 5* персонажи стоят 1850, а 4* — 480 монет. Если ты покупаешь персонажа, который у тебя есть, то ты получаешь на него +1 Эйдолон. Сейчас купи [b]Арсения[/b] — он отлично подойдёт к Вике и Каори в команду!", 20, "🛒 Покупка персонажа")
-			_lock_shop_except_arseniy()
+			if _oa_shop_view and _oa_shop_view.visible:
+				var _sbtns: Dictionary = _oa_shop_view.get("buy_buttons")
+				if _sbtns.has("arseniy") and is_instance_valid(_sbtns["arseniy"]):
+					(_sbtns["arseniy"] as Button).disabled = false
+					call_deferred("_show_menu_pointer_for_control", _sbtns["arseniy"], "up")
+			else:
+				_lock_shop_except_arseniy()
 		17:
 			_set_menu_tut_text("Отлично! Арсений — персонаж Гармонии. Он бафает других персонажей в отряде. Теперь выходи и перейдём К ГАЧЕ...", 21, "🛒 Возврат в меню")
-			if btn_shop_back and is_instance_valid(btn_shop_back):
-				btn_shop_back.disabled = false
-				_show_menu_pointer_for_control(btn_shop_back, "up")
+			var _sh_back: Button = _oa_shop_view.get("btn_back") if (_oa_shop_view and _oa_shop_view.visible) else btn_shop_back
+			if _sh_back and is_instance_valid(_sh_back):
+				_sh_back.disabled = false
+				_show_menu_pointer_for_control(_sh_back, "right" if (_oa_shop_view and _oa_shop_view.visible) else "up")
 		18:
 			_set_menu_tut_text("Жми на [b]Гачу[/b]!", 22, "✨ Призыв героев")
 			if btn_menu_gacha and is_instance_valid(btn_menu_gacha):
 				_set_hub_card_disabled(btn_menu_gacha, false)
-				_show_menu_pointer_for_control(btn_menu_gacha)
+				_show_menu_pointer_for_control(btn_menu_gacha, "right")
 		19:
 			TeamConfig.shine += 1
 			_update_coins_display()
 			_set_menu_tut_text("Это гача! Здесь ты можешь получить Лимитированных 5* персонажей, которых нельзя получить никаким другим способом. Сверху ты можешь выбрать баннер персонажа, которого хочешь покрутить. Перед тем, как кого-то крутить, рекомендую почитать, что этот персонаж делает. Сейчас я дам тебе один Блеск Свечения — это валюта, за которую можно крутить Баннеры. 1 Блеск Свечения = 1 крутка. Давай посмотрим, что тебе выпадет!", 23, "✨ Испытай удачу")
-			_lock_gacha_except_one_pull()
+			if _oa_gacha_view and _oa_gacha_view.visible:
+				var _gp1: Button = _oa_gacha_view.get("_btn_pull_1")
+				var _gp10: Button = _oa_gacha_view.get("_btn_pull_10")
+				if _gp10: _gp10.disabled = true
+				if _gp1:
+					_gp1.disabled = false
+					call_deferred("_show_menu_pointer_for_control", _gp1, "up")
+			else:
+				_lock_gacha_except_one_pull()
 		20:
-			# Немедленно разблокируем все элементы экрана гачи и хаба
-			is_menu_tutorial = false
-			TeamConfig.menu_tutorial_completed = true
-			TeamConfig.save_game()
-
 			if gacha_screen and is_instance_valid(gacha_screen):
 				var btn_b: Button = gacha_screen.find_child("BtnGachaBack", true, false)
 				if btn_b: btn_b.disabled = false
@@ -5268,15 +10041,7 @@ func _run_menu_tut_step(step: int) -> void:
 
 			if btn_shop_back: btn_shop_back.disabled = false
 			if btn_inv_back: btn_inv_back.disabled = false
-
-			_lock_hub_buttons(false)
-			_set_hub_card_disabled(btn_menu_levels, false)
-			_set_hub_card_disabled(btn_menu_chars, false)
-			_set_hub_card_disabled(btn_menu_relics, false)
-			_set_hub_card_disabled(btn_menu_db, false)
-			_set_hub_card_disabled(btn_menu_inv, false)
-			_set_hub_card_disabled(btn_menu_shop, false)
-			_set_hub_card_disabled(btn_menu_gacha, false)
+			_stop_arseniy_buy_glow()
 
 			var finish_txt := "Отлично! Тебе выпала [b]Сара[/b]. Сара — хиллер. Она может лечить союзников. Более того — она может блокировать смерть и оставлять союзников живыми на 1 ед. ХП. Она точно будет тебе полезна!\n\nКогда ты пройдёшь 5 уровень, то бесплатно получишь сразу [b]10 Блесков Свечения[/b] и сможешь погрузиться в гачу на полную катушку! Так что быстрее — я жду тебя на пятом уровне!"
 			if menu_guide_overlay and is_instance_valid(menu_guide_overlay):
@@ -5293,7 +10058,9 @@ func _on_menu_tut_next_pressed() -> void:
 		20:
 			is_menu_tutorial = false
 			TeamConfig.menu_tutorial_completed = true
+			TeamConfig.menu_tutorial_step = 0
 			TeamConfig.save_game()
+			_stop_arseniy_buy_glow()
 			if menu_guide_overlay and is_instance_valid(menu_guide_overlay):
 				menu_guide_overlay.queue_free()
 				menu_guide_overlay = null
@@ -5330,12 +10097,31 @@ func _on_menu_tut_next_pressed() -> void:
 			_set_hub_card_disabled(btn_menu_inv, false)
 			_set_hub_card_disabled(btn_menu_shop, false)
 			_set_hub_card_disabled(btn_menu_gacha, false)
+			if btn_menu_events:
+				_set_hub_card_disabled(btn_menu_events, false)
+			if btn_header_events and is_instance_valid(btn_header_events):
+				btn_header_events.visible = true
+				btn_header_events.disabled = false
+			if btn_menu_training:
+				_set_hub_card_disabled(btn_menu_training, false)
+			if btn_header_training and is_instance_valid(btn_header_training):
+				btn_header_training.visible = true
+				btn_header_training.disabled = false
+			if btn_menu_2d:
+				_set_hub_card_disabled(btn_menu_2d, false)
+			if btn_header_2d and is_instance_valid(btn_header_2d):
+				btn_header_2d.visible = true
+				btn_header_2d.disabled = false
+			_refresh_events_badge()
+			_refresh_training_badge()
 
 			if hub_overview_panel:
 				hub_overview_panel.visible = true
 				_refresh_hub_overview()
 			if notification_label:
 				notification_label.text = "✓ Обучение завершено! Все разделы меню открыты."
+
+			_show_event_unlock_banner()
 
 func _set_menu_tut_text(txt: String, step_num: int = 0, title: String = "🧭 Обучение в Меню") -> void:
 	if menu_guide_overlay and is_instance_valid(menu_guide_overlay):
@@ -5374,16 +10160,76 @@ func _lock_hub_buttons(locked: bool) -> void:
 	_set_hub_card_disabled(btn_menu_gacha, locked)
 	if btn_menu_memory_hall:
 		_set_hub_card_disabled(btn_menu_memory_hall, locked)
+	if btn_menu_events:
+		_set_hub_card_disabled(btn_menu_events, locked or not TeamConfig.menu_tutorial_completed)
+	if btn_header_events and is_instance_valid(btn_header_events):
+		btn_header_events.visible = TeamConfig.menu_tutorial_completed
+		btn_header_events.disabled = locked or not TeamConfig.menu_tutorial_completed
+	if btn_menu_training:
+		_set_hub_card_disabled(btn_menu_training, locked or not TeamConfig.menu_tutorial_completed)
+	if btn_header_training and is_instance_valid(btn_header_training):
+		btn_header_training.visible = TeamConfig.menu_tutorial_completed
+		btn_header_training.disabled = locked or not TeamConfig.menu_tutorial_completed
+	if btn_menu_2d:
+		_set_hub_card_disabled(btn_menu_2d, locked or not TeamConfig.menu_tutorial_completed)
+	if btn_header_2d and is_instance_valid(btn_header_2d):
+		btn_header_2d.visible = TeamConfig.menu_tutorial_completed
+		btn_header_2d.disabled = locked or not TeamConfig.menu_tutorial_completed
+
+var _shop_arseniy_glow_tween: Tween = null
+
+func _apply_arseniy_buy_glow(btn: Button) -> void:
+	var sb: StyleBoxFlat = null
+	var cur_sb = btn.get_theme_stylebox("normal")
+	if cur_sb is StyleBoxFlat:
+		sb = cur_sb.duplicate() as StyleBoxFlat
+	else:
+		sb = StyleBoxFlat.new()
+		sb.set_corner_radius_all(8)
+	sb.border_width_left = 3
+	sb.border_width_top = 3
+	sb.border_width_right = 3
+	sb.border_width_bottom = 3
+	sb.border_color = Color(1.0, 0.90, 0.25, 1.0)
+	sb.shadow_color = Color(1.0, 0.80, 0.20, 0.65)
+	sb.shadow_size = 10
+	btn.add_theme_stylebox_override("normal", sb)
+	var sb_h: StyleBoxFlat = sb.duplicate() as StyleBoxFlat
+	sb_h.bg_color = sb.bg_color.lightened(0.15)
+	btn.add_theme_stylebox_override("hover", sb_h)
+
+	if _shop_arseniy_glow_tween and _shop_arseniy_glow_tween.is_valid():
+		_shop_arseniy_glow_tween.kill()
+	_shop_arseniy_glow_tween = btn.create_tween().set_loops()
+	_shop_arseniy_glow_tween.tween_property(sb, "border_color", Color(1.0, 1.0, 0.65, 1.0), 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_shop_arseniy_glow_tween.parallel().tween_property(sb, "shadow_color", Color(1.0, 0.90, 0.35, 0.90), 0.65)
+	_shop_arseniy_glow_tween.parallel().tween_property(sb, "shadow_size", 14, 0.65)
+	_shop_arseniy_glow_tween.tween_property(sb, "border_color", Color(0.95, 0.60, 0.15, 0.75), 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_shop_arseniy_glow_tween.parallel().tween_property(sb, "shadow_color", Color(0.90, 0.45, 0.10, 0.35), 0.65)
+	_shop_arseniy_glow_tween.parallel().tween_property(sb, "shadow_size", 6, 0.65)
+
+func _stop_arseniy_buy_glow() -> void:
+	if _shop_arseniy_glow_tween and _shop_arseniy_glow_tween.is_valid():
+		_shop_arseniy_glow_tween.kill()
+		_shop_arseniy_glow_tween = null
 
 func _lock_shop_except_arseniy() -> void:
 	var target_btn: Button = null
 	for child in shop_grid.get_children():
-		var btn: Button = child.find_child("Button", true, false)
+		var btn: Button = child.find_child("BtnBuy", true, false)
+		if not btn:
+			btn = child.find_child("Button", true, false)
+		if not btn:
+			for c in child.find_children("*", "Button", true, false):
+				btn = c as Button
+				break
 		if btn:
-			btn.disabled = true
-			if "arseniy" in child.name.to_lower():
+			if child.name == "shop_char_arseniy":
 				btn.disabled = false
 				target_btn = btn
+				_apply_arseniy_buy_glow(btn)
+			else:
+				btn.disabled = true
 	if btn_shop_back:
 		btn_shop_back.disabled = true
 	if target_btn:
@@ -5474,6 +10320,7 @@ func _show_skip_menu_tutorial_dialog() -> void:
 func _execute_skip_menu_tutorial() -> void:
 	is_menu_tutorial = false
 	TeamConfig.menu_tutorial_completed = true
+	TeamConfig.menu_tutorial_step = 0
 
 	# Разблокируем Арсения и Сару, если ещё не открыты
 	if not ("arseniy" in TeamConfig.unlocked_characters):
@@ -5704,7 +10551,11 @@ func _build_level_team_setup_screen() -> void:
 	btn_back.custom_minimum_size = Vector2(160, 48)
 	btn_back.add_theme_font_size_override("font_size", 16)
 	btn_back.pressed.connect(func():
-		if selected_memory_hall_floor > 0:
+		if is_anomaly_simulation_setup:
+			is_anomaly_simulation_setup = false
+			_show_screen("events")
+			_switch_events_tab("anomaly_simulation")
+		elif selected_memory_hall_floor > 0:
 			selected_memory_hall_floor = 0
 			_refresh_memory_hall_screen()
 			_show_screen("memory_hall")
@@ -5835,6 +10686,12 @@ func _create_level_roster_card(char_id: String, on_click: Callable) -> Button:
 
 # Открытие меню подготовки для уровня
 func _open_level_team_setup(level_num: int) -> void:
+	selected_candy_party_level = 0
+	selected_stellar_assimilation_level = 0
+	for ti in range(_level_team.size()):
+		if _level_team[ti] != null and bool(_level_team[ti].get("is_trial", false)):
+			_level_team[ti] = null
+	is_anomaly_simulation_setup = false
 	selected_dungeon_for_battle = ""
 	selected_level_for_battle = level_num
 	level_setup_title.text = "⚔ Подготовка к бою: Уровень %d" % level_num
@@ -5851,17 +10708,19 @@ func _open_level_team_setup(level_num: int) -> void:
 				var member: Dictionary = TeamConfig.team_members[i]
 				var c_id: String = String(member.get("id", ""))
 				if TeamConfig.is_character_unlocked(c_id):
-					_level_team[i] = member.duplicate(true)
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
 		elif not TeamConfig.last_used_team.is_empty():
 			for i in range(mini(4, TeamConfig.last_used_team.size())):
 				var member: Dictionary = TeamConfig.last_used_team[i]
 				var c_id: String = String(member.get("id", ""))
 				if TeamConfig.is_character_unlocked(c_id):
-					_level_team[i] = member.duplicate(true)
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
 		else:
 			for i in range(mini(4, TeamConfig.unlocked_characters.size())):
 				var c_id := TeamConfig.unlocked_characters[i]
 				_level_team[i] = TeamConfig.get_saved_build(c_id)
+	else:
+		TeamConfig.sync_team_builds(_level_team)
 
 	# Заполняем КРУПНЫЕ плитки персонажей карусели
 	for child in level_team_roster_container.get_children():
@@ -5881,10 +10740,6 @@ func _open_level_team_setup(level_num: int) -> void:
 	_refresh_level_team_slots()
 	_show_screen("level_team_setup")
 
-	# Запуск встроенного обучения для 5 Уровня!
-	if level_num == 5:
-		_show_level_5_setup_tutorial()
-
 func _update_level_preview_info(level_num: int) -> void:
 	match level_num:
 		5:
@@ -5893,30 +10748,30 @@ func _update_level_preview_info(level_num: int) -> void:
 			level_rewards_label.text = "🎁 Награда: +10 Блеска Свечения"
 		6:
 			level_task_label.text = "🎯 Задание: 1. Победить за 4 Цикла  2. Без погибших союзников\n✨ Особенность: Урон персонажей Эрудиции увеличен на +20%"
-			level_enemies_label.text = "🤖 [b]Солдат Пустоты (x5)[/b] — Уязвимости: [color=cyan]❄ Лёд[/color], [color=red]🔥 Огонь[/color], [color=purple]⚡ Электро[/color]"
+			level_enemies_label.text = "🤖 [b]Солдат Пустоты (x5) [50% ХП][/b] — Уязвимости: [color=cyan]❄ Лёд[/color], [color=red]🔥 Огонь[/color], [color=purple]⚡ Электро[/color]"
 			level_rewards_label.text = "🎁 Награда: 5 Новых комплектов реликвий + 300 Монет"
 		7:
-			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤10 циклов) | 1★ (≤15 циклов)\n✨ Особенность: Крит. шанс всех союзников увеличен на +50% на 3 хода"
-			level_enemies_label.text = "👹 [b]Элитный Страж (x3)[/b] — Уязвимости: [color=cyan]❄ Лёд[/color], [color=gray]⚔ Физ.[/color], [color=yellow]✨ Мнимый[/color], [color=green]🌪 Ветер[/color]"
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤11 циклов) | 1★ (≤16 циклов)\n✨ Особенность: Крит. шанс всех союзников увеличен на +50% на 3 хода"
+			level_enemies_label.text = "👹 [b]Элитный Страж (x3) [60% ХП][/b] — Уязвимости: [color=cyan]❄ Лёд[/color], [color=gray]⚔ Физ.[/color], [color=yellow]✨ Мнимый[/color], [color=green]🌪 Ветер[/color]"
 			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 2 Блеска Свечения за 3★"
 		8:
-			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤12 циклов)\n✨ Особенность: Персонажи Охоты игнорируют 40% Защиты врагов"
-			level_enemies_label.text = "👾 [b]Повелитель Бездны [60% ХП][/b] — Уязвимости: [color=gray]⚔ Физ.[/color], [color=green]🌪 Ветер[/color], [color=yellow]✨ Мнимый[/color]"
+			level_task_label.text = "🎯 Задание: 3★ (≤6 циклов) | 2★ (≤9 циклов) | 1★ (≤13 циклов)\n✨ Особенность: Персонажи Охоты игнорируют 40% Защиты врагов"
+			level_enemies_label.text = "👾 [b]Повелитель Бездны [48% ХП][/b] — Уязвимости: [color=gray]⚔ Физ.[/color], [color=green]🌪 Ветер[/color], [color=yellow]✨ Мнимый[/color]"
 			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
 		9:
-			level_task_label.text = "🎯 Задание: 3★ (≤6 циклов) | 2★ (≤8 циклов) | 1★ (≤12 циклов)\n✨ Особенность: Сверхспособности наносят +30% Чистого урона"
-			level_enemies_label.text = "👹 [b]Элитный Страж (x2)[/b] + 🤖 [b]Солдат Пустоты (x3)[/b]"
+			level_task_label.text = "🎯 Задание: 3★ (≤7 циклов) | 2★ (≤9 циклов) | 1★ (≤13 циклов)\n✨ Особенность: Сверхспособности наносят +30% Чистого урона"
+			level_enemies_label.text = "👹 [b]Элитный Страж (x2) [80% ХП][/b] + 🤖 [b]Солдат Пустоты (x3) [80% ХП][/b]"
 			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Новых комплектов реликвий"
 		10:
-			level_task_label.text = "🎯 Задание: 1. 3★ (≤8 ц) | 2★ (≤10 ц) | 1★ (≤12 ц)  2. Без погибших союзников\n✨ Аномалия: Враги +30% СКР. Старт хода Изобилия/Сохранения лечит пати на 8% ХП/Защиты + 150"
-			level_enemies_label.text = "👾 [b]Повелитель Бездны [130% ХП, 200% АТК][/b] + 🤖 [b]Солдат Бездны (x2) [200% ХП, 250% АТК][/b]"
+			level_task_label.text = "🎯 Задание: 1. 3★ (≤9 ц) | 2★ (≤11 ц) | 1★ (≤13 ц)  2. Без погибших союзников\n✨ Аномалия: Враги +30% СКР. Старт хода Изобилия/Сохранения лечит пати на 8% ХП/Защиты + 150"
+			level_enemies_label.text = "👾 [b]Повелитель Бездны [104% ХП, 200% АТК][/b] + 🤖 [b]Солдат Бездны (x2) [160% ХП, 250% АТК][/b]"
 			level_rewards_label.text = "🎁 Награда: 1★ 200 Монет | 2★ Сеты: Доктор наук и Оборона планеты | 3★ +10 Блеска Свечения"
 		11:
 			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤12 циклов)\n✨ Аномалия: Взрывы Заражённых (<30% ХП) наносят 15% урона соседним врагам"
 			level_enemies_label.text = "☣ [b]Заражённый (x5)[/b] — Уязвимости: [color=gray]⚔ Физ.[/color], [color=purple]⚡ Электро[/color], [color=green]🌪 Ветер[/color]"
 			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 1 Блеск Свечения за 3★"
 		12:
-			level_task_label.text = "🎯 Задание: 3★ (≤6 циклов) | 2★ (≤9 циклов) | 1★ (≤13 циклов)\n✨ Аномалия: Пробитие уязвимости споры или противника продвигает союзника на 30%"
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤14 циклов)\n✨ Особенность: В начале боя все противники получают Уязвимость, соответствующую элементу первого персонажа в отряде (не уменьшает сопротивление элементам)"
 			level_enemies_label.text = "🧬 [b]Орто Мутант [110% ХП][/b] + ☣ [b]Заражённый (x2) [130% ХП][/b]"
 			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 1 Блеск Свечения за 3★"
 		13:
@@ -5951,6 +10806,326 @@ func _update_level_preview_info(level_num: int) -> void:
 			level_task_label.text = "🎯 Задание: 3★ (≤10 циклов) | 2★ (≤14 циклов) | 1★ (≤18 циклов)\n✨ Аномалия: Без маски или в Изоляции Силуэт получает +40% урона и +50% КУ. Добивание солдата дает +30 энергии"
 			level_enemies_label.text = "🎭 [b]Силуэт в Маске [ФИНАЛЬНЫЙ БОСС, 2 Фазы][/b] + 🤖 [b]Солдат Бездны (x2)[/b]"
 			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 8 Блеска Свечения за 3★"
+		21:
+			level_task_label.text = "🎯 Задание: 3★ (≤7 циклов) | 2★ (≤10 циклов) | 1★ (≤14 циклов)\n✨ Аномалия: При гибели Чистильщика его ядро наносит 12% макс. ХП соседним врагам и снимает 40 стойкости"
+			level_enemies_label.text = "🧬 [b]Орто Мутант[/b] + 🤖 [b]Взломанный Чистильщик (x2)[/b] + 🤖 [b]Солдат Пустоты[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 2 Блеска Свечения за 3★"
+		22:
+			level_task_label.text = "🎯 Задание: 3★ (≤7 циклов) | 2★ (≤10 циклов) | 1★ (≤14 циклов)\n✨ Аномалия: Снятие слоя Файрвола Вируса продвигает атакующего на 25% и дарует отряду +10 энергии"
+			level_enemies_label.text = "👾 [b]Серверный Вирус [3 слоя Файрвола][/b] + 🤖 [b]Взломанный Чистильщик (x2)[/b] + 🛡 [b]Бронированный Страж[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 2 Блеска Свечения за 3★"
+		23:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: Пробитие уязвимости Ужаса детонирует DoT-эффекты на всех врагах (+40% урона)"
+			level_enemies_label.text = "☣ [b]Ужас ортофетамина[/b] + ☣ [b]Заражённый (x2)[/b] + 🤖 [b]Взломанный Чистильщик[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		24:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: Наложение дебаффа на Твои воспоминания повышает крит. урон отряда на +35% на 2 хода"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + 👹 [b]Элитный Страж Пустоты[/b] + 🤖 [b]Взломанный Чистильщик (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		25:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: Пробитие любого врага сносит 2 слоя Файрвола Вируса и наносит 15% урона Ужасу. Суперпробитие +40%"
+			level_enemies_label.text = "👾 [b]Серверный Вирус [МИНИ-БОСС, 5 слоёв][/b] + ☣ [b]Ужас ортофетамина[/b] + 🤖 [b]Взломанный Чистильщик (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 8 Блеска Свечения за 3★ + 500 Монет"
+		26:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: Охота и Разрушение игнорируют 35% защиты. Пробитие Повелителя Бездны даёт +2 ОН"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + 👾 [b]Повелитель Бездны[/b] + 🤖 [b]Солдат Пустоты (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 4 Блеска Свечения за 3★"
+		27:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Пробитие накладывает Шок на всех врагов и задерживает на 20%. Исцеление Изобилия даёт щит на 15%"
+			level_enemies_label.text = "☣ [b]Ужас ортофетамина[/b] + 🧬 [b]Орто Мутант (x2)[/b] + 🛡 [b]Бронированный Страж[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 4 Блеска Свечения за 3★"
+		28:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Квантовый и Ледяной урон +35%. Суперпробитие +50% и дополнительно задерживает цель на 20%"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + 👾 [b]Серверный Вирус [4 слоя][/b] + 🤖 [b]Взломанный Чистильщик (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		29:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: За каждый уникальный Путь отряд получает +10% урона и +5% КШ (при 4 путях: +80% урона, +40% КШ)"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + ☣ [b]Ужас ортофетамина[/b] + 👾 [b]Серверный Вирус [3 слоя][/b] + 🤖 [b]Чистильщик[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 6 Блеска Свечения за 3★"
+		30:
+			level_task_label.text = "🎯 Задание: 3★ (≤11 циклов) | 2★ (≤15 циклов) | 1★ (≤19 циклов)\n✨ Аномалия: Гибель Чистильщика снижает защиту Сёдзи ВЗ на 15% на 2 хода. Пробитие босса продвигает отряд на 30% и даёт 2 ОН"
+			level_enemies_label.text = "👑 [b]Сёдзи ВЗ • Воплощение Зависти [БОСС КОНСОЛИ, 2 Фазы][/b] + 🤖 [b]Взломанный Чистильщик (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 12 Блеска Свечения за 3★ + 1,000 Монет"
+		31:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: Урон Духов Памяти и бонус-атак +35%. Пробитие Раба антиматерии передаёт 30% урона Твоим воспоминаниям"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + ⛓ [b]Раб Антиматерии (x2)[/b] + 🤖 [b]Чистильщик цитадели[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 4 Блеска Свечения за 3★"
+		32:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: Наложение DoT на Раба антиматерии срезает 20 стойкости; пробитие споры взрывает DoT (+50% урона)"
+			level_enemies_label.text = "☣ [b]Ужас ортофетамина[/b] + ⛓ [b]Раб Антиматерии (x2)[/b] + 🧪 [b]Заражённый[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 4 Блеска Свечения за 3★"
+		33:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Пробитие уязвимости наносит 15% чистого урона Ужасу; Суперпробитие отряда +45%"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + ☣ [b]Ужас ортофетамина[/b] + ⛓ [b]Раб Антиматерии (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		34:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Снятие слоя Брандмауэра продвигает отряд на 15% и даёт 1 ОН"
+			level_enemies_label.text = "👾 [b]Серверный Вирус [4 слоя][/b] + 🪞 [b]Твои воспоминания[/b] + ⛓ [b]Раб Антиматерии (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		35:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: Охота и Разрушение: +30% СКОР и игнор 35% защиты; 20% урона по Рабам рикошетит в Вельзевул"
+			level_enemies_label.text = "👑 [b]Вельзевул • Владычица Мух [БОСС, 2 Фазы][/b] + ⛓ [b]Раб Антиматерии (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 8 Блеска Свечения за 3★ + 500 Монет"
+		36:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Пробитие уязвимости даёт союзникам щит 10% макс. ХП и +30% Крит. урона на 2 хода"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + 🛡 [b]Бронированный страж[/b] + ⛓ [b]Раб Антиматерии (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		37:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Суперпробитие отряда +60%; пробитие элиты восстанавливает 20 энергии всему отряду и 2 ОН"
+			level_enemies_label.text = "☣ [b]Ужас ортофетамина[/b] + 🌌 [b]Повелитель Бездны[/b] + ⛓ [b]Раб Антиматерии (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		38:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: Квантовый и Ветряной урон отряда увеличен на +40%"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + ☣ [b]Ужас ортофетамина[/b] + ⛓ [b]Раб Антиматерии (x2)[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 6 Блеска Свечения за 3★"
+		39:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: «Синхронизация путей»: за каждый уникальный Путь +12% урона и +6% Крит. шанса (при 4 путях: +96% / +48%)"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания[/b] + ☣ [b]Ужас ортофетамина[/b] + 👾 [b]Серверный Вирус [5 слоёв][/b] + ⛓ [b]Раб Антиматерии[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 6 Блеска Свечения за 3★"
+		40:
+			level_task_label.text = "🎯 Задание: 3★ (≤11 циклов) | 2★ (≤15 циклов) | 1★ (≤19 циклов)\n✨ Аномалия: «Расколотая симфония» — Пробитие уязвимости Раймса восстанавливает 30 энергии, продвигает отряд на 50% и даёт 2 ОН"
+			level_enemies_label.text = "👑 [b]Раймс • Финальный Босс [ВЕЛИКИЙ БОСС, 3 Фазы][/b] + 🐾 [b]Лапы Пустоты[/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 12 Блеска Свечения за 3★ + 1,000 Монет"
+		41:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: Пробитие уязвимости врага продвигает отряд на 20% и восстанавливает 1 ОН"
+			level_enemies_label.text = "🗡 [b]Восставший [380k ХП][/b] (Уязвимости: [color=cyan]❄ Лёд[/color], [color=yellow]✨ Мнимый[/color], [color=purple]⚡ Электро[/color])\n☣ [b]Заражённый [240k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=purple]⚡ Электро[/color], [color=green]🌪 Ветер[/color])\n⛓ [b]Раб Антиматерии [190k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=purple]⚡ Электро[/color], [color=red]🔥 Огонь[/color])"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		42:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: Духи памяти получают +40% Скорости при призыве. Атаки Девы Луны восстанавливают 10 энергии призывателю"
+			level_enemies_label.text = "👹 [b]Элитный Страж [360k ХП][/b] (Уязвимости: [color=cyan]❄ Лёд[/color], [color=gray]⚔ Физ.[/color], [color=yellow]✨ Мнимый[/color], [color=green]🌪 Ветер[/color])\n🗡 [b]Восставший [390k ХП][/b] (Уязвимости: [color=cyan]❄ Лёд[/color], [color=yellow]✨ Мнимый[/color], [color=purple]⚡ Электро[/color])\n⛓ [b]Раб Антиматерии [200k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=purple]⚡ Электро[/color], [color=red]🔥 Огонь[/color])"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		43:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Ход союзника продвигает Духов Памяти на 25%. Атаки духов накладывают «Метку Забвения» (+10% получаемого урона за стак, до 4)"
+			level_enemies_label.text = "🪞 [b]Твои воспоминания [420k ХП][/b] (Уязвимости: [color=cyan]❄ Лёд[/color], [color=yellow]✨ Мнимый[/color], [color=magenta]🔮 Квант[/color])\n🛡 [b]Бронированный Страж [340k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=red]🔥 Огонь[/color], [color=purple]⚡ Электро[/color])\n⛓ [b]Раб Антиматерии [220k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=purple]⚡ Электро[/color], [color=red]🔥 Огонь[/color])"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		44:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: Урон Суперпробития +70%. Срез стойкости ускорен на +50% пока на поле есть пробитый враг. Пробитие наносит 80k урона стойкости соседей"
+			level_enemies_label.text = "🗡 [b]Восставший [420k ХП][/b] + 🛡 [b]Бронированный Страж [350k ХП][/b]\n☣ [b]Заражённый [260k ХП][/b] + ⛓ [b]Раб Антиматерии [230k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		45:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: МИНИ-БОСС. Атаки духов памяти активируют залп Девы луны (5% ХП + 5000). Пробитие Мутировавшего Ужаса снимает его ядовитую ауру"
+			level_enemies_label.text = "☣ [b]Мутировавший Ужас [МИНИ-БОСС, 2 Фазы: 480k / 620k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=red]🔥 Огонь[/color], [color=purple]⚡ Электро[/color])\n🗡 [b]Восставший [420k ХП][/b] + ⛓ [b]Раб Антиматерии [240k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★ + 500 Монет"
+		46:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: Духи памяти получают +30% КШ и +80% КУ. При атаке духа весь отряд получает щит (12% макс. ХП) и +1 ОН"
+			level_enemies_label.text = "👾 [b]Повелитель Бездны [460k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=green]🌪 Ветер[/color], [color=yellow]✨ Мнимый[/color])\n🗡 [b]Восставший [440k ХП][/b] + ☣ [b]Заражённый [270k ХП][/b] + ⛓ [b]Раб Антиматерии [250k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		47:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: Урон Суперпробития +100%, атаки по пробитым врагам игнорируют 30% Защиты"
+			level_enemies_label.text = "🗡 [b]Восставший [460k ХП][/b] + 👹 [b]Элитный Страж [440k ХП][/b]\n🤖 [b]Чистильщик Цитадели [320k ХП][/b] + ⛓ [b]Раб Антиматерии [260k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		48:
+			level_task_label.text = "🎯 Задание: 3★ (≤9 циклов) | 2★ (≤13 циклов) | 1★ (≤17 циклов)\n✨ Аномалия: БОСС-ФАЙТ. Силуэт в Маске (2 Фазы). Без маски или в Изоляции Силуэт получает +40% урона и +50% КУ. Добивание миньона дает +30 энергии"
+			level_enemies_label.text = "🎭 [b]Силуэт в Маске [БОСС, 2 Фазы: 580k / 850k ХП][/b] — Уязвимости: [color=cyan]❄ Лёд[/color], [color=yellow]✨ Мнимый[/color], [color=mediumpurple]🌌 Квант[/color]\n🗡 [b]Восставший [480k ХП][/b] + ⛓ [b]Раб Антиматерии [270k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		49:
+			level_task_label.text = "🎯 Задание: 3★ (≤10 циклов) | 2★ (≤14 циклов) | 1★ (≤18 циклов)\n✨ Аномалия: Духи памяти истощают стойкость независимо от уязвимости. Урон по Вирусу без Файрвола увеличен на +40%"
+			level_enemies_label.text = "👾 [b]Серверный Вирус [5 слоёв Файрвола, 650k ХП][/b] + 🗡 [b]Восставший [680k ХП][/b]\n🛡 [b]Бронированный Страж [520k ХП][/b] + ⛓ [b]Раб Антиматерии [420k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		50:
+			level_task_label.text = "🎯 Задание: 3★ (≤7 циклов) | 2★ (≤10 циклов) | 1★ (≤14 циклов)\n✨ Аномалия: ФИНАЛЬНЫЙ БОСС. Урон Суперпробития +120%. Пробитие Кайла разрушает «Завесу восстания», восстанавливает 35 энергии всему отряду и продвигает всех на 40%"
+			level_enemies_label.text = "👑 [b]Кайл • Лидер Восстания [ФИНАЛЬНЫЙ БОСС, 2 Фазы: 650k / 980k ХП][/b] (Уязвимости: [color=gray]⚔ Физ.[/color], [color=yellow]✨ Мнимый[/color], [color=purple]⚡ Электро[/color])\n🗡 [b]Восставший [520k ХП][/b] + ⛓ [b]Раб Антиматерии (x2) [по 300k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 10 Блеска Свечения за 3★ + 1,500 Монет"
+		51:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Мнемонический отклик» — Эффект пробития +100%, Духи Памяти истощают на +40% больше стойкости. Пробитие стойкости восстанавливает 20 энергии и даёт 1 ОН."
+			level_enemies_label.text = "🏃 [b]Бегун-Мутант (x2) [по 700k ХП][/b] — Уязвимости: [color=green]🌪 Ветер[/color], [color=red]🔥 Огонь[/color], [color=gray]⚔ Физ.[/color]\n⛓ [b]Раб Антиматерии (x2) [по 700k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		52:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Частотный шквал» — Каждая атака союзников снижает защиту ∆∑‡Í на 2% (до 15 стаков, -30% защиты). Атаки Духов Памяти дают 2 стака."
+			level_enemies_label.text = "🌀 [b]∆∑‡Í [1.4M ХП][/b] — Уязвимости: [color=yellow]✨ Мнимый[/color], [color=mediumpurple]🌌 Квант[/color], [color=green]🌪 Ветер[/color]\n🏃 [b]Бегун-Мутант (x2) [по 750k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		53:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Очищение душ» — Снятие панциря Духом Памяти наносит призраку 12% макс. ХП и снимает дебаффы с союзников."
+			level_enemies_label.text = "⚰ [b]Мнемоглиф Изнанки [1.3M ХП][/b] — Уязвимости: [color=gray]⚔ Физ.[/color], [color=red]🔥 Огонь[/color], [color=yellow]✨ Мнимый[/color]\n🗡 [b]Восставший [1.0M ХП][/b] + 🏃 [b]Бегун-Мутант [750k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		54:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Синхронизация памяти» — Духи Памяти получают +50% скорости и наносят +80% суперпробития по сломанным врагам."
+			level_enemies_label.text = "🌀 [b]∆∑‡Í [1.25M ХП][/b] + ⚰ [b]Мнемоглиф Изнанки [1.25M ХП][/b]\n🏃 [b]Бегун-Мутант [700k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		55:
+			level_task_label.text = "🎯 Задание: 3★ (≤7 циклов) | 2★ (≤10 циклов) | 1★ (≤14 циклов)\n✨ Аномалия: МИНИ-БОСС. «Временное искажение» — Если общее макс. ХП отряда (с Духами) > 26k, скорость союзников +25%, а босс теряет 20% сопротивления урону."
+			level_enemies_label.text = "💋 [b]Наама • Воплощение похоти [МИНИ-БОСС, 1.7M ХП][/b] — Уязвимости: [color=mediumpurple]🌌 Квант[/color], [color=green]🌪 Ветер[/color], [color=yellow]✨ Мнимый[/color]\n🏃 [b]Бегун-Мутант (x2) [по 850k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★ + 1,000 Монет"
+		56:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Гиперчастота» — Любая атака продвигает действие следующего союзника на 8%. ∆∑‡Í теряет доп. 1% макс. ХП за удар."
+			level_enemies_label.text = "🌀 [b]∆∑‡Í (x2) [по 1.05M ХП][/b] + 🏃 [b]Бегун-Мутант (x2) [по 750k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		57:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Свет памяти» — Прочность щитов отряда +50%. Духи Памяти наносят +100% урона стойкости при активном щите."
+			level_enemies_label.text = "⚰ [b]Мнемоглиф Изнанки (x2) [по 1.3M ХП][/b] + 🗡 [b]Восставший [1.2M ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		58:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: БОСС БЕЗДНЫ. «Рой Бездны» — Вельзевул (2 Фазы, Панцирь антиматерии, Рой мух). Урон Духов Памяти +120%, их атаки рассеивают рой и дают отряду щит (15% макс. ХП)."
+			level_enemies_label.text = "👑 [b]Вельзевул • Владычица Мух [БОСС, 2 Фазы: 850k / 1.25M ХП][/b] — Уязвимости: [color=mediumpurple]🌌 Квант[/color], [color=yellow]✨ Мнимый[/color], [color=purple]⚡ Электро[/color]\n⚰ [b]Мнемоглиф Изнанки [1.1M ХП][/b] + 🏃 [b]Бегун-Мутант [850k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 10 Блеска Свечения за 3★ + 1,500 Монет"
+		59:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Резонанс Вечности» — За каждые 5,000 макс. ХП отряда свыше 20,000 отряд получает +15% урона и +10% крит. шанса."
+			level_enemies_label.text = "🌀 [b]∆∑‡Í [1.2M ХП][/b] + ⚰ [b]Мнемоглиф Изнанки [1.3M ХП][/b]\n🏃 [b]Бегун-Мутант (x2) [по 900k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★"
+		60:
+			level_task_label.text = "🎯 Задание: 3★ (≤10 циклов) | 2★ (≤14 циклов) | 1★ (≤18 циклов)\n✨ Аномалия: ФИНАЛ СЕЗОНА. «Абсолютная Энтропия и Власть Памяти» — 2 фазы Наамы. Команды с Духами Памяти (высокий пул ХП) подавляют поле страсти (-30% урона босса, поцелуи наносят 300% макс. ХП чистым уроном). Духи поглощают 40% урона от фатальных атак."
+			level_enemies_label.text = "👑 [b]Наама • Воплощение похоти [БОСС, 2 Фазы: 780k / 1.20M ХП][/b]\n🌀 [b]∆∑‡Í [640k ХП][/b] + ⚰ [b]Мнемоглиф Изнанки [640k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 15 Блеска Свечения за 3★ + 3,000 Монет"
+		61:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Кислотные помехи» — При наложении ослабления на врага отряд получает +5 энергии; враги с 3+ ослаблениями получают +25% урона."
+			level_enemies_label.text = "🖤 [b]Клякса [610k ХП][/b] + 🔫 [b]Разбойник Хаэтте-таун [1.45M ХП][/b] + 🦔 [b]Искажённый крот [620k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		62:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Резонанс разложения» — Периодический урон (DoT) повышен на +60%, а срабатывание DoT истощает 10 стойкости врага."
+			level_enemies_label.text = "🦔 [b]Искажённый крот (x2) [по 640k ХП][/b] + 🔫 [b]Разбойник Хаэтте-таун [1.49M ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		63:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Эхо свинцового шторма» — Союзники пути Небытия получают +20% СКР, а при активной союзной зоне наносят +20% урона."
+			level_enemies_label.text = "🖤 [b]Клякса (x2) [по 660k ХП][/b] + 🔫 [b]Разбойник Хаэтте-таун (x2) [по 1.52M ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		64:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Цепной импульс» — Урон Бонус-атак +70%, Эффект пробития +60%. Каждая Бонус-атака продвигает следующего союзника на 10%."
+			level_enemies_label.text = "🏃 [b]Бегун-Мутант [680k ХП][/b] + 🌀 [b]∆∑‡Í [1.63M ХП][/b] + 🗡 [b]Восставший [1.47M ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		65:
+			level_task_label.text = "🎯 Задание: 3★ (≤7 циклов) | 2★ (≤10 циклов) | 1★ (≤14 циклов)\n✨ Аномалия: БОСС. «Сломленный приговор» — За каждое ослабление на Кайле (до 6) он получает +8% урона; каждые 3 ослабления снимают слой Завесы и дают +1 ОН."
+			level_enemies_label.text = "🖤 [b]Клякса [680k ХП][/b] + 👑 [b]Кайл • Лидер Восстания [БОСС, 2 Фазы: 980k / 1.32M ХП][/b] + 🦔 [b]Искажённый крот [680k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★ + 1,000 Монет"
+		66:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Перегрузка сигнатуры» — Каждое 4-е наложенное ослабление наносит всем врагам 6% их макс. ХП чистым уроном и даёт +1 ОН."
+			level_enemies_label.text = "🦔 [b]Искажённый крот [700k][/b] + 🔫 [b]Разбойник Хаэтте-таун [1.6M][/b] + ⚰ [b]Мнемоглиф Изнанки [1.6M][/b] + 🖤 [b]Клякса [700k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		67:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Сингулярный прилив» — Урон Духов Памяти +60%; союзники Антиматерии и Хранителей небес получают +25% макс. ХП и +35% крит. урона."
+			level_enemies_label.text = "⛓ [b]Раб Антиматерии [720k ХП][/b] + 🌀 [b]∆∑‡Í [1.55M ХП][/b] + ⚰ [b]Мнемоглиф Изнанки [1.63M ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		68:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: ОСЛАБЛЕННЫЙ БОСС. «Разлад матрицы» — Союзники Небытия получают +35% ШПЭ и +30% урона. Взрыв щита «Неправильного синтеза» даёт +35 ЭН и продвижение +30%."
+			level_enemies_label.text = "🦔 [b]Искажённый крот [720k ХП][/b] + 🌀 [b]Искажение [ОСЛАБЛ. БОСС, 2 Фазы: 960k / 1.30M ХП][/b] + 🖤 [b]Клякса [720k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 10 Блеска Свечения за 3★ + 1,500 Монет"
+		69:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Приговор Предвестников» — Враги с 4+ ослаблениями получают +40% урона от Усиленных базовых, Бонус-атак и DoT, а их скорость снижена на 15%."
+			level_enemies_label.text = "🖤 [b]Клякса [730k][/b] + 🔫 [b]Разбойник Хаэтте-таун (x2) [по 1.68M][/b] + 🦔 [b]Искажённый крот [730k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★"
+		70:
+			level_task_label.text = "🎯 Задание: 3★ (≤10 циклов) | 2★ (≤14 циклов) | 1★ (≤18 циклов)\n✨ Аномалия: ФИНАЛ ГЛАВЫ. «Коллапс предзнаменований» — Полное Искажение (2 Фазы). При 4+ ослаблениях враги получают +20% урона, активная союзная зона даёт +30% урона отряду, а взрыв щита синтеза даёт +40 ЭН и +2 ОН."
+			level_enemies_label.text = "🔫 [b]Разбойник Хаэтте-таун [1.18M ХП][/b] + 👑 [b]Искажение [ФИНАЛЬНЫЙ БОСС, 2 Фазы: 1.12M / 1.55M ХП][/b] + 🖤 [b]Клякса [650k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 15 Блеска Свечения за 3★ + 3,000 Монет"
+		71:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Эхо сияния» — Урон Духов Памяти +45%; призыв Духа Памяти даёт +15 ЭН и +15% КШ всему отряду."
+			level_enemies_label.text = "🌑 [b]Похититель света [740k ХП][/b] + 📘 [b]Т.У.Т.О.Р.И.А.Л. [1.70M ХП][/b] + 🤖 [b]Робо-манекен Эмпирейцев [740k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		72:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Раскол протокола» — Эффект пробития +75%, урон Суперпробития +55%; пробитие наносит 12% макс. ХП чистого урона всем врагам и даёт +1 ОН."
+			level_enemies_label.text = "🤖 [b]Робо-манекен Эмпирейцев [750k ХП][/b] + 🗡 [b]Восставший [1.74M ХП][/b] + ⛓ [b]Раб Антиматерии [750k ХП][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		73:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Небесный резонанс» — Скорость Духов Памяти +20%; при активной союзной зоне урон и исцеление отряда повышены на +25%."
+			level_enemies_label.text = "🌑 [b]Похититель света [760k][/b] + 📘 [b]Т.У.Т.О.Р.И.А.Л. [1.78M][/b] + ⚰ [b]Мнемоглиф Изнанки [1.78M][/b] + 🤖 [b]Робо-манекен [760k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		74:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Корневой доступ Консоли» — +25 Векторов Консоли на старте, СКР союзников Консоли +20%; Бинарный урон +65% (+5 ЭН и +3 Вектора за бинарный удар)."
+			level_enemies_label.text = "🦠 [b]Заражённый (x2) [по 770k][/b] + 💻 [b]Серверный вирус [1.80M][/b] + 🧪 [b]Ортофетаминовый ужас [1.80M][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		75:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: БОСС. «Чревоугодие затмения» — Макс. ХП союзников и Духов Памяти +20%, урон Духов Памяти +50%; действие Девы луны продвигает отряд дополнительно на +15%."
+			level_enemies_label.text = "🌑 [b]Похититель света [780k][/b] + 👑 [b]Вельзевул • Воплощение Чревоугодия [БОСС, 2 Фазы: 920k / 1.28M][/b] + 🤖 [b]Робо-манекен [780k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★ + 1,000 Монет"
+		76:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Ускоренный экзамен» — Каждое действие Духа Памяти повышает урон команды на +8% (до 40%) и исцеляет 6% макс. ХП всему отряду."
+			level_enemies_label.text = "🏃 [b]Бегун-Мутант [790k][/b] + 📘 [b]Т.У.Т.О.Р.И.А.Л. [1.84M][/b] + 🌀 [b]∆∑‡Í [1.84M][/b] + 🌑 [b]Похититель света [790k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		77:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Звёздный щит» — Крит. урон Духов Памяти усилен; каждое 3-е действие Духа Памяти даёт +1 ОН и продвигает владельца на 20%."
+			level_enemies_label.text = "🤖 [b]Робо-манекен [800k][/b] + 📘 [b]Т.У.Т.О.Р.И.А.Л. [1.88M][/b] + 🔫 [b]Разбойник Хаэтте-таун [1.86M][/b] + 🏃 [b]Бегун-Мутант [800k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		78:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: БОСС. «Порог зависти» — Урон Духов Памяти +45%, призыв Духа даёт +1 доп. Желание; пробитие Сёдзи ВЗ восстанавливает +25 ЭН и +1 ОН отряду."
+			level_enemies_label.text = "🌑 [b]Похититель света [540k][/b] + 👑 [b]Сёдзи: Воплощение Зависти [БОСС, 2 Фазы: 980k / 1.38M][/b] + 🤖 [b]Робо-манекен [540k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 10 Блеска Свечения за 3★ + 1,500 Монет"
+		79:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Высшая аттестация» — Враги без барьера или с пробитой стойкостью получают +35% урона; при 2+ живых Духах Памяти урон команды +30%."
+			level_enemies_label.text = "🌑 [b]Похититель света [650k][/b] + 📘 [b]Т.У.Т.О.Р.И.А.Л. (x2) [по 1.42M][/b] + 🤖 [b]Робо-манекен [650k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★"
+		80:
+			level_task_label.text = "🎯 Задание: 3★ (≤10 циклов) | 2★ (≤14 циклов) | 1★ (≤18 циклов)\n✨ Аномалия: ФИНАЛ ГЛАВЫ. «Пир Вечности» — Полная Вельзевул • Пожиратель Света (3 Фазы). При живом Духе Памяти на поле урон отряда +25%; «Молитва Девы луны» даёт +2 ОН и +30 ЭН команде!"
+			level_enemies_label.text = "📘 [b]Т.У.Т.О.Р.И.А.Л. [920k][/b] + 👑 [b]Вельзевул • Пожиратель Света [ФИНАЛЬНЫЙ БОСС, 3 Фазы: 720k / 720k / 1.44M][/b] + 🌑 [b]Похититель света [550k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 15 Блеска Свечения за 3★ + 3,000 Монет"
+		81:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Импульс пробития» — Эффект пробития отряда +60%, эффективность пробития +25%; пробитие уязвимости восстанавливает +15 ЭН атакующему."
+			level_enemies_label.text = "⚡ [b]Неправильный [520k][/b] + 👾 [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿ [1.45M][/b] + ⚡ [b]Неправильный [520k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		82:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Клеймо войны» — Враги с 3+ ослаблениями получают +35% урона; наложение ослабления повышает урон Предвестников и Небытия."
+			level_enemies_label.text = "🖤 [b]Клякса [540k][/b] + 🔫 [b]Разбойник Хаэтте-таун [1.48M][/b] + 👾 [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿ [1.48M][/b] + ⚡ [b]Неправильный [540k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		83:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Эхо возмездия» — Урон Бонус-атак +55%, Крит. урон Бонус-атак +40%; каждая 3-я Бонус-атака даёт +1 ОН и +15 ЭН отряду."
+			level_enemies_label.text = "⚡ [b]Неправильный [550k][/b] + 🗡 [b]Восставший [1.50M][/b] + 🌑 [b]Похититель света [550k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		84:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Распад барьеров» — Урон Пробития и Суперпробития +45%; атака по пробитому врагу наносит доп. 8% макс. ХП чистого урона (1 раз за действие)."
+			level_enemies_label.text = "⚡ [b]Неправильный [560k][/b] + 👾 [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿ [1.54M][/b] + ⚰ [b]Мнемоглиф Изнанки [1.52M][/b] + ⚡ [b]Неправильный [560k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		85:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: ОСЛАБЛЕННЫЙ БОСС. «Репетиция алчности» — Эффект пробития +50%, Суперпробитие +35%; пробитие участника Банды Джеффа даёт +1 ОН и продвигает пробившего на 20%."
+			level_enemies_label.text = "👑 [b]Джефф • Носитель Алчности [ОСЛАБЛ., 2 Фазы: 1.35M / 1.68M общего ХП][/b] и его Банда (5 чел.)"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★ + 1,000 Монет"
+		86:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Объявление приговора» — При 3+ ослаблениях враги получают +30% урона от Базовых/Усиленных атак и +30% урона Пробития."
+			level_enemies_label.text = "⚡ [b]Неправильный [580k][/b] + 👾 [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿ [1.58M][/b] + 🔫 [b]Разбойник Хаэтте-таун [1.56M][/b] + 🖤 [b]Клякса [580k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		87:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Резонанс сингулярности» — +30 Зеро на старте боя, урон DoT +50%; союзники Антиматерии получают +25% урона и +15% СКР."
+			level_enemies_label.text = "⛓ [b]Раб Антиматерии [590k][/b] + 🌀 [b]∆∑‡Í [1.60M][/b] + 👾 [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿ [1.60M][/b] + ⚡ [b]Неправильный [590k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		88:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: БОСС. «Разлом синтеза» — ШПЭ +30%, урон Пробития и Небытия +35%; пробитие Искажения восстанавливает +25 ЭН и +1 ОН отряду."
+			level_enemies_label.text = "⚡ [b]Неправильный [540k][/b] + 👑 [b]Искажение [БОСС, 2 Фазы: 1.18M / 1.62M][/b] + 🖤 [b]Клякса [540k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 10 Блеска Свечения за 3★ + 1,500 Монет"
+		89:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Авангард затмения» — Урон Суперпробития +40%; враги с 3+ ослаблениями или пробитой стойкостью получают +30% урона."
+			level_enemies_label.text = "⚡ [b]Неправильный [620k][/b] + 👾 [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿ (x2) [по 1.64M][/b] + ⚡ [b]Неправильный [620k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★"
+		90:
+			level_task_label.text = "🎯 Задание: 3★ (≤10 циклов) | 2★ (≤14 циклов) | 1★ (≤18 циклов)\n✨ Аномалия: ФИНАЛ ГЛАВЫ. «Выпускной ужин» — Полный Джефф • Носитель Алчности (2 Фазы). Эффективность пробития +25%, Пробитие и Суперпробитие +40%; пробитие Банды даёт +15 ЭН команде, враги с 3+ ослаблениями получают +20% урона."
+			level_enemies_label.text = "👑 [b]Джефф • Носитель Алчности [ФИНАЛЬНЫЙ БОСС, 2 Фазы: 1.68M / 2.15M общего ХП][/b] и его Банда (5 чел.)"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 15 Блеска Свечения за 3★ + 3,000 Монет"
+		91:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Строй Эмпирейцев» — ЭП отряда +60%, Эффективность пробития +25%."
+			level_enemies_label.text = "🛡 [b]Солдат Эмпирейцев [580k][/b] + 🪓 [b]Марко • Берсерк Эмпирейцев [1.66M][/b] + 🛡 [b]Солдат Эмпирейцев [580k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		92:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Расколотая фаланга» — Сопротивление эффектам +30%, урон Пробития и Суперпробития +35%."
+			level_enemies_label.text = "🛡 [b]Солдат Эмпирейцев [600k][/b] + 👾 [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿ [1.69M][/b] + 🪓 [b]Марко • Берсерк [1.69M][/b] + ⚡ [b]Неправильный [600k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		93:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Резонанс Духов» — Урон персонажей и Духов Памяти +45%."
+			level_enemies_label.text = "🌑 [b]Похититель света [610k][/b] + 👻 [b]Мнемоглиф Изнанки [1.71M][/b] + 🛡 [b]Солдат Эмпирейцев [610k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 3 Блеска Свечения за 3★"
+		94:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Неукротимый натиск» — Сопротивление эффектам +25%, Эффективность пробития +30%."
+			level_enemies_label.text = "🛡 [b]Солдат Эмпирейцев [630k][/b] + 🪓 [b]Марко • Берсерк [1.74M][/b] + ⚔ [b]Восставший [1.72M][/b] + 🛡 [b]Солдат Эмпирейцев [630k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		95:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤11 циклов) | 1★ (≤15 циклов)\n✨ Аномалия: ОСЛАБЛЕННЫЙ БОСС. «Зеркало Эмпирейцев» — Дух Эмпирейцев • Доцева (2 Фазы). ЭП отряда +50%, Эффективность пробития +25%."
+			level_enemies_label.text = "👑 [b]Дух Эмпирейцев • Доцева [ОСЛАБЛ. БОСС, 2 Фазы: Отражение + Доцева][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 8 Блеска Свечения за 3★ + 1,200 Монет"
+		96:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Клеймо берсерка» — Сопротивление эффектам +35%, урон Суперпробития +35%."
+			level_enemies_label.text = "🛡 [b]Солдат Эмпирейцев [640k][/b] + 🪓 [b]Марко • Берсерк [1.78M][/b] + 🔫 [b]Разбойник Хаэтте-таун [1.75M][/b] + 🩸 [b]Клякса [640k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		97:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Шквал возмездия» — Крит. шанс отряда +15%, весь наносимый урон (Бонус-атаки/ДоТ) +35%."
+			level_enemies_label.text = "🌌 [b]Раб Антиматерии [650k][/b] + 👁 [b]∆∑‡Í [1.80M][/b] + 🛡 [b]Солдат Эмпирейцев [650k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 5 Блеска Свечения за 3★"
+		98:
+			level_task_label.text = "🎯 Задание: 3★ (≤8 циклов) | 2★ (≤12 циклов) | 1★ (≤16 циклов)\n✨ Аномалия: БОСС. «Панцирь Антиматерии» — Вельзевул (2 Фазы). ЭП отряда +40%, урон отряда +25%."
+			level_enemies_label.text = "🛡 [b]Солдат Эмпирейцев [620k][/b] + 👑 [b]Вельзевул [БОСС, 2 Фазы: 1.55M / 1.95M][/b] + 🛡 [b]Солдат Эмпирейцев [620k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 10 Блеска Свечения за 3★ + 1,800 Монет"
+		99:
+			level_task_label.text = "🎯 Задание: 3★ (≤5 циклов) | 2★ (≤8 циклов) | 1★ (≤10 циклов)\n✨ Аномалия: «Гвардия Эмпирейцев» — Сопр. эффектам +40%, Эфф. пробития +30%, урон Пробития/Суперпробития +35%."
+			level_enemies_label.text = "🛡 [b]Солдат Эмпирейцев [680k][/b] + 🪓 [b]Марко • Берсерк (x2) [по 1.85M][/b] + 🛡 [b]Солдат Эмпирейцев [680k][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 7 Блеска Свечения за 3★"
+		100:
+			level_task_label.text = "🎯 Задание: 3★ (≤10 циклов) | 2★ (≤14 циклов) | 1★ (≤18 циклов)\n✨ Аномалия: ФИНАЛ ГЛАВЫ. «Эмпирейский Рассвет» — Полная Дух Эмпирейцев • Доцева (2 Фазы). ЭП +60%, Эффективность пробития +30%, Пробитие/Суперпробитие +35%."
+			level_enemies_label.text = "👑 [b]Дух Эмпирейцев • Доцева [ФИНАЛЬНЫЙ БОСС, 2 Фазы: Отражение + Доцева][/b]"
+			level_rewards_label.text = "🎁 Награда: 50 Монет за звезду + 20 Блеска Свечения за 3★ + 4,000 Монет"
 		_:
 			level_task_label.text = "🎯 Задание: Уничтожить волны противников"
 			level_enemies_label.text = "👹 [b]Враги Уровня %d[/b]" % level_num
@@ -6069,9 +11244,13 @@ func _show_level_6_setup_tutorial() -> void:
 	vbox.add_child(close_btn)
 	
 func _add_char_to_level_slot(char_id: String) -> void:
-	# Проверка, нет ли уже персонажа в отряде
-	for slot in _level_team:
+	# Если уже стоит пробный вариант этого же персонажа — заменяем его на собственного
+	for i in 4:
+		var slot = _level_team[i]
 		if slot != null and slot.id == char_id:
+			if bool(slot.get("is_trial", false)):
+				_level_team[i] = TeamConfig.get_saved_build(char_id)
+				_refresh_level_team_slots()
 			return
 
 	# Ищем свободный слот
@@ -6085,12 +11264,31 @@ func _add_char_to_level_slot(char_id: String) -> void:
 		# Автоматически загружаем сохраненную сборку игрока!
 		_level_team[free_idx] = TeamConfig.get_saved_build(char_id)
 		_refresh_level_team_slots()
+		TeamBanterSystem.trigger_for_team(self, char_id, _level_team)
+
+func _add_trial_char_to_level_slot(char_id: String) -> void:
+	var trial_build := CandyPartyManager.get_trial_build(char_id)
+	# Если персонаж уже в отряде — заменяем на Пробного (или игнорируем, если уже Пробный)
+	for i in 4:
+		var slot = _level_team[i]
+		if slot != null and slot.id == char_id:
+			if not bool(slot.get("is_trial", false)):
+				_level_team[i] = trial_build
+				_refresh_level_team_slots()
+			return
+	for i in 4:
+		if _level_team[i] == null:
+			_level_team[i] = trial_build
+			_refresh_level_team_slots()
+			TeamBanterSystem.trigger_for_team(self, char_id, _level_team)
+			return
 
 func _remove_char_from_level_slot(slot_idx: int) -> void:
 	_level_team[slot_idx] = null
 	_refresh_level_team_slots()
 
 func _refresh_level_team_slots() -> void:
+	TeamConfig.sync_team_builds(_level_team)
 	var children := level_team_slots_container.get_children()
 	for i in mini(children.size(), 4):
 		var panel: PanelContainer = children[i]
@@ -6114,12 +11312,15 @@ func _refresh_level_team_slots() -> void:
 			var c_data := CharacterRegistry.get_character(slot_data.id)
 			var elem: int = int(c_data.get("element", 0))
 			var elem_lbl: String = CombatConstants.get_element_label(elem)
-			name_lbl.text = "%s\n%s [E%d]" % [
-				c_data.get("name", "?"),
+			var is_tr := bool(slot_data.get("is_trial", false))
+			var tr_prefix := "[ПРОБНЫЙ]\n" if is_tr else ""
+			name_lbl.text = "%s%s\n%s [E%d]" % [
+				tr_prefix,
+				SkinRegistry.get_display_name(slot_data.id, c_data.get("name", "?")),
 				elem_lbl,
 				slot_data.get("eidolon", 0)
 			]
-			name_lbl.add_theme_color_override("font_color", CombatConstants.get_element_color(elem))
+			name_lbl.add_theme_color_override("font_color", Color(1.0, 0.35, 0.38) if is_tr else CombatConstants.get_element_color(elem))
 			remove_btn.show()
 
 			var splash_tex: Texture2D = CharacterRegistry.get_character_splash(slot_data.id)
@@ -6152,7 +11353,13 @@ func _refresh_level_team_slots() -> void:
 			active_team.append(duplicated)
 	if not active_team.is_empty():
 		TeamConfig.team_members = active_team
-		TeamConfig.last_used_team = active_team.duplicate(true)
+		var any_trial := false
+		for tm in active_team:
+			if bool(tm.get("is_trial", false)):
+				any_trial = true
+				break
+		if not any_trial:
+			TeamConfig.last_used_team = active_team.duplicate(true)
 		TeamConfig.save_game()
 		_refresh_hub_overview()
 
@@ -6428,27 +11635,53 @@ func _show_load_level_team_dialog() -> void:
 
 # Запуск боя уровня с собранным отрядом
 func _start_custom_level_battle() -> void:
+	TeamConfig.sync_team_builds(_level_team)
 	var team: Array[Dictionary] = []
 	for i in 4:
 		var slot = _level_team[i]
 		if slot != null:
-			var duplicated: Dictionary = slot.duplicate(true)
-			duplicated["slot_idx"] = i
-			team.append(duplicated)
+			if bool(slot.get("is_trial", false)):
+				var trial_entry: Dictionary = slot.duplicate(true)
+				trial_entry["slot_idx"] = i
+				team.append(trial_entry)
+			else:
+				var c_id: String = String(slot.get("id", ""))
+				var fresh: Dictionary = TeamConfig.get_saved_build(c_id)
+				fresh["slot_idx"] = i
+				team.append(fresh)
 
 	if team.is_empty():
 		notification_label.text = "❌ Выберите хотя бы одного персонажа!"
 		return
 
 	TeamConfig.reset()
-	if selected_memory_hall_floor > 0:
+	if selected_candy_party_level > 0:
+		TeamConfig.battle_mode = "candy_party_%d" % selected_candy_party_level
+		selected_candy_party_level = 0
+		selected_stellar_assimilation_level = 0
+		is_anomaly_simulation_setup = false
+	elif selected_stellar_assimilation_level > 0:
+		TeamConfig.battle_mode = "stellar_assimilation_%d" % selected_stellar_assimilation_level
+		selected_stellar_assimilation_level = 0
+		is_anomaly_simulation_setup = false
+	elif is_anomaly_simulation_setup:
+		TeamConfig.battle_mode = "anomaly_simulation_beelzebub" if anomaly_selected_mode == "beelzebub" else "anomaly_simulation"
+		is_anomaly_simulation_setup = false
+	elif selected_memory_hall_floor > 0:
 		TeamConfig.battle_mode = "memory_hall_%d" % selected_memory_hall_floor
+		TeamConfig.record_daily_quest_progress(DailyQuestManager.TASK_MEMORY, 1)
 	elif not selected_dungeon_for_battle.is_empty():
 		TeamConfig.battle_mode = selected_dungeon_for_battle
 	else:
 		TeamConfig.battle_mode = "level_%d" % selected_level_for_battle
 	TeamConfig.team_members = team
-	TeamConfig.last_used_team = team.duplicate(true)
+	var has_trial_in_start := false
+	for tm in team:
+		if bool(tm.get("is_trial", false)):
+			has_trial_in_start = true
+			break
+	if not has_trial_in_start:
+		TeamConfig.last_used_team = team.duplicate(true)
 	TeamConfig.save_game()
 
 	var init_idx := level_initiator_option.selected
@@ -6651,7 +11884,7 @@ func _execute_skip_tutorial() -> void:
 	
 	notification_label.text = "⏩ Боевое обучение пропущено! Разблокирован Уровень 5, получены Данилл, Каори и 900 монет!"
 	
-# Модальное окно Наград за накопленные Звёзды (12 Звёзд = 5 Блеска Свечения)
+# Модальное окно Наград за накопленные Звёзды (12 Звёзд, и каждые 24 Звезды = +5 Блеска Свечения)
 func _show_star_rewards_modal() -> void:
 	var total_stars := TeamConfig.get_total_stars()
 
@@ -6665,7 +11898,7 @@ func _show_star_rewards_modal() -> void:
 	overlay.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(520, 280)
+	panel.custom_minimum_size = Vector2(560, 480)
 	center.add_child(panel)
 
 	var sb := StyleBoxFlat.new()
@@ -6677,7 +11910,7 @@ func _show_star_rewards_modal() -> void:
 	panel.add_theme_stylebox_override("panel", sb)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 15)
+	vbox.add_theme_constant_override("separation", 14)
 	panel.add_child(vbox)
 
 	var title := Label.new()
@@ -6687,35 +11920,84 @@ func _show_star_rewards_modal() -> void:
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	vbox.add_child(title)
 
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 20)
-	vbox.add_child(row)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(520, 320)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll)
 
-	var reward_info := Label.new()
-	reward_info.text = "⭐ 12 Звёзд: +5 Блеска Свечения (✨)"
-	reward_info.add_theme_font_size_override("font_size", 16)
-	row.add_child(reward_info)
+	var list_vbox := VBoxContainer.new()
+	list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_vbox.add_theme_constant_override("separation", 10)
+	scroll.add_child(list_vbox)
 
-	var claim_btn := Button.new()
-	claim_btn.custom_minimum_size = Vector2(140, 42)
-	
-	var is_claimed := "stars_12" in TeamConfig.claimed_star_rewards
-	if is_claimed:
-		claim_btn.text = "✓ Забрано"
-		claim_btn.disabled = true
-	else:
-		claim_btn.text = "Забрать"
-		claim_btn.disabled = (total_stars < 12)
-		claim_btn.pressed.connect(func():
-			TeamConfig.shine += 5
-			TeamConfig.claimed_star_rewards.append("stars_12")
-			TeamConfig.save_game()
-			_update_coins_display()
-			overlay.queue_free()
-			notification_label.text = "✨ Получено +5 Блеска Свечения за 12 Звёзд!"
-		)
-	row.add_child(claim_btn)
+	var milestones: Array[Dictionary] = [
+		{"key": "stars_12", "stars": 12, "shine": 5, "coins": 0, "label": "12 Звёзд (Начальный рубеж)"},
+		{"key": "stars_24", "stars": 24, "shine": 5, "coins": 0, "label": "24 Звезды"},
+		{"key": "stars_48", "stars": 48, "shine": 5, "coins": 0, "label": "48 Звёзд"},
+		{"key": "stars_72", "stars": 72, "shine": 5, "coins": 0, "label": "72 Звезды"},
+		{"key": "stars_96", "stars": 96, "shine": 5, "coins": 0, "label": "96 Звёзд"},
+		{"key": "stars_120", "stars": 120, "shine": 5, "coins": 0, "label": "120 Звёзд"},
+		{"key": "stars_144", "stars": 144, "shine": 8, "coins": 0, "label": "144 Звезды"},
+		{"key": "stars_150", "stars": 150, "shine": 15, "coins": 1500, "label": "150 Звёзд (Эхо Восхождения)"},
+		{"key": "stars_165", "stars": 165, "shine": 8, "coins": 500, "label": "165 Звёзд (Восстание Бездны)"},
+		{"key": "stars_180", "stars": 180, "shine": 15, "coins": 2000, "label": "180 Звёзд (Абсолютный Триумф)"}
+	]
+
+	for m in milestones:
+		var item_panel := PanelContainer.new()
+		var item_sb := StyleBoxFlat.new()
+		item_sb.bg_color = Color(0.12, 0.15, 0.22, 0.85)
+		item_sb.set_corner_radius_all(8)
+		item_sb.set_content_margin_all(10)
+		item_panel.add_theme_stylebox_override("panel", item_sb)
+		list_vbox.add_child(item_panel)
+
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 15)
+		item_panel.add_child(row)
+
+		var coins_bonus: int = int(m.get("coins", 0))
+		var info_lbl := Label.new()
+		if coins_bonus > 0:
+			info_lbl.text = "⭐ %s: +%d Блеска (✨) + %d Монет" % [m["label"], int(m["shine"]), coins_bonus]
+		else:
+			info_lbl.text = "⭐ %s: +%d Блеска Свечения (✨)" % [m["label"], int(m["shine"])]
+		info_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_lbl.add_theme_font_size_override("font_size", 15)
+		row.add_child(info_lbl)
+
+		var claim_btn := Button.new()
+		claim_btn.custom_minimum_size = Vector2(130, 36)
+		var is_claimed: bool = m["key"] in TeamConfig.claimed_star_rewards
+		if is_claimed:
+			claim_btn.text = "✓ Забрано"
+			claim_btn.disabled = true
+		else:
+			var target_stars: int = int(m["stars"])
+			if total_stars >= target_stars:
+				claim_btn.text = "Забрать"
+				claim_btn.disabled = false
+				var m_copy: Dictionary = m
+				claim_btn.pressed.connect(func():
+					TeamConfig.shine += int(m_copy["shine"])
+					var c_gain: int = int(m_copy.get("coins", 0))
+					if c_gain > 0:
+						TeamConfig.coins += c_gain
+					TeamConfig.claimed_star_rewards.append(m_copy["key"])
+					TeamConfig.save_game()
+					_update_coins_display()
+					claim_btn.text = "✓ Забрано"
+					claim_btn.disabled = true
+					if c_gain > 0:
+						notification_label.text = "✨ Получено +%d Блеска и +%d Монет за %d Звёзд!" % [int(m_copy["shine"]), c_gain, int(m_copy["stars"])]
+					else:
+						notification_label.text = "✨ Получено +%d Блеска Свечения за %d Звёзд!" % [int(m_copy["shine"]), int(m_copy["stars"])]
+				)
+			else:
+				claim_btn.text = "%d / %d★" % [total_stars, target_stars]
+				claim_btn.disabled = true
+		row.add_child(claim_btn)
 
 	var close_btn := Button.new()
 	close_btn.text = "Закрыть"
@@ -6762,7 +12044,7 @@ func _build_relic_farming_screen() -> void:
 	tab_hbox.add_child(btn_farm_tab_cavern)
 
 	btn_farm_tab_planar = Button.new()
-	btn_farm_tab_planar.text = "🌌 Планарные украшения (3 Данжа)"
+	btn_farm_tab_planar.text = "🌌 Планарные украшения (%d Данжей)" % RelicSystem.PLANAR_DUNGEONS.size()
 	btn_farm_tab_planar.custom_minimum_size = Vector2(290, 46)
 	btn_farm_tab_planar.add_theme_font_size_override("font_size", 16)
 	btn_farm_tab_planar.pressed.connect(func(): _switch_relic_farming_tab("planar"))
@@ -6817,24 +12099,16 @@ func _update_farming_tab_buttons() -> void:
 	sb_inactive.bg_color = Color(0.10, 0.12, 0.17, 0.8)
 	sb_inactive.border_color = Color(0.25, 0.30, 0.40, 0.5)
 
-	if is_cavern:
-		sb_active.bg_color = Color(0.18, 0.28, 0.48, 0.95)
-		sb_active.border_color = Color(0.40, 0.75, 1.0)
-		btn_farm_tab_cavern.add_theme_stylebox_override("normal", sb_active)
-		btn_farm_tab_cavern.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
-		btn_farm_tab_planar.add_theme_stylebox_override("normal", sb_inactive)
-		btn_farm_tab_planar.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
-	else:
-		sb_active.bg_color = Color(0.32, 0.16, 0.50, 0.95)
-		sb_active.border_color = Color(0.85, 0.45, 1.0)
-		btn_farm_tab_planar.add_theme_stylebox_override("normal", sb_active)
-		btn_farm_tab_planar.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-		btn_farm_tab_cavern.add_theme_stylebox_override("normal", sb_inactive)
-		btn_farm_tab_cavern.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
+	ObsidianAtlasTheme.style_tab_button(btn_farm_tab_cavern, is_cavern, ObsidianAtlasTheme.GOLD)
+	ObsidianAtlasTheme.style_tab_button(btn_farm_tab_planar, not is_cavern, ObsidianAtlasTheme.VIOLET)
 
 func _refresh_relic_farming_ui() -> void:
+	if _oa_relics_view and is_instance_valid(_oa_relics_view):
+		_oa_relics_view.refresh(relic_farming_category)
 	_update_farming_tab_buttons()
 
+	if relic_farming_cards_container:
+		call_deferred("_obsidian_polish_node", relic_farming_cards_container)
 	if relic_farming_guarantee_lbl:
 		var lvl: int = TeamConfig.current_level_progress
 		var tier_txt := ""
@@ -6975,7 +12249,12 @@ func _refresh_relic_farming_ui() -> void:
 					drops = RelicSystem.generate_dungeon_drops(d.id, TeamConfig.current_level_progress)
 				for r in drops:
 					TeamConfig.add_relic(r)
-				TeamConfig.save_game()
+				if relic_farming_category == "planar":
+					TeamConfig.record_event_progress("planar_clears", 1)
+				else:
+					TeamConfig.record_event_progress("cavern_clears", 1)
+				TeamConfig.record_daily_quest_progress(DailyQuestManager.TASK_DUNGEONS, 1)
+				TeamConfig.save_game(false)
 				_show_dungeon_rewards_popup(drops, "Добыча: " + d.name)
 			)
 			if is_menu_tutorial and (menu_tut_step == 201 or menu_tut_step == 2) and (d.id == "dungeon_academy" or d.id == "academy"):
@@ -6988,6 +12267,7 @@ func _refresh_relic_farming_ui() -> void:
 
 # Открытие меню настройки отряда перед входом в подземелье с показом особенности/аномалии
 func _open_dungeon_team_setup(dungeon_id: String) -> void:
+	is_anomaly_simulation_setup = false
 	selected_dungeon_for_battle = dungeon_id
 	selected_level_for_battle = 0
 	var d_info := RelicSystem.get_dungeon_info(dungeon_id)
@@ -7013,11 +12293,16 @@ func _open_dungeon_team_setup(dungeon_id: String) -> void:
 	if not has_slot:
 		if not TeamConfig.team_members.is_empty():
 			for i in range(mini(4, TeamConfig.team_members.size())):
-				_level_team[i] = TeamConfig.team_members[i].duplicate(true)
+				var member: Dictionary = TeamConfig.team_members[i]
+				var c_id: String = String(member.get("id", ""))
+				if TeamConfig.is_character_unlocked(c_id):
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
 		else:
 			for i in range(mini(4, TeamConfig.unlocked_characters.size())):
 				var c_id := TeamConfig.unlocked_characters[i]
 				_level_team[i] = TeamConfig.get_saved_build(c_id)
+	else:
+		TeamConfig.sync_team_builds(_level_team)
 
 	level_task_label.text = "🏛 Подземелье: %s %s\n✨ Аномалия данжа: %s" % [d_info.icon, d_info.name, d_info.anomaly]
 	level_enemies_label.text = "👹 [b]Враги:[/b] %s" % d_info.enemies
@@ -7110,7 +12395,10 @@ func _show_dungeon_rewards_popup(drops: Array, title_text: String) -> void:
 	btn_close.add_theme_font_size_override("font_size", 16)
 	btn_close.pressed.connect(func():
 		overlay.queue_free()
-		_refresh_inventory_relics()
+		if inventory_screen and inventory_screen.visible:
+			_refresh_inventory_relics()
+		else:
+			_inv_relics_dirty = true
 		notification_label.text = "✓ Получено %d реликвий!" % drops.size()
 		if is_menu_tutorial and menu_tut_step == 201:
 			_run_menu_tut_step(202)
@@ -7121,6 +12409,7 @@ func _show_dungeon_rewards_popup(drops: Array, title_text: String) -> void:
 func _create_relic_card_widget(r: Dictionary, show_upgrade_btn: bool = true, select_cb: Callable = Callable()) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(190, 210)
+	card.set_meta("relic_data", r)
 
 	var rarity: int = int(r.get("rarity", 4))
 	var col := RelicSystem.get_rarity_color(rarity)
@@ -7185,10 +12474,17 @@ func _create_relic_card_widget(r: Dictionary, show_upgrade_btn: bool = true, sel
 		if s is Dictionary:
 			var s_type: String = String(s.get("type", ""))
 			var s_val: float = float(s.get("value", 0.0))
+			var rolls: int = int(s.get("rolls", 1))
+			var procs: int = maxi(0, rolls - 1)
+
 			var sub_lbl := Label.new()
-			sub_lbl.text = "• %s %s" % [RelicSystem.format_stat_name(s_type), RelicSystem.format_stat_value(s_type, s_val)]
+			var proc_str := " (+%d)" % procs if procs > 0 else ""
+			sub_lbl.text = "• %s %s%s" % [RelicSystem.format_stat_name(s_type), RelicSystem.format_stat_value(s_type, s_val), proc_str]
 			sub_lbl.add_theme_font_size_override("font_size", 11)
-			sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+			if procs > 0:
+				sub_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+			else:
+				sub_lbl.add_theme_color_override("font_color", Color(0.80, 0.82, 0.88))
 			vbox.add_child(sub_lbl)
 
 	var eq_to: String = String(r.get("equipped_to", ""))
@@ -7248,19 +12544,41 @@ func _confirm_dismantle_relic(r: Dictionary) -> void:
 	overlay.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(480, 240)
+	panel.custom_minimum_size = Vector2(720, 320)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.10, 0.12, 0.16, 0.98)
 	sb.border_color = Color(0.9, 0.4, 0.4)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(12)
-	sb.set_content_margin_all(18)
+	sb.set_content_margin_all(20)
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
 
+	var main_hbox := HBoxContainer.new()
+	main_hbox.add_theme_constant_override("separation", 22)
+	main_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(main_hbox)
+
+	# Левая колонка: карточка с характеристиками реликвии
+	var card_col := VBoxContainer.new()
+	card_col.add_theme_constant_override("separation", 6)
+	main_hbox.add_child(card_col)
+
+	var card_header := Label.new()
+	card_header.text = "Характеристики:"
+	card_header.add_theme_font_size_override("font_size", 14)
+	card_header.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+	card_col.add_child(card_header)
+
+	var relic_card := _create_relic_card_widget(r, false)
+	card_col.add_child(relic_card)
+
+	# Правая колонка: подтверждение
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
-	panel.add_child(vbox)
+	vbox.custom_minimum_size = Vector2(380, 0)
+	vbox.add_theme_constant_override("separation", 16)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	main_hbox.add_child(vbox)
 
 	var title := Label.new()
 	title.text = "🗑 Уничтожение реликвии на осколки"
@@ -7318,7 +12636,151 @@ func _confirm_dismantle_relic(r: Dictionary) -> void:
 	btn_cancel.pressed.connect(func(): overlay.queue_free())
 	btn_row.add_child(btn_cancel)
 
+func _open_substats_filter_modal(current_subs: Array[String], on_applied_cb: Callable) -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.02, 0.03, 0.06, 0.92)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 120
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(520, 440)
+	var p_sb := StyleBoxFlat.new()
+	p_sb.bg_color = Color(0.09, 0.11, 0.17, 0.98)
+	p_sb.border_color = Color(0.45, 0.65, 0.95)
+	p_sb.set_border_width_all(2)
+	p_sb.set_corner_radius_all(12)
+	p_sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "⚙ Выбор дополнительных характеристик"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	vbox.add_child(title)
+
+	var desc := Label.new()
+	desc.text = "Отметьте нужные сабстаты. Будут отображены только реликвии с выбранными характеристиками."
+	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.add_theme_font_size_override("font_size", 13)
+	desc.add_theme_color_override("font_color", Color(0.8, 0.85, 0.95))
+	vbox.add_child(desc)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 8)
+	vbox.add_child(grid)
+
+	var sub_checkboxes: Dictionary = {}
+	var all_subs: Array[String] = [
+		"speed", "crit_rate", "crit_dmg",
+		"atk_pct", "hp_pct", "def_pct",
+		"break_effect", "ehr", "eff_res",
+		"flat_atk", "flat_hp", "flat_def"
+	]
+
+	for s_key in all_subs:
+		var cb := CheckBox.new()
+		cb.text = RelicSystem.format_stat_name(s_key)
+		cb.add_theme_font_size_override("font_size", 13)
+		if s_key in current_subs:
+			cb.button_pressed = true
+		grid.add_child(cb)
+		sub_checkboxes[s_key] = cb
+
+	var sel_actions_row := HBoxContainer.new()
+	sel_actions_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	sel_actions_row.add_theme_constant_override("separation", 12)
+	vbox.add_child(sel_actions_row)
+
+	var btn_all := Button.new()
+	btn_all.text = "Выбрать все"
+	btn_all.custom_minimum_size = Vector2(130, 32)
+	btn_all.add_theme_font_size_override("font_size", 12)
+	btn_all.pressed.connect(func():
+		for cb in sub_checkboxes.values():
+			cb.button_pressed = true
+	)
+	sel_actions_row.add_child(btn_all)
+
+	var btn_clear := Button.new()
+	btn_clear.text = "Сбросить все"
+	btn_clear.custom_minimum_size = Vector2(130, 32)
+	btn_clear.add_theme_font_size_override("font_size", 12)
+	btn_clear.pressed.connect(func():
+		for cb in sub_checkboxes.values():
+			cb.button_pressed = false
+	)
+	sel_actions_row.add_child(btn_clear)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 16)
+	vbox.add_child(btn_row)
+
+	var btn_apply := Button.new()
+	btn_apply.text = "✓ Применить"
+	btn_apply.custom_minimum_size = Vector2(150, 40)
+	btn_apply.add_theme_font_size_override("font_size", 14)
+	var apply_sb := StyleBoxFlat.new()
+	apply_sb.bg_color = Color(0.18, 0.40, 0.28, 0.95)
+	apply_sb.border_color = Color(0.4, 0.95, 0.6)
+	apply_sb.set_border_width_all(1)
+	apply_sb.set_corner_radius_all(6)
+	btn_apply.add_theme_stylebox_override("normal", apply_sb)
+	btn_apply.pressed.connect(func():
+		var picked: Array[String] = []
+		for s_key in sub_checkboxes.keys():
+			if (sub_checkboxes[s_key] as CheckBox).button_pressed:
+				picked.append(s_key)
+		overlay.queue_free()
+		on_applied_cb.call(picked)
+	)
+	btn_row.add_child(btn_apply)
+
+	var btn_cancel := Button.new()
+	btn_cancel.text = "Отмена"
+	btn_cancel.custom_minimum_size = Vector2(110, 40)
+	btn_cancel.add_theme_font_size_override("font_size", 14)
+	btn_cancel.pressed.connect(func(): overlay.queue_free())
+	btn_row.add_child(btn_cancel)
+
+func _toggle_inv_relic_enhanced_first() -> void:
+	_inv_relic_enhanced_first = !_inv_relic_enhanced_first
+	_update_inv_enhanced_first_button()
+	_inv_relics_page = 0
+	_refresh_inventory_relics()
+
+func _update_inv_enhanced_first_button() -> void:
+	if not btn_inv_relic_enhanced_first or not is_instance_valid(btn_inv_relic_enhanced_first):
+		return
+	if _inv_relic_enhanced_first:
+		btn_inv_relic_enhanced_first.text = "⬆ Сначала усиленные"
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.18, 0.35, 0.28, 0.95)
+		sb.border_color = Color(0.4, 0.95, 0.6)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(6)
+		btn_inv_relic_enhanced_first.add_theme_stylebox_override("normal", sb)
+	else:
+		btn_inv_relic_enhanced_first.text = "Сначала усиленные"
+		btn_inv_relic_enhanced_first.remove_theme_stylebox_override("normal")
+
 func _refresh_inventory_relics() -> void:
+	if _oa_inv_view and is_instance_valid(_oa_inv_view) and _oa_inv_view.visible:
+		_oa_inv_view.refresh()
 	if not inv_relics_grid:
 		return
 	for child in inv_relics_grid.get_children():
@@ -7333,23 +12795,76 @@ func _refresh_inventory_relics() -> void:
 	if opt_inv_relic_rarity_filter and opt_inv_relic_rarity_filter.selected >= 0:
 		filter_rarity = int(opt_inv_relic_rarity_filter.get_item_metadata(opt_inv_relic_rarity_filter.selected))
 
-	var count := 0
+	var filter_main_stat: String = ""
+	if opt_inv_relic_main_stat_filter and opt_inv_relic_main_stat_filter.selected >= 0:
+		filter_main_stat = String(opt_inv_relic_main_stat_filter.get_item_metadata(opt_inv_relic_main_stat_filter.selected))
+
+	var min_sub_matches: int = 1
+	if opt_inv_relic_substats_match_mode and opt_inv_relic_substats_match_mode.selected >= 0:
+		min_sub_matches = int(opt_inv_relic_substats_match_mode.get_item_metadata(opt_inv_relic_substats_match_mode.selected))
+
+	var matching_relics: Array[Dictionary] = []
 	for r in TeamConfig.relic_inventory:
 		if not filter_slot.is_empty() and r.get("slot", "") != filter_slot:
 			continue
 		if filter_rarity > 0 and int(r.get("rarity", 0)) != filter_rarity:
 			continue
-		var card := _create_relic_card_widget(r, true)
-		inv_relics_grid.add_child(card)
-		count += 1
+		if not filter_main_stat.is_empty():
+			var m_dict: Dictionary = r.get("main_stat", {})
+			if String(m_dict.get("type", "")) != filter_main_stat:
+				continue
+		if not _inv_selected_substats.is_empty():
+			var match_count := 0
+			var subs_list: Array = r.get("substats", [])
+			for sub in subs_list:
+				var s_type: String = String(sub.get("type", ""))
+				if s_type in _inv_selected_substats:
+					match_count += 1
+			if match_count < min_sub_matches:
+				continue
 
-	if count == 0:
+		matching_relics.append(r)
+
+	if _inv_relic_enhanced_first:
+		matching_relics.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var lvl_a: int = int(a.get("level", 0))
+			var lvl_b: int = int(b.get("level", 0))
+			if (lvl_a > 0) != (lvl_b > 0):
+				return lvl_a > 0
+			if lvl_a != lvl_b:
+				return lvl_a > lvl_b
+			var rar_a: int = int(a.get("rarity", 0))
+			var rar_b: int = int(b.get("rarity", 0))
+			if rar_a != rar_b:
+				return rar_a > rar_b
+			return int(a.get("exp", 0)) > int(b.get("exp", 0))
+		)
+
+	var total_count := matching_relics.size()
+	var total_pages := maxi(1, int(ceil(float(total_count) / float(INV_RELICS_PAGE_SIZE))))
+	_inv_relics_page = clampi(_inv_relics_page, 0, total_pages - 1)
+
+	if _inv_relics_page_lbl and is_instance_valid(_inv_relics_page_lbl):
+		_inv_relics_page_lbl.text = "Страница %d / %d (Всего: %d)" % [_inv_relics_page + 1, total_pages, total_count]
+	if _btn_inv_relics_prev and is_instance_valid(_btn_inv_relics_prev):
+		_btn_inv_relics_prev.disabled = (_inv_relics_page <= 0)
+	if _btn_inv_relics_next and is_instance_valid(_btn_inv_relics_next):
+		_btn_inv_relics_next.disabled = (_inv_relics_page >= total_pages - 1)
+
+	if total_count == 0:
 		var empty_lbl := Label.new()
-		empty_lbl.text = "Реликвии не найдены.\nДобудьте их в меню «Добыча реликвий»!"
+		empty_lbl.text = "Реликвии не найдены.\nИзмените фильтры или добудьте реликвии в данжах!"
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_lbl.add_theme_font_size_override("font_size", 16)
 		empty_lbl.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
 		inv_relics_grid.add_child(empty_lbl)
+		return
+
+	var start_idx := _inv_relics_page * INV_RELICS_PAGE_SIZE
+	var end_idx := mini(start_idx + INV_RELICS_PAGE_SIZE, total_count)
+	for i in range(start_idx, end_idx):
+		var card := _create_relic_card_widget(matching_relics[i], true)
+		inv_relics_grid.add_child(card)
 
 # === НОВОЕ ОКНО ПРОКАЧКИ И УЛУЧШЕНИЯ РЕЛИКВИЙ (БЕЗ ОШИБОК CALLABLE) ===
 # === НОВОЕ ОКНО ПРОКАЧКИ И УЛУЧШЕНИЯ РЕЛИКВИЙ (УВЕЛИЧЕННОЕ + ОСКОЛКИ) ===
@@ -7357,6 +12872,8 @@ func _show_relic_upgrade_modal(target_relic: Dictionary) -> void:
 	_upgrade_target_relic = target_relic
 	_upgrade_selected_fodder_uids.clear()
 	_upgrade_selected_shards_count = 0
+	_upgrade_fodder_page = 0
+	_upgrade_did_modify = false
 
 	if _upgrade_overlay and is_instance_valid(_upgrade_overlay):
 		_upgrade_overlay.queue_free()
@@ -7370,9 +12887,9 @@ func _show_relic_upgrade_modal(target_relic: Dictionary) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_upgrade_overlay.add_child(center)
 
-	# Увеличенный размер модального окна (1180x750)
+	# Увеличенный размер модального окна (1250x750)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(1180, 750)
+	panel.custom_minimum_size = Vector2(1250, 750)
 	var p_box := StyleBoxFlat.new()
 	p_box.bg_color = Color(0.08, 0.10, 0.16, 0.98)
 	p_box.set_border_width_all(2)
@@ -7404,7 +12921,7 @@ func _show_relic_upgrade_modal(target_relic: Dictionary) -> void:
 
 	# --- ЛЕВАЯ КОЛОНКА: Текущая реликвия и прогноз прокачки ---
 	var left_box := VBoxContainer.new()
-	left_box.custom_minimum_size = Vector2(400, 0)
+	left_box.custom_minimum_size = Vector2(380, 0)
 	left_box.add_theme_constant_override("separation", 14)
 	content_hbox.add_child(left_box)
 
@@ -7556,40 +13073,129 @@ func _show_relic_upgrade_modal(target_relic: Dictionary) -> void:
 
 	# 2. ПАНЕЛЬ ВЫБОРА РЕЛИКВИЙ НА КОРМ
 	var action_hbar := HBoxContainer.new()
-	action_hbar.add_theme_constant_override("separation", 12)
+	action_hbar.add_theme_constant_override("separation", 10)
 	right_box.add_child(action_hbar)
 
 	_upgrade_fodder_counter_lbl = Label.new()
 	_upgrade_fodder_counter_lbl.text = "🎒 Реликвии на корм: Выбрано 0 / 8"
-	_upgrade_fodder_counter_lbl.add_theme_font_size_override("font_size", 15)
+	_upgrade_fodder_counter_lbl.add_theme_font_size_override("font_size", 14)
 	_upgrade_fodder_counter_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
 	_upgrade_fodder_counter_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_hbar.add_child(_upgrade_fodder_counter_lbl)
 
+	_upgrade_chk_auto_4star = CheckButton.new()
+	_upgrade_chk_auto_4star.text = "Выбрать 4★ и меньше"
+	_upgrade_chk_auto_4star.add_theme_font_size_override("font_size", 12)
+	_upgrade_chk_auto_4star.toggled.connect(_on_upgrade_auto_4star_toggled)
+	action_hbar.add_child(_upgrade_chk_auto_4star)
+
 	var btn_all_3star := Button.new()
 	btn_all_3star.text = "⚡ Выбрать 3★"
-	btn_all_3star.custom_minimum_size = Vector2(130, 34)
-	btn_all_3star.add_theme_font_size_override("font_size", 13)
+	btn_all_3star.custom_minimum_size = Vector2(110, 32)
+	btn_all_3star.add_theme_font_size_override("font_size", 12)
 	btn_all_3star.pressed.connect(_select_all_fodder_rarity.bind(3))
 	action_hbar.add_child(btn_all_3star)
 
 	var btn_clear := Button.new()
-	btn_clear.text = "✕ Сбросить всё"
-	btn_clear.custom_minimum_size = Vector2(130, 34)
-	btn_clear.add_theme_font_size_override("font_size", 13)
+	btn_clear.text = "✕ Сбросить"
+	btn_clear.custom_minimum_size = Vector2(95, 32)
+	btn_clear.add_theme_font_size_override("font_size", 12)
 	btn_clear.pressed.connect(_clear_fodder_selection)
 	action_hbar.add_child(btn_clear)
 
+	var btn_enh_first := Button.new()
+	btn_enh_first.text = "Сначала усиленные"
+	btn_enh_first.custom_minimum_size = Vector2(145, 32)
+	btn_enh_first.add_theme_font_size_override("font_size", 12)
+	btn_enh_first.pressed.connect(_toggle_upgrade_enhanced_first)
+	_upgrade_btn_enhanced_first = btn_enh_first
+	_update_upgrade_enhanced_first_button()
+	action_hbar.add_child(btn_enh_first)
+
+	var fodder_split_hbox := HBoxContainer.new()
+	fodder_split_hbox.add_theme_constant_override("separation", 14)
+	fodder_split_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_box.add_child(fodder_split_hbox)
+
+	var fodder_left_vbox := VBoxContainer.new()
+	fodder_left_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fodder_left_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fodder_left_vbox.add_theme_constant_override("separation", 6)
+	fodder_split_hbox.add_child(fodder_left_vbox)
+
 	var fodder_scroll := ScrollContainer.new()
-	fodder_scroll.custom_minimum_size = Vector2(0, 370)
+	fodder_scroll.custom_minimum_size = Vector2(440, 330)
+	fodder_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fodder_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_box.add_child(fodder_scroll)
+	fodder_left_vbox.add_child(fodder_scroll)
 
 	_upgrade_fodder_grid = GridContainer.new()
-	_upgrade_fodder_grid.columns = 3
+	_upgrade_fodder_grid.columns = 2
 	_upgrade_fodder_grid.add_theme_constant_override("h_separation", 10)
 	_upgrade_fodder_grid.add_theme_constant_override("v_separation", 10)
 	fodder_scroll.add_child(_upgrade_fodder_grid)
+
+	# Панель навигации по страницам корма
+	var f_page_row := HBoxContainer.new()
+	f_page_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	f_page_row.add_theme_constant_override("separation", 12)
+	fodder_left_vbox.add_child(f_page_row)
+
+	_btn_upgrade_fodder_prev = Button.new()
+	_btn_upgrade_fodder_prev.text = "« Назад"
+	_btn_upgrade_fodder_prev.custom_minimum_size = Vector2(80, 30)
+	_btn_upgrade_fodder_prev.add_theme_font_size_override("font_size", 12)
+	_btn_upgrade_fodder_prev.pressed.connect(func():
+		_upgrade_fodder_page = maxi(0, _upgrade_fodder_page - 1)
+		_refresh_upgrade_dialog_ui(true, false)
+	)
+	f_page_row.add_child(_btn_upgrade_fodder_prev)
+
+	_upgrade_fodder_page_lbl = Label.new()
+	_upgrade_fodder_page_lbl.text = "Стр. 1 / 1"
+	_upgrade_fodder_page_lbl.add_theme_font_size_override("font_size", 12)
+	_upgrade_fodder_page_lbl.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+	f_page_row.add_child(_upgrade_fodder_page_lbl)
+
+	_btn_upgrade_fodder_next = Button.new()
+	_btn_upgrade_fodder_next.text = "Вперёд »"
+	_btn_upgrade_fodder_next.custom_minimum_size = Vector2(80, 30)
+	_btn_upgrade_fodder_next.add_theme_font_size_override("font_size", 12)
+	_btn_upgrade_fodder_next.pressed.connect(func():
+		_upgrade_fodder_page += 1
+		_refresh_upgrade_dialog_ui(true, false)
+	)
+	f_page_row.add_child(_btn_upgrade_fodder_next)
+
+	# Боковая панель предпросмотра характеристик выбранного корма
+	_upgrade_fodder_inspect_panel = PanelContainer.new()
+	_upgrade_fodder_inspect_panel.custom_minimum_size = Vector2(250, 370)
+	var fip_sb := StyleBoxFlat.new()
+	fip_sb.bg_color = Color(0.06, 0.08, 0.13, 0.95)
+	fip_sb.set_corner_radius_all(10)
+	fip_sb.border_color = Color(0.35, 0.50, 0.75, 0.75)
+	fip_sb.set_border_width_all(1)
+	fip_sb.content_margin_left = 12
+	fip_sb.content_margin_right = 12
+	fip_sb.content_margin_top = 10
+	fip_sb.content_margin_bottom = 10
+	_upgrade_fodder_inspect_panel.add_theme_stylebox_override("panel", fip_sb)
+	fodder_split_hbox.add_child(_upgrade_fodder_inspect_panel)
+
+	var fip_vbox := VBoxContainer.new()
+	fip_vbox.add_theme_constant_override("separation", 8)
+	_upgrade_fodder_inspect_panel.add_child(fip_vbox)
+
+	var fip_header := Label.new()
+	fip_header.text = "📋 Характеристики корма"
+	fip_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fip_header.add_theme_font_size_override("font_size", 14)
+	fip_header.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
+	fip_vbox.add_child(fip_header)
+
+	_upgrade_fodder_inspect_card_slot = VBoxContainer.new()
+	_upgrade_fodder_inspect_card_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fip_vbox.add_child(_upgrade_fodder_inspect_card_slot)
 
 	# --- НИЖНЯЯ ПАНЕЛЬ С КНОПКАМИ ---
 	var btn_hbox := HBoxContainer.new()
@@ -7599,19 +13205,39 @@ func _show_relic_upgrade_modal(target_relic: Dictionary) -> void:
 
 	_upgrade_btn_apply = Button.new()
 	_upgrade_btn_apply.text = "⚡ Прокачать выбранным кормом"
-	_upgrade_btn_apply.custom_minimum_size = Vector2(360, 52)
-	_upgrade_btn_apply.add_theme_font_size_override("font_size", 17)
+	_upgrade_btn_apply.custom_minimum_size = Vector2(300, 52)
+	_upgrade_btn_apply.add_theme_font_size_override("font_size", 16)
 	_upgrade_btn_apply.pressed.connect(_apply_relic_upgrade_action)
 	btn_hbox.add_child(_upgrade_btn_apply)
 
+	_upgrade_btn_max = Button.new()
+	_upgrade_btn_max.custom_minimum_size = Vector2(260, 52)
+	_upgrade_btn_max.add_theme_font_size_override("font_size", 16)
+	var max_sb := StyleBoxFlat.new()
+	max_sb.bg_color = Color(0.24, 0.16, 0.38, 0.95)
+	max_sb.border_color = Color(0.85, 0.65, 1.0)
+	max_sb.set_border_width_all(2)
+	max_sb.set_corner_radius_all(8)
+	_upgrade_btn_max.add_theme_stylebox_override("normal", max_sb)
+	_upgrade_btn_max.pressed.connect(_on_upgrade_to_max_pressed)
+	btn_hbox.add_child(_upgrade_btn_max)
+
+	var is_over_40: bool = TeamConfig.current_level_progress > 40 or "level_40" in TeamConfig.completed_levels
+	if is_over_40:
+		_upgrade_btn_max.text = "🚀 Прокачать до макс."
+		_upgrade_btn_max.disabled = false
+	else:
+		_upgrade_btn_max.text = "🔒 Прокачать до макс. (с 41 ур.)"
+		_upgrade_btn_max.disabled = true
+
 	var btn_close := Button.new()
 	btn_close.text = "✕ Закрыть"
-	btn_close.custom_minimum_size = Vector2(160, 52)
-	btn_close.add_theme_font_size_override("font_size", 17)
+	btn_close.custom_minimum_size = Vector2(140, 52)
+	btn_close.add_theme_font_size_override("font_size", 16)
 	btn_close.pressed.connect(_close_relic_upgrade_modal)
 	btn_hbox.add_child(btn_close)
 
-	_refresh_upgrade_dialog_ui()
+	_refresh_upgrade_dialog_ui(true, true)
 
 	if is_menu_tutorial and menu_tut_step == 6:
 		_run_menu_tut_step(7)
@@ -7625,7 +13251,7 @@ func _add_shards_selection(delta: int) -> void:
 			notification_label.text = "⚠ Больше нет доступных осколков в инвентаре (%d шт.)" % total_avail
 		return
 	_upgrade_selected_shards_count = new_val
-	_refresh_upgrade_dialog_ui()
+	_refresh_upgrade_dialog_ui(false, false)
 
 # Автоматический выбор осколков реликвий до следующего порога / капа
 func _select_shards_for_upgrade() -> void:
@@ -7682,7 +13308,7 @@ func _select_shards_for_upgrade() -> void:
 		_upgrade_selected_shards_count,
 		_upgrade_selected_shards_count * RelicSystem.SHARD_EXP_VALUE
 	]
-	_refresh_upgrade_dialog_ui()
+	_refresh_upgrade_dialog_ui(false, false)
 	if is_menu_tutorial and menu_tut_step == 7:
 		if _upgrade_btn_apply and is_instance_valid(_upgrade_btn_apply):
 			if menu_guide_overlay and is_instance_valid(menu_guide_overlay):
@@ -7694,14 +13320,16 @@ func _select_shards_for_upgrade() -> void:
 			_show_menu_pointer_for_control(_upgrade_btn_apply, "up")
 
 # Обновление состояния окна прокачки реликвии
-func _refresh_upgrade_dialog_ui() -> void:
+func _refresh_upgrade_dialog_ui(rebuild_fodder: bool = true, rebuild_target: bool = false) -> void:
 	if not _upgrade_overlay or not is_instance_valid(_upgrade_overlay):
 		return
 
-	# 1. Карточка улучшаемой реликвии
-	for c in _upgrade_target_card_container.get_children():
-		c.queue_free()
-	_upgrade_target_card_container.add_child(_create_relic_card_widget(_upgrade_target_relic, false))
+	# 1. Карточка улучшаемой реликвии (пересоздаем только при открытии или смене уровня)
+	if rebuild_target or _upgrade_target_card_container.get_child_count() == 0:
+		for c in _upgrade_target_card_container.get_children():
+			_upgrade_target_card_container.remove_child(c)
+			c.queue_free()
+		_upgrade_target_card_container.add_child(_create_relic_card_widget(_upgrade_target_relic, false))
 
 	var rarity: int = int(_upgrade_target_relic.get("rarity", 4))
 	var max_lvl: int = RelicSystem.MAX_LEVELS.get(rarity, 15)
@@ -7789,59 +13417,91 @@ func _refresh_upgrade_dialog_ui() -> void:
 	# 2. Счетчик реликвий на корм справа
 	_upgrade_fodder_counter_lbl.text = "🎒 Реликвии на корм: Выбрано %d / 8" % _upgrade_selected_fodder_uids.size()
 
-	# 3. Сетка корма
+	var is_over_40: bool = TeamConfig.current_level_progress > 40 or "level_40" in TeamConfig.completed_levels
+	if _upgrade_btn_max and is_instance_valid(_upgrade_btn_max):
+		if cur_lvl >= max_lvl:
+			_upgrade_btn_max.disabled = true
+			_upgrade_btn_max.text = "Макс. уровень достигнут"
+		elif is_over_40:
+			_upgrade_btn_max.disabled = false
+			_upgrade_btn_max.text = "🚀 Прокачать до макс."
+		else:
+			_upgrade_btn_max.disabled = true
+			_upgrade_btn_max.text = "🔒 Прокачать до макс. (с 41 ур.)"
+
+	# 3. Сетка корма: при повторных кликах обновляем существующие кнопки без фриза пересоздания
+	if not rebuild_fodder and _upgrade_fodder_grid and _upgrade_fodder_grid.get_child_count() > 0:
+		for c in _upgrade_fodder_grid.get_children():
+			if c is Button and c.has_meta("r_uid"):
+				var r_uid: String = String(c.get_meta("r_uid"))
+				var is_sel: bool = r_uid in _upgrade_selected_fodder_uids
+				var f_sb := c.get_theme_stylebox("normal") as StyleBoxFlat
+				var r_rar: int = int(c.get_meta("r_rar", 3))
+				if f_sb:
+					if is_sel:
+						f_sb.bg_color = Color(0.12, 0.22, 0.16, 0.95)
+						f_sb.border_color = Color(0.35, 1.0, 0.55)
+						f_sb.set_border_width_all(2)
+					else:
+						f_sb.bg_color = Color(0.09, 0.11, 0.16, 0.95)
+						f_sb.border_color = RelicSystem.get_rarity_color(r_rar) * 0.75
+						f_sb.set_border_width_all(1)
+				var base_txt: String = String(c.get_meta("base_text", ""))
+				c.text = ("✔ " if is_sel else "○ ") + base_txt
+				if is_sel:
+					c.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6))
+				else:
+					c.add_theme_color_override("font_color", RelicSystem.get_rarity_color(r_rar))
+		_update_fodder_inspect_panel()
+		return
+
 	for c in _upgrade_fodder_grid.get_children():
+		_upgrade_fodder_grid.remove_child(c)
 		c.queue_free()
 
 	if cur_lvl >= max_lvl:
+		if _upgrade_fodder_page_lbl and is_instance_valid(_upgrade_fodder_page_lbl):
+			_upgrade_fodder_page_lbl.text = "Стр. 1 / 1 (Всего: 0)"
+		if _btn_upgrade_fodder_prev and is_instance_valid(_btn_upgrade_fodder_prev):
+			_btn_upgrade_fodder_prev.disabled = true
+		if _btn_upgrade_fodder_next and is_instance_valid(_btn_upgrade_fodder_next):
+			_btn_upgrade_fodder_next.disabled = true
 		return
 
-	var available_count := 0
+	var available_fodders: Array[Dictionary] = []
 	for r in TeamConfig.relic_inventory:
 		var r_uid: String = String(r.get("uid", ""))
 		if r_uid == _upgrade_target_relic.get("uid", ""):
 			continue
 		if not String(r.get("equipped_to", "")).is_empty():
 			continue # Надетые реликвии нельзя скармливать
+		available_fodders.append(r)
 
-		available_count += 1
-		var f_btn := Button.new()
-		f_btn.custom_minimum_size = Vector2(215, 78)
-		var is_sel: bool = r_uid in _upgrade_selected_fodder_uids
-		var exp_val: int = RelicSystem.get_relic_feed_exp(r)
-		var r_rar: int = int(r.get("rarity", 3))
-		var r_slot := RelicSystem.get_slot_name(String(r.get("slot", "")))
-		var r_icon := RelicSystem.get_slot_icon(String(r.get("slot", "")))
-		var r_set := RelicSystem.get_set_name(String(r.get("set_id", "")))
+	if _upgrade_enhanced_first:
+		available_fodders.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var lvl_a: int = int(a.get("level", 0))
+			var lvl_b: int = int(b.get("level", 0))
+			if (lvl_a > 0) != (lvl_b > 0):
+				return lvl_a > 0
+			if lvl_a != lvl_b:
+				return lvl_a > lvl_b
+			var rar_a: int = int(a.get("rarity", 0))
+			var rar_b: int = int(b.get("rarity", 0))
+			if rar_a != rar_b:
+				return rar_a > rar_b
+			return int(a.get("exp", 0)) > int(b.get("exp", 0))
+		)
 
-		var f_sb := StyleBoxFlat.new()
-		f_sb.set_corner_radius_all(8)
-		if is_sel:
-			f_sb.bg_color = Color(0.12, 0.22, 0.16, 0.95)
-			f_sb.border_color = Color(0.35, 1.0, 0.55)
-			f_sb.set_border_width_all(2)
-		else:
-			f_sb.bg_color = Color(0.09, 0.11, 0.16, 0.95)
-			f_sb.border_color = RelicSystem.get_rarity_color(r_rar) * 0.75
-			f_sb.set_border_width_all(1)
-		f_btn.add_theme_stylebox_override("normal", f_sb)
+	var available_count := available_fodders.size()
+	var total_fodder_pages := maxi(1, int(ceil(float(available_count) / float(UPGRADE_FODDER_PAGE_SIZE))))
+	_upgrade_fodder_page = clampi(_upgrade_fodder_page, 0, total_fodder_pages - 1)
 
-		var sel_mark := "✔ " if is_sel else "○ "
-		f_btn.text = "%s%s %s +%d  (%d★)\n«%s»\n+%d XP" % [
-			sel_mark, r_icon, r_slot,
-			int(r.get("level", 0)),
-			r_rar,
-			r_set,
-			exp_val
-		]
-		f_btn.add_theme_font_size_override("font_size", 12)
-		if is_sel:
-			f_btn.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6))
-		else:
-			f_btn.add_theme_color_override("font_color", RelicSystem.get_rarity_color(r_rar))
-
-		f_btn.pressed.connect(_on_upgrade_fodder_button_pressed.bind(r_uid))
-		_upgrade_fodder_grid.add_child(f_btn)
+	if _upgrade_fodder_page_lbl and is_instance_valid(_upgrade_fodder_page_lbl):
+		_upgrade_fodder_page_lbl.text = "Стр. %d / %d (Всего: %d)" % [_upgrade_fodder_page + 1, total_fodder_pages, available_count]
+	if _btn_upgrade_fodder_prev and is_instance_valid(_btn_upgrade_fodder_prev):
+		_btn_upgrade_fodder_prev.disabled = (_upgrade_fodder_page <= 0)
+	if _btn_upgrade_fodder_next and is_instance_valid(_btn_upgrade_fodder_next):
+		_btn_upgrade_fodder_next.disabled = (_upgrade_fodder_page >= total_fodder_pages - 1)
 
 	if available_count == 0:
 		var empty_lbl := Label.new()
@@ -7850,17 +13510,74 @@ func _refresh_upgrade_dialog_ui() -> void:
 		empty_lbl.add_theme_font_size_override("font_size", 14)
 		empty_lbl.add_theme_color_override("font_color", Color(0.70, 0.70, 0.75))
 		_upgrade_fodder_grid.add_child(empty_lbl)
+	else:
+		var start_idx := _upgrade_fodder_page * UPGRADE_FODDER_PAGE_SIZE
+		var end_idx := mini(start_idx + UPGRADE_FODDER_PAGE_SIZE, available_count)
+		for i in range(start_idx, end_idx):
+			var r: Dictionary = available_fodders[i]
+			var r_uid: String = String(r.get("uid", ""))
+			var f_btn := Button.new()
+			f_btn.custom_minimum_size = Vector2(215, 78)
+			var is_sel: bool = r_uid in _upgrade_selected_fodder_uids
+			var exp_val: int = RelicSystem.get_relic_feed_exp(r)
+			var r_rar: int = int(r.get("rarity", 3))
+			var r_slot := RelicSystem.get_slot_name(String(r.get("slot", "")))
+			var r_icon := RelicSystem.get_slot_icon(String(r.get("slot", "")))
+			var r_set := RelicSystem.get_set_name(String(r.get("set_id", "")))
+
+			f_btn.set_meta("r_uid", r_uid)
+			f_btn.set_meta("r_rar", r_rar)
+			var base_txt := "%s %s +%d  (%d★)\n«%s»\n+%d XP" % [
+				r_icon, r_slot,
+				int(r.get("level", 0)),
+				r_rar,
+				r_set,
+				exp_val
+			]
+			f_btn.set_meta("base_text", base_txt)
+
+			var f_sb := StyleBoxFlat.new()
+			f_sb.set_corner_radius_all(8)
+			if is_sel:
+				f_sb.bg_color = Color(0.12, 0.22, 0.16, 0.95)
+				f_sb.border_color = Color(0.35, 1.0, 0.55)
+				f_sb.set_border_width_all(2)
+			else:
+				f_sb.bg_color = Color(0.09, 0.11, 0.16, 0.95)
+				f_sb.border_color = RelicSystem.get_rarity_color(r_rar) * 0.75
+				f_sb.set_border_width_all(1)
+			f_btn.add_theme_stylebox_override("normal", f_sb)
+
+			var sel_mark := "✔ " if is_sel else "○ "
+			f_btn.text = sel_mark + base_txt
+			f_btn.add_theme_font_size_override("font_size", 12)
+			if is_sel:
+				f_btn.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6))
+			else:
+				f_btn.add_theme_color_override("font_color", RelicSystem.get_rarity_color(r_rar))
+
+			f_btn.pressed.connect(_on_upgrade_fodder_button_pressed.bind(r_uid))
+			f_btn.mouse_entered.connect(_set_upgrade_inspected_fodder.bind(r_uid))
+			_upgrade_fodder_grid.add_child(f_btn)
+
+	if _upgrade_inspected_fodder_uid.is_empty() and not _upgrade_selected_fodder_uids.is_empty():
+		_upgrade_inspected_fodder_uid = _upgrade_selected_fodder_uids[0]
+
+	_update_fodder_inspect_panel()
 
 # Переключение выбора реликвии на корм
 func _on_upgrade_fodder_button_pressed(r_uid: String) -> void:
+	_upgrade_inspected_fodder_uid = r_uid
 	if r_uid in _upgrade_selected_fodder_uids:
 		_upgrade_selected_fodder_uids.erase(r_uid)
+		if _upgrade_chk_auto_4star and is_instance_valid(_upgrade_chk_auto_4star):
+			_upgrade_chk_auto_4star.set_pressed_no_signal(false)
 	else:
 		if _upgrade_selected_fodder_uids.size() < 8:
 			_upgrade_selected_fodder_uids.append(r_uid)
 		else:
 			notification_label.text = "⚠ Максимум 8 реликвий на корм за один раз!"
-	_refresh_upgrade_dialog_ui()
+	_refresh_upgrade_dialog_ui(false)
 
 # Быстрый выбор всех реликвий указанной редкости
 func _select_all_fodder_rarity(rarity: int) -> void:
@@ -7874,13 +13591,94 @@ func _select_all_fodder_rarity(rarity: int) -> void:
 			continue
 		if int(r.get("rarity", 0)) == rarity and not (r_uid in _upgrade_selected_fodder_uids):
 			_upgrade_selected_fodder_uids.append(r_uid)
-	_refresh_upgrade_dialog_ui()
+	if not _upgrade_selected_fodder_uids.is_empty() and _upgrade_inspected_fodder_uid.is_empty():
+		_upgrade_inspected_fodder_uid = _upgrade_selected_fodder_uids[0]
+	_refresh_upgrade_dialog_ui(false)
+
+# Автовыбор корма редкости <= max_rarity (тумблер 4★ и меньше)
+func _select_all_fodder_up_to_rarity(max_rarity: int) -> void:
+	_upgrade_selected_fodder_uids.clear()
+	var candidates: Array[Dictionary] = []
+	for r in TeamConfig.relic_inventory:
+		var r_uid: String = String(r.get("uid", ""))
+		if r_uid == _upgrade_target_relic.get("uid", ""):
+			continue
+		if not String(r.get("equipped_to", "")).is_empty():
+			continue
+		var rar: int = int(r.get("rarity", 0))
+		if rar <= max_rarity:
+			candidates.append(r)
+	# Сортируем: сначала 3★, затем 4★, затем по уровню (0 первыми)
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var rar_a: int = int(a.get("rarity", 0))
+		var rar_b: int = int(b.get("rarity", 0))
+		if rar_a != rar_b:
+			return rar_a < rar_b
+		return int(a.get("level", 0)) < int(b.get("level", 0))
+	)
+	for r in candidates:
+		if _upgrade_selected_fodder_uids.size() >= 8:
+			break
+		var r_uid: String = String(r.get("uid", ""))
+		_upgrade_selected_fodder_uids.append(r_uid)
+
+	if not _upgrade_selected_fodder_uids.is_empty():
+		_upgrade_inspected_fodder_uid = _upgrade_selected_fodder_uids[0]
+	_refresh_upgrade_dialog_ui(false)
+
+func _on_upgrade_auto_4star_toggled(toggled_on: bool) -> void:
+	if toggled_on:
+		_select_all_fodder_up_to_rarity(4)
+	else:
+		_clear_fodder_selection()
+
+# Просмотр характеристик корма при наведении или клике
+func _set_upgrade_inspected_fodder(r_uid: String) -> void:
+	if _upgrade_inspected_fodder_uid == r_uid:
+		return
+	_upgrade_inspected_fodder_uid = r_uid
+	_update_fodder_inspect_panel()
+
+func _update_fodder_inspect_panel() -> void:
+	if not _upgrade_fodder_inspect_card_slot or not is_instance_valid(_upgrade_fodder_inspect_card_slot):
+		return
+	for c in _upgrade_fodder_inspect_card_slot.get_children():
+		_upgrade_fodder_inspect_card_slot.remove_child(c)
+		c.queue_free()
+
+	if _upgrade_inspected_fodder_uid.is_empty():
+		var hint_lbl := Label.new()
+		hint_lbl.text = "Наведите курсор или нажмите на реликвию в списке, чтобы просмотреть её характеристики перед прокачкой."
+		hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint_lbl.add_theme_font_size_override("font_size", 13)
+		hint_lbl.add_theme_color_override("font_color", Color(0.65, 0.70, 0.80))
+		_upgrade_fodder_inspect_card_slot.add_child(hint_lbl)
+		return
+
+	var inspected_relic := TeamConfig.get_relic(_upgrade_inspected_fodder_uid)
+	if inspected_relic.is_empty():
+		return
+
+	var card := _create_relic_card_widget(inspected_relic, false)
+	_upgrade_fodder_inspect_card_slot.add_child(card)
+
+	var exp_val: int = RelicSystem.get_relic_feed_exp(inspected_relic)
+	var exp_lbl := Label.new()
+	exp_lbl.text = "✨ Даст опыта: +%d XP" % exp_val
+	exp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	exp_lbl.add_theme_font_size_override("font_size", 13)
+	exp_lbl.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6))
+	_upgrade_fodder_inspect_card_slot.add_child(exp_lbl)
 
 # Сброс выбора корма и осколков
 func _clear_fodder_selection() -> void:
 	_upgrade_selected_fodder_uids.clear()
 	_upgrade_selected_shards_count = 0
-	_refresh_upgrade_dialog_ui()
+	_upgrade_inspected_fodder_uid = ""
+	if _upgrade_chk_auto_4star and is_instance_valid(_upgrade_chk_auto_4star):
+		_upgrade_chk_auto_4star.set_pressed_no_signal(false)
+	_refresh_upgrade_dialog_ui(false)
 
 # Применение улучшения реликвии
 func _apply_relic_upgrade_action() -> void:
@@ -7912,12 +13710,14 @@ func _apply_relic_upgrade_action() -> void:
 	if refunded_shards > 0:
 		TeamConfig.add_relic_shards(refunded_shards)
 
-	TeamConfig.save_game()
+	_upgrade_did_modify = true
+	TeamConfig.save_game(false)
 	_upgrade_selected_fodder_uids.clear()
-	_refresh_upgrade_dialog_ui()
-	_refresh_inventory_relics()
-	if not selected_char_for_build.is_empty():
-		_update_equipped_relics_ui(selected_char_for_build)
+	_upgrade_inspected_fodder_uid = ""
+	if _upgrade_chk_auto_4star and is_instance_valid(_upgrade_chk_auto_4star):
+		_upgrade_chk_auto_4star.set_pressed_no_signal(false)
+	_refresh_upgrade_dialog_ui(true, true)
+	_inv_relics_dirty = true
 
 	# Снимок состояния после прокачки
 	var new_lvl: int = int(_upgrade_target_relic.get("level", 0))
@@ -8174,10 +13974,231 @@ func _close_relic_upgrade_modal() -> void:
 		_upgrade_overlay = null
 	_upgrade_selected_fodder_uids.clear()
 	_upgrade_selected_shards_count = 0
+	_upgrade_inspected_fodder_uid = ""
+	_upgrade_fodder_inspect_panel = null
+	_upgrade_fodder_inspect_card_slot = null
+	_upgrade_chk_auto_4star = null
+	_upgrade_btn_max = null
+	_upgrade_btn_enhanced_first = null
+	_upgrade_enhanced_first = false
 	_upgrade_target_relic = {}
-	_refresh_inventory_relics()
+	_upgrade_fodder_page = 0
+	_upgrade_fodder_page_lbl = null
+	_btn_upgrade_fodder_prev = null
+	_btn_upgrade_fodder_next = null
+	if _upgrade_did_modify:
+		_upgrade_did_modify = false
+		TeamConfig.save_game(true)
+	if _inv_relics_dirty or (inventory_screen and inventory_screen.visible):
+		_inv_relics_dirty = false
+		_refresh_inventory_relics()
 	if not selected_char_for_build.is_empty():
 		_update_equipped_relics_ui(selected_char_for_build)
+
+func _toggle_upgrade_enhanced_first() -> void:
+	_upgrade_enhanced_first = !_upgrade_enhanced_first
+	_update_upgrade_enhanced_first_button()
+	_upgrade_fodder_page = 0
+	_refresh_upgrade_dialog_ui(true, false)
+
+func _update_upgrade_enhanced_first_button() -> void:
+	if not _upgrade_btn_enhanced_first or not is_instance_valid(_upgrade_btn_enhanced_first):
+		return
+	if _upgrade_enhanced_first:
+		_upgrade_btn_enhanced_first.text = "⬆ Сначала усиленные"
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.18, 0.35, 0.28, 0.95)
+		sb.border_color = Color(0.4, 0.95, 0.6)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(6)
+		_upgrade_btn_enhanced_first.add_theme_stylebox_override("normal", sb)
+	else:
+		_upgrade_btn_enhanced_first.text = "Сначала усиленные"
+		_upgrade_btn_enhanced_first.remove_theme_stylebox_override("normal")
+
+func _on_upgrade_to_max_pressed() -> void:
+	if _upgrade_target_relic.is_empty():
+		return
+
+	var rarity: int = int(_upgrade_target_relic.get("rarity", 4))
+	var max_lvl: int = RelicSystem.MAX_LEVELS.get(rarity, 15)
+	var cur_lvl: int = int(_upgrade_target_relic.get("level", 0))
+	var cur_exp: int = int(_upgrade_target_relic.get("exp", 0))
+
+	if cur_lvl >= max_lvl:
+		notification_label.text = "ℹ Реликвия уже достигла максимального уровня (+%d)!" % max_lvl
+		return
+
+	var exp_needed := 0
+	for l in range(cur_lvl + 1, max_lvl + 1):
+		exp_needed += RelicSystem.EXP_PER_LEVEL[l]
+	exp_needed -= cur_exp
+	exp_needed = maxi(0, exp_needed)
+
+	var target_uid: String = String(_upgrade_target_relic.get("uid", ""))
+	var available_3star: Array[Dictionary] = []
+	for r in TeamConfig.relic_inventory:
+		var r_uid: String = String(r.get("uid", ""))
+		if r_uid == target_uid:
+			continue
+		if not String(r.get("equipped_to", "")).is_empty():
+			continue # Надетые реликвии нельзя разбирать
+		if int(r.get("rarity", 0)) == 3:
+			available_3star.append(r)
+
+	if available_3star.is_empty():
+		notification_label.text = "⚠ Нет свободных 3★ реликвий для прокачки до максимума!"
+		return
+
+	# Предпочитаем скармливать реликвии уровня 0 первыми
+	available_3star.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var lvl_a: int = int(a.get("level", 0))
+		var lvl_b: int = int(b.get("level", 0))
+		if lvl_a != lvl_b:
+			return lvl_a < lvl_b
+		return String(a.get("uid", "")) < String(b.get("uid", ""))
+	)
+
+	var chosen_relics: Array[Dictionary] = []
+	var gathered_exp := 0
+	for r in available_3star:
+		chosen_relics.append(r)
+		gathered_exp += RelicSystem.get_relic_feed_exp(r)
+		if gathered_exp >= exp_needed:
+			break
+
+	_show_upgrade_to_max_confirm_modal(chosen_relics, gathered_exp, exp_needed, max_lvl)
+
+func _show_upgrade_to_max_confirm_modal(chosen_relics: Array[Dictionary], gathered_exp: int, exp_needed: int, max_lvl: int) -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 130
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(580, 320)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.10, 0.08, 0.16, 0.98)
+	sb.border_color = Color(0.85, 0.65, 1.0)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(24)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 16)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "🚀 Прокачка реликвии до максимума"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	vbox.add_child(title)
+
+	var will_reach_max: bool = (gathered_exp >= exp_needed)
+	var count: int = chosen_relics.size()
+
+	var desc := RichTextLabel.new()
+	desc.bbcode_enabled = true
+	desc.fit_content = true
+	desc.add_theme_font_size_override("normal_font_size", 15)
+
+	if will_reach_max:
+		var excess: int = gathered_exp - exp_needed
+		var refund_shards: int = int(ceil(float(excess) / float(RelicSystem.SHARD_EXP_VALUE))) if excess > 0 else 0
+		var refund_txt := "\n• Излишек опыта (+%d XP) вернётся в виде [color=#c084fc]+%d 🔮 осколков[/color]." % [excess, refund_shards] if refund_shards > 0 else ""
+		desc.text = "[center]Будет разобрано и влито [color=#ffd700][b]%d шт.[/b][/color] 3★ реликвий (всего: +%d XP).\n\n• Реликвия достигнет максимального уровня [color=#4ade80][b]+%d[/b][/color]!%s[/center]" % [
+			count, gathered_exp, max_lvl, refund_txt
+		]
+	else:
+		desc.text = "[center]В инвентаре доступно [color=#ffd700][b]%d шт.[/b][/color] 3★ реликвий (всего: +%d XP).\n\n[color=#f87171]Для полного максимального уровня (+%d) не хватает ещё %d XP.[/color]\nРеликвия будет прокачана на все доступные 3★ реликвии.[/center]" % [
+			count, gathered_exp, max_lvl, exp_needed - gathered_exp
+		]
+	vbox.add_child(desc)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 20)
+	vbox.add_child(btn_row)
+
+	var btn_confirm := Button.new()
+	btn_confirm.text = "⚡ Разобрать и прокачать"
+	btn_confirm.custom_minimum_size = Vector2(240, 46)
+	btn_confirm.add_theme_font_size_override("font_size", 15)
+	var c_sb := StyleBoxFlat.new()
+	c_sb.bg_color = Color(0.25, 0.45, 0.30, 0.95)
+	c_sb.border_color = Color(0.5, 1.0, 0.65)
+	c_sb.set_border_width_all(1)
+	c_sb.set_corner_radius_all(6)
+	btn_confirm.add_theme_stylebox_override("normal", c_sb)
+	btn_confirm.pressed.connect(func():
+		overlay.queue_free()
+		_execute_upgrade_to_max(chosen_relics, gathered_exp)
+	)
+	btn_row.add_child(btn_confirm)
+
+	var btn_cancel := Button.new()
+	btn_cancel.text = "✕ Отмена"
+	btn_cancel.custom_minimum_size = Vector2(130, 46)
+	btn_cancel.add_theme_font_size_override("font_size", 15)
+	btn_cancel.pressed.connect(func(): overlay.queue_free())
+	btn_row.add_child(btn_cancel)
+
+func _execute_upgrade_to_max(chosen_relics: Array[Dictionary], gathered_exp: int) -> void:
+	if _upgrade_target_relic.is_empty() or chosen_relics.is_empty():
+		return
+
+	# Снимок состояния до прокачки
+	var old_lvl: int = int(_upgrade_target_relic.get("level", 0))
+	var old_main: Dictionary = (_upgrade_target_relic.get("main_stat", {}) as Dictionary).duplicate(true)
+	var old_subs: Array = []
+	for s in _upgrade_target_relic.get("substats", []):
+		old_subs.append((s as Dictionary).duplicate(true))
+
+	var count_used := chosen_relics.size()
+
+	# Удаляем разобранные 3★ реликвии из инвентаря
+	for r in chosen_relics:
+		var r_uid: String = String(r.get("uid", ""))
+		TeamConfig.remove_relic(r_uid)
+
+	# Вливаем опыт в выбранную реликвию
+	var res := RelicSystem.add_exp(_upgrade_target_relic, gathered_exp)
+	var refunded_shards: int = int(res.get("shards_refunded", 0))
+	if refunded_shards > 0:
+		TeamConfig.add_relic_shards(refunded_shards)
+
+	_upgrade_did_modify = true
+	TeamConfig.save_game(false)
+
+	_upgrade_selected_fodder_uids.clear()
+	_upgrade_selected_shards_count = 0
+	_refresh_upgrade_dialog_ui(true, true)
+	_inv_relics_dirty = true
+
+	var new_lvl: int = int(_upgrade_target_relic.get("level", 0))
+	var new_main: Dictionary = (_upgrade_target_relic.get("main_stat", {}) as Dictionary).duplicate(true)
+	var new_subs: Array = _upgrade_target_relic.get("substats", [])
+
+	notification_label.text = "✓ Разобрано и влито %d шт. 3★ реликвий! Уровень: +%d." % [count_used, new_lvl]
+
+	_show_relic_upgrade_success_modal(
+		_upgrade_target_relic,
+		old_lvl,
+		new_lvl,
+		old_main,
+		new_main,
+		old_subs,
+		new_subs,
+		refunded_shards
+	)
 
 # Обновление отображения слотов экипировки персонажа: 3/4 слева (2x2 пещеры + разделитель + 2 планарных) и 1/4 справа (описание сетов)
 func _update_equipped_relics_ui(char_id: String) -> void:
@@ -8265,6 +14286,9 @@ func _update_equipped_relics_ui(char_id: String) -> void:
 			char_active_sets_label.text = "Активные бонусы комплектов: Нет\n\n💡 Экипируйте 2 или 4 реликвии одного комплекта для активации бонуса."
 		else:
 			char_active_sets_label.text = "Активные бонусы комплектов:\n\n" + "\n\n".join(active_sets)
+
+	_refresh_char_stats_tab(char_id)
+
 
 func _create_equipped_slot_tile(char_id: String, slot_name: String, equipped: Dictionary, lvl_progress: int) -> PanelContainer:
 	var tile := PanelContainer.new()
@@ -8399,7 +14423,12 @@ func _create_equipped_slot_tile(char_id: String, slot_name: String, equipped: Di
 			if s is Dictionary:
 				var st := String(s.get("type", ""))
 				var sv := float(s.get("value", 0.0))
-				sub_strs.append("%s %s" % [RelicSystem.format_stat_name(st), RelicSystem.format_stat_value(st, sv)])
+				var r_cnt: int = int(s.get("rolls", 1))
+				var p_cnt: int = maxi(0, r_cnt - 1)
+				if p_cnt > 0:
+					sub_strs.append("%s %s (+%d)" % [RelicSystem.format_stat_name(st), RelicSystem.format_stat_value(st, sv), p_cnt])
+				else:
+					sub_strs.append("%s %s" % [RelicSystem.format_stat_name(st), RelicSystem.format_stat_value(st, sv)])
 		var subs_lbl := Label.new()
 		subs_lbl.text = "• " + (", ".join(sub_strs) if not sub_strs.is_empty() else "Сабстаты отсутствуют")
 		subs_lbl.add_theme_font_size_override("font_size", 10)
@@ -8419,15 +14448,18 @@ func _create_equipped_slot_tile(char_id: String, slot_name: String, equipped: Di
 		btn_up.pressed.connect(_show_relic_upgrade_modal.bind(r))
 		btn_row.add_child(btn_up)
 
-		if slot_name == "head":
-			tut_slot_btn_upgrade_head = btn_up
-
 		var btn_ch := Button.new()
 		btn_ch.text = "🔄"
 		btn_ch.custom_minimum_size = Vector2(30, 28)
 		btn_ch.add_theme_font_size_override("font_size", 11)
 		btn_ch.pressed.connect(_show_slot_relic_picker_modal.bind(char_id, slot_name))
 		btn_row.add_child(btn_ch)
+
+		if slot_name == "head":
+			tut_slot_btn_upgrade_head = btn_up
+			tut_slot_btn_head = btn_ch
+		elif slot_name == "hands":
+			tut_slot_btn_hands = btn_ch
 
 		var btn_un := Button.new()
 		btn_un.text = "❌"
@@ -8478,8 +14510,121 @@ func _show_slot_relic_picker_modal(char_id: String, slot: String) -> void:
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	vbox.add_child(title)
 
+	# Строка 1: Фильтр по сетам и основной характеристике
+	var filter_bar_1 := HBoxContainer.new()
+	filter_bar_1.alignment = BoxContainer.ALIGNMENT_CENTER
+	filter_bar_1.add_theme_constant_override("separation", 12)
+	vbox.add_child(filter_bar_1)
+
+	var filter_lbl := Label.new()
+	filter_lbl.text = "Сет:"
+	filter_lbl.add_theme_font_size_override("font_size", 14)
+	filter_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
+	filter_bar_1.add_child(filter_lbl)
+
+	var opt_set_filter := OptionButton.new()
+	opt_set_filter.name = "OptSetFilter"
+	opt_set_filter.custom_minimum_size = Vector2(250, 36)
+	opt_set_filter.add_theme_font_size_override("font_size", 13)
+	opt_set_filter.add_item("✦ Все сеты", 0)
+	opt_set_filter.set_item_metadata(0, "")
+	filter_bar_1.add_child(opt_set_filter)
+
+	# Собираем сеты, которые есть в инвентаре для этого слота
+	var available_sets: Array[String] = []
+	for r in TeamConfig.relic_inventory:
+		if r.get("slot", "") == slot:
+			var s_id: String = String(r.get("set_id", ""))
+			if not s_id.is_empty() and not available_sets.has(s_id):
+				available_sets.append(s_id)
+	available_sets.sort()
+
+	var s_idx := 1
+	for s_id in available_sets:
+		var s_name: String = RelicSystem.get_set_name(s_id)
+		opt_set_filter.add_item(s_name, s_idx)
+		opt_set_filter.set_item_metadata(s_idx, s_id)
+		s_idx += 1
+
+	var filter_main_lbl := Label.new()
+	filter_main_lbl.text = "Основной стат:"
+	filter_main_lbl.add_theme_font_size_override("font_size", 14)
+	filter_main_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
+	filter_bar_1.add_child(filter_main_lbl)
+
+	var opt_main_filter := OptionButton.new()
+	opt_main_filter.name = "OptMainFilter"
+	opt_main_filter.custom_minimum_size = Vector2(200, 36)
+	opt_main_filter.add_theme_font_size_override("font_size", 13)
+	opt_main_filter.add_item("✦ Все осн. статы", 0)
+	opt_main_filter.set_item_metadata(0, "")
+	var allowed_mains: Array = RelicSystem.MAIN_STATS_BY_SLOT.get(slot, [])
+	var m_idx := 1
+	for m_id in allowed_mains:
+		opt_main_filter.add_item(RelicSystem.format_stat_name(String(m_id)), m_idx)
+		opt_main_filter.set_item_metadata(m_idx, String(m_id))
+		m_idx += 1
+	filter_bar_1.add_child(opt_main_filter)
+
+	# Строка 2: Доп. статы, Не менее 1/2х, Сброс
+	var filter_bar_2 := HBoxContainer.new()
+	filter_bar_2.alignment = BoxContainer.ALIGNMENT_CENTER
+	filter_bar_2.add_theme_constant_override("separation", 12)
+	vbox.add_child(filter_bar_2)
+
+	var filter_sub_lbl := Label.new()
+	filter_sub_lbl.text = "Доп. статы:"
+	filter_sub_lbl.add_theme_font_size_override("font_size", 14)
+	filter_sub_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
+	filter_bar_2.add_child(filter_sub_lbl)
+
+	var picker_selected_subs: Array[String] = []
+
+	var btn_sub_filter := Button.new()
+	btn_sub_filter.text = "⚙ Выбрать доп. статы (0) ▾"
+	btn_sub_filter.custom_minimum_size = Vector2(220, 34)
+	btn_sub_filter.add_theme_font_size_override("font_size", 13)
+	filter_bar_2.add_child(btn_sub_filter)
+
+	var opt_match_mode := OptionButton.new()
+	opt_match_mode.custom_minimum_size = Vector2(180, 34)
+	opt_match_mode.add_item("Не менее 1 совпадения", 0)
+	opt_match_mode.set_item_metadata(0, 1)
+	opt_match_mode.add_item("Не менее 2х совпадений", 1)
+	opt_match_mode.set_item_metadata(1, 2)
+	filter_bar_2.add_child(opt_match_mode)
+
+	var btn_reset_filter := Button.new()
+	btn_reset_filter.text = "✕ Сброс"
+	btn_reset_filter.custom_minimum_size = Vector2(100, 34)
+	btn_reset_filter.add_theme_font_size_override("font_size", 13)
+	filter_bar_2.add_child(btn_reset_filter)
+
+	if TeamConfig.dev_mode:
+		var btn_dev_create_relic := Button.new()
+		btn_dev_create_relic.name = "BtnDevCreateRelic"
+		btn_dev_create_relic.text = "🛠 Создать реликвию"
+		btn_dev_create_relic.custom_minimum_size = Vector2(190, 34)
+		btn_dev_create_relic.add_theme_font_size_override("font_size", 13)
+		var dcr_sb := StyleBoxFlat.new()
+		dcr_sb.bg_color = Color(0.28, 0.18, 0.05, 0.95)
+		dcr_sb.border_color = Color(1.0, 0.82, 0.28, 1.0)
+		dcr_sb.set_border_width_all(2)
+		dcr_sb.set_corner_radius_all(8)
+		btn_dev_create_relic.add_theme_stylebox_override("normal", dcr_sb)
+		btn_dev_create_relic.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45))
+		btn_dev_create_relic.pressed.connect(func():
+			DevModeUI.show_create_relic_dialog(self, char_id, slot, func(_new_r: Dictionary):
+				if is_instance_valid(overlay):
+					overlay.queue_free()
+				_update_equipped_relics_ui(char_id)
+				notification_label.text = "🛠 Кастомная реликвия 5★ Ур.15 создана и надета!"
+			)
+		)
+		filter_bar_2.add_child(btn_dev_create_relic)
+
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(800, 420)
+	scroll.custom_minimum_size = Vector2(800, 360)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_child(scroll)
 
@@ -8489,8 +14634,6 @@ func _show_slot_relic_picker_modal(char_id: String, slot: String) -> void:
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
 
-	var count := 0
-	var first_card: Control = null
 	var select_cb := func(picked_r: Dictionary):
 		TeamConfig.equip_relic(char_id, slot, picked_r.get("uid", ""))
 		TeamConfig.save_game()
@@ -8501,30 +14644,88 @@ func _show_slot_relic_picker_modal(char_id: String, slot: String) -> void:
 		elif is_menu_tutorial and menu_tut_step == 5 and slot == "hands":
 			_run_menu_tut_step(6)
 
-	for r in TeamConfig.relic_inventory:
-		if r.get("slot", "") == slot:
-			if is_menu_tutorial and (menu_tut_step == 4 or menu_tut_step == 5) and r.get("set_id", "") != "chaos":
-				continue
-			var card := _create_relic_card_widget(r, false, select_cb)
-			grid.add_child(card)
-			if first_card == null:
-				first_card = card
-			count += 1
+	var populate_grid := func():
+		for child in grid.get_children():
+			child.queue_free()
 
-	if is_menu_tutorial and (menu_tut_step == 4 or menu_tut_step == 5) and first_card:
-		var sel_btn: Button = first_card.find_child("Button", true, false)
-		if sel_btn:
-			_show_menu_pointer_for_control(sel_btn, "down")
-		else:
-			_show_menu_pointer_for_control(first_card, "down")
+		var count := 0
+		var first_card: Control = null
+		var filter_set: String = String(opt_set_filter.get_item_metadata(opt_set_filter.selected)) if opt_set_filter.selected >= 0 else ""
+		var filter_main: String = String(opt_main_filter.get_item_metadata(opt_main_filter.selected)) if opt_main_filter.selected >= 0 else ""
+		var min_matches: int = int(opt_match_mode.get_item_metadata(opt_match_mode.selected)) if opt_match_mode.selected >= 0 else 1
 
-	if count == 0:
-		var empty_lbl := Label.new()
-		empty_lbl.text = "В инвентаре нет реликвий для слота «%s».\nДобудьте их в меню «Добыча реликвий»!" % RelicSystem.get_slot_name(slot)
-		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		empty_lbl.add_theme_font_size_override("font_size", 16)
-		empty_lbl.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
-		grid.add_child(empty_lbl)
+		for r in TeamConfig.relic_inventory:
+			if r.get("slot", "") == slot:
+				if is_menu_tutorial and (menu_tut_step == 4 or menu_tut_step == 5) and r.get("set_id", "") != "chaos":
+					continue
+				if not filter_set.is_empty() and r.get("set_id", "") != filter_set:
+					continue
+				if not filter_main.is_empty():
+					var m_dict: Dictionary = r.get("main_stat", {})
+					if String(m_dict.get("type", "")) != filter_main:
+						continue
+				if not picker_selected_subs.is_empty():
+					var m_count := 0
+					var s_list: Array = r.get("substats", [])
+					for s in s_list:
+						if String(s.get("type", "")) in picker_selected_subs:
+							m_count += 1
+					if m_count < min_matches:
+						continue
+
+				var card := _create_relic_card_widget(r, false, select_cb)
+				grid.add_child(card)
+				if first_card == null:
+					first_card = card
+				count += 1
+
+		if is_menu_tutorial and (menu_tut_step == 4 or menu_tut_step == 5) and first_card:
+			var sel_btn: Button = first_card.find_child("Button", true, false)
+			if sel_btn:
+				_show_menu_pointer_for_control(sel_btn, "down")
+			else:
+				_show_menu_pointer_for_control(first_card, "down")
+
+		if count == 0:
+			var empty_lbl := Label.new()
+			if filter_set.is_empty() and filter_main.is_empty() and picker_selected_subs.is_empty():
+				empty_lbl.text = "В инвентаре нет реликвий для слота «%s».\nДобудьте их в меню «Добыча реликвий»!" % RelicSystem.get_slot_name(slot)
+			else:
+				empty_lbl.text = "Нет реликвий, соответствующих выбранным фильтрам."
+			empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			empty_lbl.add_theme_font_size_override("font_size", 16)
+			empty_lbl.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
+			grid.add_child(empty_lbl)
+
+	opt_set_filter.item_selected.connect(func(_idx: int):
+		populate_grid.call()
+	)
+	opt_main_filter.item_selected.connect(func(_idx: int):
+		populate_grid.call()
+	)
+	opt_match_mode.item_selected.connect(func(_idx: int):
+		populate_grid.call()
+	)
+
+	btn_sub_filter.pressed.connect(func():
+		_open_substats_filter_modal(picker_selected_subs, func(new_subs: Array[String]):
+			picker_selected_subs.clear()
+			picker_selected_subs.append_array(new_subs)
+			btn_sub_filter.text = "⚙ Выбрать доп. статы (%d) ▾" % new_subs.size()
+			populate_grid.call()
+		)
+	)
+
+	btn_reset_filter.pressed.connect(func():
+		opt_set_filter.selected = 0
+		opt_main_filter.selected = 0
+		opt_match_mode.selected = 0
+		picker_selected_subs.clear()
+		btn_sub_filter.text = "⚙ Выбрать доп. статы (0) ▾"
+		populate_grid.call()
+	)
+
+	populate_grid.call()
 
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -8747,7 +14948,7 @@ func _show_settings_dialog() -> void:
 	overlay.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(520, 310)
+	panel.custom_minimum_size = Vector2(560, 460)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.10, 0.12, 0.18, 0.98)
@@ -8812,9 +15013,26 @@ func _show_settings_dialog() -> void:
 	)
 	vol_vbox.add_child(slider)
 
+	# Переключатель звука получения урона
+	var sfx_row := HBoxContainer.new()
+	sfx_row.add_theme_constant_override("separation", 10)
+	vol_vbox.add_child(sfx_row)
+
+	var sfx_damage_check := CheckButton.new()
+	sfx_damage_check.name = "SfxDamageCheck"
+	sfx_damage_check.text = "Звуковые эффекты получения урона (SFX)"
+	sfx_damage_check.button_pressed = TeamConfig.damage_sfx_enabled
+	sfx_damage_check.add_theme_font_size_override("font_size", 14)
+	sfx_damage_check.add_theme_color_override("font_color", Color(0.90, 0.94, 1.0))
+	sfx_damage_check.toggled.connect(func(pressed: bool):
+		TeamConfig.damage_sfx_enabled = pressed
+		TeamConfig.save_game(false)
+	)
+	sfx_row.add_child(sfx_damage_check)
+
 	# Версия
 	var version_lbl := Label.new()
-	version_lbl.text = "Версия игры: v%s" % (PatchManager.CURRENT_VERSION if has_node("/root/PatchManager") else "1.7.2")
+	version_lbl.text = "Версия игры: v%s" % (PatchManager.CURRENT_VERSION if has_node("/root/PatchManager") else "1.8.0")
 	version_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version_lbl.add_theme_font_size_override("font_size", 13)
 	version_lbl.add_theme_color_override("font_color", Color(0.55, 0.65, 0.80))
@@ -8831,6 +15049,27 @@ func _show_settings_dialog() -> void:
 	csb.set_border_width_all(1)
 	csb.set_corner_radius_all(10)
 	btn_close.add_theme_stylebox_override("normal", csb)
+	var sep_exp := HSeparator.new()
+	vbox.add_child(sep_exp)
+
+	var exp_chk := CheckButton.new()
+	exp_chk.text = "✨ Экспериментальный дизайн боя"
+	exp_chk.button_pressed = TeamConfig.experimental_battle_ui
+	exp_chk.add_theme_font_size_override("font_size", 15)
+	exp_chk.add_theme_color_override("font_color", Color(0.95, 0.85, 0.45))
+	exp_chk.toggled.connect(func(on: bool):
+		TeamConfig.experimental_battle_ui = on
+		TeamConfig.save_game(false)
+	)
+	vbox.add_child(exp_chk)
+
+	var exp_hint := Label.new()
+	exp_hint.text = "Обсидиановый HUD и максимально опущенная панель умений. По умолчанию выключено."
+	exp_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	exp_hint.add_theme_font_size_override("font_size", 12)
+	exp_hint.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+	vbox.add_child(exp_hint)
+
 	btn_close.pressed.connect(func():
 		canvas_layer.queue_free()
 	)
@@ -8930,9 +15169,34 @@ func _show_promo_code_dialog() -> void:
 		if is_instance_valid(btn_redeem):
 			btn_redeem.disabled = false
 		if is_instance_valid(result_lbl):
-			result_lbl.text = "🎉 Успешно! Получено: %s" % JSON.stringify(rewards)
+			if rewards.has("dev_mode"):
+				result_lbl.text = "🛠 Режим разработчика активирован! Все баннеры, Админ-скип, Конструктор реликвий и награды событий доступны."
+			elif rewards.has("set_level"):
+				result_lbl.text = "🎉 Успешно! Уровень освоения повышен до %d!" % int(rewards["set_level"])
+			else:
+				result_lbl.text = "🎉 Успешно! Получено: %s" % JSON.stringify(rewards)
 			result_lbl.add_theme_color_override("font_color", Color(0.4, 1.0, 0.5))
 		_update_coins_display()
+		if rewards.has("dev_mode"):
+			current_rotation_banners.clear()
+			_build_levels_screen()
+			_refresh_events_badge()
+			_refresh_training_badge()
+			if btn_dev_hub_currency and is_instance_valid(btn_dev_hub_currency):
+				btn_dev_hub_currency.visible = true
+			if btn_dev_shop_currency and is_instance_valid(btn_dev_shop_currency):
+				btn_dev_shop_currency.visible = true
+			if gacha_screen and gacha_screen.visible:
+				_refresh_gacha_ui()
+		if rewards.has("set_level"):
+			is_menu_tutorial = false
+			menu_tut_step = 0
+			if menu_guide_overlay and is_instance_valid(menu_guide_overlay):
+				menu_guide_overlay.queue_free()
+				menu_guide_overlay = null
+			_lock_hub_buttons(false)
+			_build_levels_screen()
+			_show_screen("hub")
 
 	on_failed = func(c: String, reason: String):
 		cleanup_promo_signals.call()
@@ -9277,7 +15541,7 @@ func _show_registration_dialog(is_linking_initial: bool) -> void:
 
 func _create_hub_memory_hall_card(parent: Control) -> Button:
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(230, 126)
+	btn.custom_minimum_size = Vector2(376, 54)
 	btn.text = "ЗАЛ ВОСПОМИНАНИЙ"
 	btn.add_theme_font_size_override("font_size", 1)
 	btn.add_theme_color_override("font_color", Color(0, 0, 0, 0))
@@ -9322,39 +15586,56 @@ func _create_hub_memory_hall_card(parent: Control) -> Button:
 	sb_disabled.set_corner_radius_all(14)
 	btn.add_theme_stylebox_override("disabled", sb_disabled)
 
-	var content := VBoxContainer.new()
+	ObsidianAtlasTheme.style_editorial_row(btn, ObsidianAtlasTheme.VIOLET, 0.06)
+
+	var content := MarginContainer.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 3)
+	content.add_theme_constant_override("margin_left", 16)
+	content.add_theme_constant_override("margin_right", 16)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(content)
 	btn.set_meta("card_content_node", content)
 
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 12)
+	hb.alignment = BoxContainer.ALIGNMENT_BEGIN
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(hb)
+
 	var icon_lbl := Label.new()
 	icon_lbl.text = "🏛"
+	icon_lbl.custom_minimum_size = Vector2(28, 0)
 	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	icon_lbl.add_theme_font_size_override("font_size", 28)
+	icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	icon_lbl.add_theme_font_size_override("font_size", 19)
 	icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(icon_lbl)
+	hb.add_child(icon_lbl)
 	btn.set_meta("card_icon_lbl", icon_lbl)
+
+	var tvb := VBoxContainer.new()
+	tvb.alignment = BoxContainer.ALIGNMENT_CENTER
+	tvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tvb.add_theme_constant_override("separation", 0)
+	tvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(tvb)
 
 	var title_lbl := Label.new()
 	title_lbl.text = "ЗАЛ ВОСПОМИНАНИЙ"
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 16)
+	title_lbl.add_theme_font_override("font", ObsidianAtlasTheme.get_font(true))
+	title_lbl.add_theme_font_size_override("font_size", 14)
 	title_lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 1.0))
 	title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(title_lbl)
+	tvb.add_child(title_lbl)
 	btn.set_meta("card_title_lbl", title_lbl)
 
 	var sub_lbl := Label.new()
 	var stars: int = TeamConfig.get_memory_hall_total_stars()
 	sub_lbl.text = "Сезон 1 • ⭐ %d/12" % stars
-	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_size_override("font_size", 11)
+	sub_lbl.add_theme_font_override("font", ObsidianAtlasTheme.get_font(false))
+	sub_lbl.add_theme_font_size_override("font_size", 10)
 	sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.65, 0.90))
 	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(sub_lbl)
+	tvb.add_child(sub_lbl)
 	btn.set_meta("card_sub_lbl", sub_lbl)
 
 	parent.add_child(btn)
@@ -9364,16 +15645,28 @@ func _create_hub_memory_hall_card(parent: Control) -> Button:
 func _refresh_memory_hall_card() -> void:
 	if not btn_menu_memory_hall or not is_instance_valid(btn_menu_memory_hall):
 		return
+	var title_lbl: Label = btn_menu_memory_hall.get_meta("card_title_lbl", null)
 	var sub_lbl: Label = btn_menu_memory_hall.get_meta("card_sub_lbl", null)
-	if sub_lbl:
-		var stars: int = TeamConfig.get_memory_hall_total_stars()
-		if TeamConfig.is_memory_hall_completed():
-			sub_lbl.text = "Сезон пройден! • ⭐ %d/12" % stars
-			sub_lbl.add_theme_color_override("font_color", Color(0.6, 0.95, 0.7))
-		else:
-			sub_lbl.text = "Сезон 1 • ⭐ %d/12" % stars
+	if not TeamConfig.is_memory_hall_unlocked():
+		_set_hub_card_disabled(btn_menu_memory_hall, true)
+		btn_menu_memory_hall.text = "🔒 Зал воспоминаний (с 15 ур.)"
+		if title_lbl: title_lbl.text = "ЗАЛ ВОСПОМИНАНИЙ"
+		if sub_lbl:
+			sub_lbl.text = "Откроется с 15 уровня"
+			sub_lbl.add_theme_color_override("font_color", Color(0.85, 0.45, 0.45))
+	else:
+		_set_hub_card_disabled(btn_menu_memory_hall, false)
+		if title_lbl:
+			title_lbl.text = "ИСПЫТАНИЯ"
+		if sub_lbl:
+			var mh_stars: int = TeamConfig.get_memory_hall_total_stars()
+			var pf_stars: int = TeamConfig.get_pure_fiction_total_stars()
+			if TeamConfig.is_pure_fiction_unlocked():
+				sub_lbl.text = "Зал & Вымысел • ⭐ %d/24" % (mh_stars + pf_stars)
+			else:
+				sub_lbl.text = "Зал воспоминаний • ⭐ %d/12" % mh_stars
 			sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.65, 0.90))
-	_setup_memory_hall_shimmer(btn_menu_memory_hall)
+		_setup_memory_hall_shimmer(btn_menu_memory_hall)
 
 func _setup_memory_hall_shimmer(btn: Button) -> void:
 	if not btn or not is_instance_valid(btn):
@@ -9402,26 +15695,58 @@ func _build_memory_hall_screen() -> void:
 
 	memory_hall_screen = VBoxContainer.new()
 	memory_hall_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	memory_hall_screen.add_theme_constant_override("separation", 12)
+	memory_hall_screen.add_theme_constant_override("separation", 10)
 	memory_hall_screen.visible = false
 	add_child(memory_hall_screen)
 
 	var top_spacer := Control.new()
-	top_spacer.custom_minimum_size = Vector2(0, 10)
+	top_spacer.custom_minimum_size = Vector2(0, 6)
 	memory_hall_screen.add_child(top_spacer)
+
+	# Переключатель режимов испытаний: Зал воспоминаний / Чистый вымысел
+	var tabs_hbox := HBoxContainer.new()
+	tabs_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs_hbox.add_theme_constant_override("separation", 20)
+	memory_hall_screen.add_child(tabs_hbox)
+
+	mh_tab_btn = Button.new()
+	mh_tab_btn.text = "🏛 Зал воспоминаний"
+	mh_tab_btn.custom_minimum_size = Vector2(250, 42)
+	mh_tab_btn.add_theme_font_size_override("font_size", 16)
+	mh_tab_btn.pressed.connect(func():
+		_challenge_active_tab = "memory_hall"
+		_refresh_memory_hall_screen()
+	)
+	tabs_hbox.add_child(mh_tab_btn)
+
+	pf_tab_btn = Button.new()
+	pf_tab_btn.text = "📖 Чистый вымысел"
+	pf_tab_btn.custom_minimum_size = Vector2(250, 42)
+	pf_tab_btn.add_theme_font_size_override("font_size", 16)
+	pf_tab_btn.pressed.connect(func():
+		_challenge_active_tab = "pure_fiction"
+		_refresh_memory_hall_screen()
+	)
+	tabs_hbox.add_child(pf_tab_btn)
+
+	# --- КОНТЕНТ: ЗАЛ ВОСПОМИНАНИЙ ---
+	mh_content_vbox = VBoxContainer.new()
+	mh_content_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mh_content_vbox.add_theme_constant_override("separation", 10)
+	memory_hall_screen.add_child(mh_content_vbox)
 
 	var header := Label.new()
 	header.text = "🏛 ЗАЛ ВОСПОМИНАНИЙ"
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 28)
+	header.add_theme_font_size_override("font_size", 26)
 	header.add_theme_color_override("font_color", Color(0.92, 0.85, 1.0))
-	memory_hall_screen.add_child(header)
+	mh_content_vbox.add_child(header)
 
 	memory_hall_status_label = Label.new()
 	memory_hall_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	memory_hall_status_label.add_theme_font_size_override("font_size", 15)
+	memory_hall_status_label.add_theme_font_size_override("font_size", 14)
 	memory_hall_status_label.add_theme_color_override("font_color", Color(0.80, 0.70, 0.95))
-	memory_hall_screen.add_child(memory_hall_status_label)
+	mh_content_vbox.add_child(memory_hall_status_label)
 
 	var turb_panel := PanelContainer.new()
 	turb_panel.custom_minimum_size = Vector2(900, 52)
@@ -9433,13 +15758,13 @@ func _build_memory_hall_screen() -> void:
 	turb_sb.set_corner_radius_all(10)
 	turb_sb.set_content_margin_all(8)
 	turb_panel.add_theme_stylebox_override("panel", turb_sb)
-	memory_hall_screen.add_child(turb_panel)
+	mh_content_vbox.add_child(turb_panel)
 
 	var turb_lbl := RichTextLabel.new()
 	turb_lbl.bbcode_enabled = true
 	turb_lbl.fit_content = true
 	turb_lbl.scroll_active = false
-	turb_lbl.text = "[center]🌪 [b][color=#e0aaff]Турбулентность: «Командная работа»[/color][/b] — Урон союзников фракции «Небожители» [color=#60ff90]+30%[/color]  |  Скорость союзников «Рассвет Хаоса» [color=#60d0ff]+20%[/color][/center]"
+	turb_lbl.text = "[center]🌪 [b][color=#e0aaff]Турбулентность: «Турбулентность Памяти»[/color][/b] — Призыв Духа Памяти даёт [color=#60ff90]+3 заряда[/color], пробитие уязвимости [color=#60ff90]+1 заряд[/color]. В начале каждого цикла наносит урон [color=#ffe066]Отскоком[/color] (1% макс. ХП всех врагов за заряд)[/center]"
 	turb_panel.add_child(turb_lbl)
 
 	var rewards_panel := PanelContainer.new()
@@ -9452,7 +15777,7 @@ func _build_memory_hall_screen() -> void:
 	rew_sb.set_corner_radius_all(10)
 	rew_sb.set_content_margin_all(10)
 	rewards_panel.add_theme_stylebox_override("panel", rew_sb)
-	memory_hall_screen.add_child(rewards_panel)
+	mh_content_vbox.add_child(rewards_panel)
 
 	var rew_vbox := VBoxContainer.new()
 	rew_vbox.add_theme_constant_override("separation", 6)
@@ -9483,7 +15808,7 @@ func _build_memory_hall_screen() -> void:
 	var scroll_cards := ScrollContainer.new()
 	scroll_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll_cards.custom_minimum_size = Vector2(0, 300)
-	memory_hall_screen.add_child(scroll_cards)
+	mh_content_vbox.add_child(scroll_cards)
 
 	var center_cards := CenterContainer.new()
 	center_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -9495,6 +15820,99 @@ func _build_memory_hall_screen() -> void:
 	memory_hall_cards_container.add_theme_constant_override("v_separation", 14)
 	center_cards.add_child(memory_hall_cards_container)
 
+	# --- КОНТЕНТ: ЧИСТЫЙ ВЫМЫСЕЛ ---
+	pf_content_vbox = VBoxContainer.new()
+	pf_content_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pf_content_vbox.add_theme_constant_override("separation", 10)
+	pf_content_vbox.visible = false
+	memory_hall_screen.add_child(pf_content_vbox)
+
+	var pf_header := Label.new()
+	pf_header.text = "📖 ЧИСТЫЙ ВЫМЫСЕЛ"
+	pf_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pf_header.add_theme_font_size_override("font_size", 26)
+	pf_header.add_theme_color_override("font_color", Color(1.0, 0.90, 0.50))
+	pf_content_vbox.add_child(pf_header)
+
+	pf_status_label = Label.new()
+	pf_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pf_status_label.add_theme_font_size_override("font_size", 14)
+	pf_status_label.add_theme_color_override("font_color", Color(0.90, 0.80, 0.60))
+	pf_content_vbox.add_child(pf_status_label)
+
+	var whim_panel := PanelContainer.new()
+	whim_panel.custom_minimum_size = Vector2(920, 54)
+	whim_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var whim_sb := StyleBoxFlat.new()
+	whim_sb.bg_color = Color(0.14, 0.11, 0.08, 0.92)
+	whim_sb.border_color = Color(0.95, 0.75, 0.35, 0.85)
+	whim_sb.set_border_width_all(2)
+	whim_sb.set_corner_radius_all(10)
+	whim_sb.set_content_margin_all(8)
+	whim_panel.add_theme_stylebox_override("panel", whim_sb)
+	pf_content_vbox.add_child(whim_panel)
+
+	var whim_lbl := RichTextLabel.new()
+	whim_lbl.bbcode_enabled = true
+	whim_lbl.fit_content = true
+	whim_lbl.scroll_active = false
+	whim_lbl.text = "[center]📜 [b][color=#ffdd77]Нелепость: «Боевой дух»[/color][/b] — Атака навыков союзников (Навык Q и Навык E) накапливает 5 ед. Боевого духа за каждого поражённого противника. За победу над любым врагом также даётся 5 ед. Боевого духа. Мощный прилив наносит фикс. урон. При 100 ед. активируется [color=#60ff90]Всплеск[/color]: продвижение действий [color=#60d0ff]+100%[/color], враги получают [color=#ff7080]+50%[/color] урона, а атака поражает цель и соседних врагов![/center]"
+	whim_panel.add_child(whim_lbl)
+
+	var pf_rewards_panel := PanelContainer.new()
+	pf_rewards_panel.custom_minimum_size = Vector2(920, 64)
+	pf_rewards_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pf_rew_sb := StyleBoxFlat.new()
+	pf_rew_sb.bg_color = Color(0.09, 0.09, 0.12, 0.88)
+	pf_rew_sb.border_color = Color(0.60, 0.50, 0.30, 0.65)
+	pf_rew_sb.set_border_width_all(1)
+	pf_rew_sb.set_corner_radius_all(10)
+	pf_rew_sb.set_content_margin_all(10)
+	pf_rewards_panel.add_theme_stylebox_override("panel", pf_rew_sb)
+	pf_content_vbox.add_child(pf_rewards_panel)
+
+	var pf_rew_vbox := VBoxContainer.new()
+	pf_rew_vbox.add_theme_constant_override("separation", 6)
+	pf_rewards_panel.add_child(pf_rew_vbox)
+
+	var pf_rew_top_hbox := HBoxContainer.new()
+	pf_rew_top_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	pf_rew_top_hbox.add_theme_constant_override("separation", 20)
+	pf_rew_vbox.add_child(pf_rew_top_hbox)
+
+	pf_stars_label = Label.new()
+	pf_stars_label.add_theme_font_size_override("font_size", 16)
+	pf_stars_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.4))
+	pf_rew_top_hbox.add_child(pf_stars_label)
+
+	var btn_claim_pf := Button.new()
+	btn_claim_pf.name = "BtnClaimPfRewards"
+	btn_claim_pf.text = "🎁 Забрать награды"
+	btn_claim_pf.custom_minimum_size = Vector2(170, 32)
+	btn_claim_pf.pressed.connect(_on_pure_fiction_claim_all_rewards_pressed)
+	pf_rew_top_hbox.add_child(btn_claim_pf)
+
+	pf_rewards_container = HBoxContainer.new()
+	pf_rewards_container.alignment = BoxContainer.ALIGNMENT_CENTER
+	pf_rewards_container.add_theme_constant_override("separation", 14)
+	pf_rew_vbox.add_child(pf_rewards_container)
+
+	var scroll_pf_cards := ScrollContainer.new()
+	scroll_pf_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_pf_cards.custom_minimum_size = Vector2(0, 300)
+	pf_content_vbox.add_child(scroll_pf_cards)
+
+	var center_pf_cards := CenterContainer.new()
+	center_pf_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_pf_cards.add_child(center_pf_cards)
+
+	pf_cards_container = GridContainer.new()
+	pf_cards_container.columns = 4
+	pf_cards_container.add_theme_constant_override("h_separation", 18)
+	pf_cards_container.add_theme_constant_override("v_separation", 14)
+	center_pf_cards.add_child(pf_cards_container)
+
+	# --- НИЖНЯЯ ПАНЕЛЬ С КНОПКОЙ НАЗАД ---
 	var bottom_bar := HBoxContainer.new()
 	bottom_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom_bar.custom_minimum_size = Vector2(0, 50)
@@ -9507,12 +15925,40 @@ func _build_memory_hall_screen() -> void:
 	bottom_bar.add_child(btn_back)
 
 func _refresh_memory_hall_screen() -> void:
+	ObsidianAtlasTheme.style_tab_button(mh_tab_btn, _challenge_active_tab == "memory_hall", ObsidianAtlasTheme.VIOLET)
+	ObsidianAtlasTheme.style_tab_button(pf_tab_btn, _challenge_active_tab == "pure_fiction", ObsidianAtlasTheme.GOLD)
+	call_deferred("_obsidian_polish_node", memory_hall_screen)
 	if not memory_hall_screen or not is_instance_valid(memory_hall_screen):
 		return
 
+	if mh_tab_btn and pf_tab_btn:
+		if _challenge_active_tab == "memory_hall":
+			mh_tab_btn.text = "▶ 🏛 Зал воспоминаний"
+			mh_tab_btn.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+			pf_tab_btn.text = "▷ 📖 Чистый вымысел"
+			pf_tab_btn.add_theme_color_override("font_color", Color(0.7, 0.7, 0.8))
+			if mh_content_vbox: mh_content_vbox.show()
+			if pf_content_vbox: pf_content_vbox.hide()
+			_refresh_memory_hall_subscreen()
+		else:
+			mh_tab_btn.text = "▷ 🏛 Зал воспоминаний"
+			mh_tab_btn.add_theme_color_override("font_color", Color(0.7, 0.7, 0.8))
+			pf_tab_btn.text = "▶ 📖 Чистый вымысел"
+			pf_tab_btn.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+			if mh_content_vbox: mh_content_vbox.hide()
+			if pf_content_vbox: pf_content_vbox.show()
+			_refresh_pure_fiction_subscreen()
+
+func _refresh_memory_hall_subscreen() -> void:
+	if not mh_content_vbox or not is_instance_valid(mh_content_vbox):
+		return
+
 	var is_active := MemoryHallManager.is_season_active()
-	if is_active:
-		memory_hall_status_label.text = "Сезон 1: Испытание Безмолвия  |  До завершения: %s (МСК / GMT+3)" % MemoryHallManager.get_season_time_remaining_str()
+	if not TeamConfig.is_memory_hall_unlocked():
+		memory_hall_status_label.text = "🔒 Режим «Зал воспоминаний» откроется на 15-м уровне освоения! (Текущий уровень: %d)" % TeamConfig.current_level_progress
+		memory_hall_status_label.add_theme_color_override("font_color", Color(1.0, 0.5, 0.5))
+	elif is_active:
+		memory_hall_status_label.text = "Сезон 2: Турбулентность Памяти  |  До завершения: %s (МСК / GMT+3)" % MemoryHallManager.get_season_time_remaining_str()
 		memory_hall_status_label.add_theme_color_override("font_color", Color(0.85, 0.75, 1.0))
 	else:
 		memory_hall_status_label.text = "⛔ Сезон завершён! Режим временно заблокирован до следующего обновления."
@@ -9561,7 +16007,7 @@ func _refresh_memory_hall_screen() -> void:
 
 		memory_hall_rewards_container.add_child(btn_milestone)
 
-	var btn_claim: Button = memory_hall_screen.find_child("BtnClaimRewards", true, false)
+	var btn_claim: Button = mh_content_vbox.find_child("BtnClaimRewards", true, false)
 	if btn_claim:
 		btn_claim.visible = can_claim_any
 		btn_claim.disabled = not can_claim_any
@@ -9573,6 +16019,305 @@ func _refresh_memory_hall_screen() -> void:
 	for f_num in range(1, 5):
 		var card := _create_memory_hall_floor_card(f_num, is_active)
 		memory_hall_cards_container.add_child(card)
+
+func _refresh_pure_fiction_subscreen() -> void:
+	if not pf_content_vbox or not is_instance_valid(pf_content_vbox):
+		return
+
+	var is_unlocked := TeamConfig.is_pure_fiction_unlocked()
+	var is_active := PureFictionManager.is_season_active()
+
+	if not is_unlocked:
+		pf_status_label.text = "🔒 Режим «Чистый вымысел» откроется на 30-м уровне освоения! (Текущий уровень: %d)" % TeamConfig.current_level_progress
+		pf_status_label.add_theme_color_override("font_color", Color(1.0, 0.5, 0.5))
+	elif is_active:
+		pf_status_label.text = "Сезон 1: Нелепость боевого духа  |  До завершения: %s (МСК / GMT+3)" % PureFictionManager.get_season_time_remaining_str()
+		pf_status_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.6))
+	else:
+		pf_status_label.text = "⛔ Сезон завершён! Режим временно заблокирован до следующего сезона."
+		pf_status_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+
+	var total_stars: int = TeamConfig.get_pure_fiction_total_stars()
+	pf_stars_label.text = "⭐ Всего звёзд: %d / 12" % total_stars
+
+	for c in pf_rewards_container.get_children():
+		pf_rewards_container.remove_child(c)
+		c.queue_free()
+
+	var milestones := [
+		{"idx": 1, "label": "3★", "shine": 6},
+		{"idx": 2, "label": "6★", "shine": 6},
+		{"idx": 3, "label": "9★", "shine": 6},
+		{"idx": 4, "label": "12★", "shine": 6},
+		{"idx": 5, "label": "4 Этаж (3★)", "shine": 6}
+	]
+
+	var can_claim_any := false
+	for m in milestones:
+		var m_idx: int = int(m["idx"])
+		var is_claimed: bool = TeamConfig.is_pure_fiction_milestone_claimed(m_idx)
+		var is_available: bool = is_unlocked and is_active and TeamConfig.can_claim_pure_fiction_milestone(m_idx)
+
+		if is_available:
+			can_claim_any = true
+
+		var btn_milestone := Button.new()
+		btn_milestone.custom_minimum_size = Vector2(165, 46)
+
+		if is_claimed:
+			btn_milestone.text = "%s: +%d ✨\n✓ Получено" % [m["label"], m["shine"]]
+			btn_milestone.disabled = true
+			btn_milestone.add_theme_color_override("font_disabled_color", Color(0.4, 0.85, 0.5, 0.9))
+		elif is_available:
+			btn_milestone.text = "%s: +%d ✨\n🎁 Забрать!" % [m["label"], m["shine"]]
+			btn_milestone.disabled = false
+			btn_milestone.add_theme_color_override("font_color", Color(1.0, 0.9, 0.2))
+			btn_milestone.pressed.connect(_on_pure_fiction_claim_single_milestone_pressed.bind(m_idx))
+		else:
+			btn_milestone.text = "%s: +%d ✨\n🔒 Закрыто" % [m["label"], m["shine"]]
+			btn_milestone.disabled = true
+			btn_milestone.add_theme_color_override("font_disabled_color", Color(0.5, 0.55, 0.65, 0.7))
+
+		pf_rewards_container.add_child(btn_milestone)
+
+	var btn_claim_pf: Button = pf_content_vbox.find_child("BtnClaimPfRewards", true, false)
+	if btn_claim_pf:
+		btn_claim_pf.visible = can_claim_any
+		btn_claim_pf.disabled = not can_claim_any
+
+	for c in pf_cards_container.get_children():
+		pf_cards_container.remove_child(c)
+		c.queue_free()
+
+	for f_num in range(1, 5):
+		var card := _create_pure_fiction_floor_card(f_num, is_unlocked and is_active)
+		pf_cards_container.add_child(card)
+
+func _on_pure_fiction_claim_single_milestone_pressed(milestone_idx: int) -> void:
+	var res: Dictionary = TeamConfig.claim_pure_fiction_milestone(milestone_idx)
+	if not res.is_empty():
+		_update_coins_display()
+		_refresh_memory_hall_screen()
+		notification_label.text = "🎉 Получено +%d Блеска Свечения за «%s»!" % [int(res.get("shine", 0)), res.get("name", "")]
+
+func _on_pure_fiction_claim_all_rewards_pressed() -> void:
+	var granted: Array[Dictionary] = TeamConfig.claim_pure_fiction_rewards()
+	if not granted.is_empty():
+		var total_shine := 0
+		for g in granted:
+			total_shine += int(g.get("shine", 0))
+		_update_coins_display()
+		_refresh_memory_hall_screen()
+		notification_label.text = "🎉 Получено +%d Блеска Свечения за Чистый вымысел!" % total_shine
+
+func _create_pure_fiction_floor_card(floor_num: int, is_active: bool) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(215, 290)
+
+	var is_unlocked: bool = TeamConfig.is_pure_fiction_unlocked() and (floor_num <= TeamConfig.pure_fiction_unlocked_floor)
+	var floor_info: Dictionary = PureFictionManager.FLOORS.get(floor_num, {})
+	var title_str: String = String(floor_info.get("title", "Чертог"))
+	var stars: int = TeamConfig.get_pure_fiction_floor_stars(floor_num)
+	var is_cleared: bool = TeamConfig.is_pure_fiction_floor_completed(floor_num)
+	var score_raw = TeamConfig.pure_fiction_scores.get(str(floor_num), 0)
+	var score: int = 0
+	if score_raw is Dictionary:
+		score = int(score_raw.get("total", 0))
+	elif score_raw is int or score_raw is float:
+		score = int(score_raw)
+	var cycles_limit: int = int(floor_info.get("cycles_limit", 4))
+
+	var sb := StyleBoxFlat.new()
+	if not is_unlocked:
+		sb.bg_color = Color(0.06, 0.07, 0.10, 0.85)
+		sb.border_color = Color(0.2, 0.22, 0.30, 0.5)
+	elif is_cleared:
+		sb.bg_color = Color(0.12, 0.10, 0.08, 0.95)
+		sb.border_color = Color(1.0, 0.80, 0.30, 0.9)
+	else:
+		sb.bg_color = Color(0.10, 0.11, 0.16, 0.92)
+		sb.border_color = Color(0.60, 0.50, 0.35, 0.75)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(12)
+	sb.set_content_margin_all(12)
+	card.add_theme_stylebox_override("panel", sb)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	card.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "Этаж %d\n%s" % [floor_num, title_str]
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 16)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.4) if is_unlocked else Color(0.5, 0.55, 0.65))
+	vbox.add_child(title_lbl)
+
+	var diff_lbl := Label.new()
+	diff_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	diff_lbl.add_theme_font_size_override("font_size", 11)
+	diff_lbl.text = "Лимит: %d циклов / половина\n3 волны по 5 врагов" % cycles_limit
+	diff_lbl.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7))
+	vbox.add_child(diff_lbl)
+
+	var stars_lbl := Label.new()
+	stars_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stars_lbl.add_theme_font_size_override("font_size", 18)
+	if not is_unlocked:
+		stars_lbl.text = "🔒 Заблокирован"
+		stars_lbl.add_theme_font_size_override("font_size", 13)
+		stars_lbl.add_theme_color_override("font_color", Color(0.5, 0.5, 0.6))
+	elif is_cleared:
+		var st_text := ""
+		for s in range(3):
+			st_text += "⭐" if s < stars else "☆"
+		stars_lbl.text = st_text
+		stars_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
+	else:
+		stars_lbl.text = "☆☆☆"
+		stars_lbl.add_theme_color_override("font_color", Color(0.5, 0.55, 0.7))
+	vbox.add_child(stars_lbl)
+
+	var score_lbl := Label.new()
+	score_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_lbl.add_theme_font_size_override("font_size", 12)
+	if is_cleared:
+		score_lbl.text = "🏆 Очки: %d / 60 000" % score
+		score_lbl.add_theme_color_override("font_color", Color(0.6, 1.0, 0.7))
+	else:
+		score_lbl.text = "Очки: 0 / 60 000"
+		score_lbl.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
+	vbox.add_child(score_lbl)
+
+	var cond_lbl := Label.new()
+	cond_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cond_lbl.add_theme_font_size_override("font_size", 10)
+	cond_lbl.add_theme_color_override("font_color", Color(0.7, 0.7, 0.8))
+	cond_lbl.text = "3★: 60 000 | 2★: 50 000 | 1★: 40 000\n(Сумма за 2 половины)"
+	vbox.add_child(cond_lbl)
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(spacer)
+
+	var btn_intel := Button.new()
+	btn_intel.text = "🔍 Противники"
+	btn_intel.custom_minimum_size = Vector2(0, 32)
+	btn_intel.pressed.connect(func(): _show_pure_fiction_floor_intel_modal(floor_num))
+	vbox.add_child(btn_intel)
+
+	var btn_battle := Button.new()
+	btn_battle.custom_minimum_size = Vector2(0, 36)
+	if not is_active:
+		btn_battle.text = "⛔ Закрыто"
+		btn_battle.disabled = true
+	elif not is_unlocked:
+		btn_battle.text = "🔒 Закрыт"
+		btn_battle.disabled = true
+	else:
+		btn_battle.text = "⚔ В бой!"
+		var b_sb := StyleBoxFlat.new()
+		b_sb.bg_color = Color(0.60, 0.40, 0.15, 0.95)
+		b_sb.border_color = Color(1.0, 0.85, 0.40, 1.0)
+		b_sb.set_border_width_all(1)
+		b_sb.set_corner_radius_all(8)
+		btn_battle.add_theme_stylebox_override("normal", b_sb)
+		btn_battle.pressed.connect(func(): _open_pure_fiction_team_setup(floor_num))
+	vbox.add_child(btn_battle)
+
+	return card
+
+func _show_pure_fiction_floor_intel_modal(floor_num: int) -> void:
+	var intel: Dictionary = PureFictionManager.get_floor_intel(floor_num)
+
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(880, 560)
+	var p_sb := StyleBoxFlat.new()
+	p_sb.bg_color = Color(0.08, 0.08, 0.12, 0.98)
+	p_sb.border_color = Color(0.95, 0.75, 0.35, 0.90)
+	p_sb.set_border_width_all(2)
+	p_sb.set_corner_radius_all(14)
+	p_sb.set_content_margin_all(16)
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🔍 Разведка: Чистый вымысел — Этаж %d: %s" % [floor_num, intel.get("title", "")]
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 20)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
+	vbox.add_child(title_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "Лимит: %d циклов на каждую половину  •  2 Половины по 3 волны (5 противников в волне)" % int(intel.get("cycles_limit", 4))
+	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_lbl.add_theme_font_size_override("font_size", 13)
+	sub_lbl.add_theme_color_override("font_color", Color(0.85, 0.8, 0.9))
+	vbox.add_child(sub_lbl)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0, 380)
+	vbox.add_child(scroll)
+
+	var content_vbox := VBoxContainer.new()
+	content_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_vbox.add_theme_constant_override("separation", 12)
+	scroll.add_child(content_vbox)
+
+	var h1_lbl := Label.new()
+	h1_lbl.text = "⚔ ПЕРВАЯ ПОЛОВИНА (Команда 1):"
+	h1_lbl.add_theme_font_size_override("font_size", 16)
+	h1_lbl.add_theme_color_override("font_color", Color(0.5, 0.85, 1.0))
+	content_vbox.add_child(h1_lbl)
+
+	for w_dict in intel.get("half1_waves", []):
+		var w_num: int = int(w_dict.get("wave", 1))
+		var w_lbl := Label.new()
+		w_lbl.text = "  🌊 Волна %d / 3 (%s):" % [w_num, "Босс + призыв миньонов" if w_num == 3 else "5 противников"]
+		w_lbl.add_theme_font_size_override("font_size", 14)
+		w_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		content_vbox.add_child(w_lbl)
+
+		for en in w_dict.get("enemies", []):
+			_build_intel_enemy_row(en, content_vbox)
+
+	var h2_lbl := Label.new()
+	h2_lbl.text = "\n⚔ ВТОРАЯ ПОЛОВИНА (Команда 2):"
+	h2_lbl.add_theme_font_size_override("font_size", 16)
+	h2_lbl.add_theme_color_override("font_color", Color(0.9, 0.6, 1.0))
+	content_vbox.add_child(h2_lbl)
+
+	for w_dict in intel.get("half2_waves", []):
+		var w_num: int = int(w_dict.get("wave", 1))
+		var w_lbl := Label.new()
+		w_lbl.text = "  🌊 Волна %d / 3 (%s):" % [w_num, "Босс + призыв миньонов" if w_num == 3 else "5 противников"]
+		w_lbl.add_theme_font_size_override("font_size", 14)
+		w_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		content_vbox.add_child(w_lbl)
+
+		for en in w_dict.get("enemies", []):
+			_build_intel_enemy_row(en, content_vbox)
+
+	var close_btn := Button.new()
+	close_btn.text = "Закрыть"
+	close_btn.custom_minimum_size = Vector2(160, 40)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.pressed.connect(func(): overlay.queue_free())
+	vbox.add_child(close_btn)
 
 func _on_memory_hall_claim_single_reward_pressed(reward_key: String) -> void:
 	var res: Dictionary = TeamConfig.claim_single_memory_hall_reward(reward_key)
@@ -9888,17 +16633,19 @@ func _open_memory_hall_single_team_setup(floor_num: int) -> void:
 				var member: Dictionary = TeamConfig.team_members[i]
 				var c_id: String = String(member.get("id", ""))
 				if TeamConfig.is_character_unlocked(c_id):
-					_level_team[i] = member.duplicate(true)
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
 		elif not TeamConfig.last_used_team.is_empty():
 			for i in range(mini(4, TeamConfig.last_used_team.size())):
 				var member: Dictionary = TeamConfig.last_used_team[i]
 				var c_id: String = String(member.get("id", ""))
 				if TeamConfig.is_character_unlocked(c_id):
-					_level_team[i] = member.duplicate(true)
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
 		else:
 			for i in range(mini(4, TeamConfig.unlocked_characters.size())):
 				var c_id := TeamConfig.unlocked_characters[i]
 				_level_team[i] = TeamConfig.get_saved_build(c_id)
+	else:
+		TeamConfig.sync_team_builds(_level_team)
 
 	# Заполняем КРУПНЫЕ плитки персонажей карусели ростера
 	for child in level_team_roster_container.get_children():
@@ -9910,7 +16657,7 @@ func _open_memory_hall_single_team_setup(floor_num: int) -> void:
 		if card != null:
 			level_team_roster_container.add_child(card)
 
-	level_task_label.text = "🎯 Задание: 3★ (≥10 циклов) | 2★ (≥7 циклов) | 1★ (≥4 циклов)\n🌪 Турбулентность: Небожители +30% урона, Рассвет Хаоса +20% скор."
+	level_task_label.text = "🎯 Задание: 3★ (≥10 циклов) | 2★ (≥7 циклов) | 1★ (≥4 циклов)\n🌪 Турбулентность: Призыв Духа Памяти (+3 заряда), Пробитие (+1 заряд). Отскок в начале цикла (1% макс. ХП врагов за заряд)."
 
 	var intel: Dictionary = MemoryHallManager.get_floor_intel(floor_num)
 	var enemies_str := ""
@@ -10244,6 +16991,7 @@ func _on_mh_roster_char_clicked(char_id: String) -> void:
 				break
 		if free_idx != -1:
 			_mh_team_1[free_idx] = TeamConfig.get_saved_build(char_id)
+			TeamBanterSystem.trigger_for_team(self, char_id, _mh_team_1)
 		else:
 			notification_label.text = "Команда 1 уже заполнена (4 героя)."
 	else:
@@ -10263,6 +17011,7 @@ func _on_mh_roster_char_clicked(char_id: String) -> void:
 				break
 		if free_idx != -1:
 			_mh_team_2[free_idx] = TeamConfig.get_saved_build(char_id)
+			TeamBanterSystem.trigger_for_team(self, char_id, _mh_team_2)
 		else:
 			notification_label.text = "Команда 2 уже заполнена (4 героя)."
 
@@ -10408,6 +17157,7 @@ func _start_memory_hall_floor4_battle() -> void:
 
 	TeamConfig.reset()
 	TeamConfig.battle_mode = "memory_hall_4"
+	TeamConfig.record_daily_quest_progress(DailyQuestManager.TASK_MEMORY, 1)
 	TeamConfig.team_members = t1
 	TeamConfig.memory_hall_team_1 = t1
 	TeamConfig.memory_hall_team_2 = t2
@@ -10417,3 +17167,5332 @@ func _start_memory_hall_floor4_battle() -> void:
 	TeamConfig.save_game()
 
 	get_tree().change_scene_to_file.call_deferred("res://scenes/battle/battle.tscn")
+
+# --- ПОДГОТОВКА К БОЮ: ЧИСТЫЙ ВЫМЫСЕЛ (2 ОТРЯДА + ВЫБОР КАКОФОНИИ) ---
+
+func _build_pure_fiction_team_setup_screen() -> void:
+	if pure_fiction_team_setup_screen and is_instance_valid(pure_fiction_team_setup_screen):
+		pure_fiction_team_setup_screen.queue_free()
+
+	pure_fiction_team_setup_screen = VBoxContainer.new()
+	pure_fiction_team_setup_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pure_fiction_team_setup_screen.add_theme_constant_override("separation", 8)
+	pure_fiction_team_setup_screen.visible = false
+	add_child(pure_fiction_team_setup_screen)
+
+	pf_setup_title = Label.new()
+	pf_setup_title.text = "📖 Подготовка: Чистый вымысел"
+	pf_setup_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pf_setup_title.add_theme_font_size_override("font_size", 22)
+	pf_setup_title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.5))
+	pure_fiction_team_setup_screen.add_child(pf_setup_title)
+
+	pf_setup_sub = Label.new()
+	pf_setup_sub.text = "Лимит: 4 цикла на половину • Цель: 60 000 очков на 3★. Персонажи не могут повторяться!"
+	pf_setup_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pf_setup_sub.add_theme_font_size_override("font_size", 13)
+	pf_setup_sub.add_theme_color_override("font_color", Color(0.85, 0.85, 0.95))
+	pure_fiction_team_setup_screen.add_child(pf_setup_sub)
+
+	var toggle_hbox := HBoxContainer.new()
+	toggle_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	toggle_hbox.add_theme_constant_override("separation", 20)
+	pure_fiction_team_setup_screen.add_child(toggle_hbox)
+
+	var btn_toggle_team1 := Button.new()
+	btn_toggle_team1.name = "BtnTogglePfTeam1"
+	btn_toggle_team1.text = "▶ Редактировать Команду 1 (Половина 1)"
+	btn_toggle_team1.custom_minimum_size = Vector2(300, 36)
+	btn_toggle_team1.pressed.connect(func(): _switch_pf_active_target_team(1))
+	toggle_hbox.add_child(btn_toggle_team1)
+
+	var btn_toggle_team2 := Button.new()
+	btn_toggle_team2.name = "BtnTogglePfTeam2"
+	btn_toggle_team2.text = "▷ Редактировать Команду 2 (Половина 2)"
+	btn_toggle_team2.custom_minimum_size = Vector2(300, 36)
+	btn_toggle_team2.pressed.connect(func(): _switch_pf_active_target_team(2))
+	toggle_hbox.add_child(btn_toggle_team2)
+
+	var scroll_roster := ScrollContainer.new()
+	scroll_roster.custom_minimum_size = Vector2(0, 150)
+	pure_fiction_team_setup_screen.add_child(scroll_roster)
+
+	var center_roster := CenterContainer.new()
+	center_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_roster.add_child(center_roster)
+
+	pf_roster_container = GridContainer.new()
+	pf_roster_container.columns = 7
+	pf_roster_container.add_theme_constant_override("h_separation", 10)
+	pf_roster_container.add_theme_constant_override("v_separation", 10)
+	center_roster.add_child(pf_roster_container)
+
+	var teams_hbox := HBoxContainer.new()
+	teams_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	teams_hbox.add_theme_constant_override("separation", 20)
+	pure_fiction_team_setup_screen.add_child(teams_hbox)
+
+	# Панель Команды 1
+	var t1_panel := PanelContainer.new()
+	t1_panel.custom_minimum_size = Vector2(580, 270)
+	var t1_sb := StyleBoxFlat.new()
+	t1_sb.bg_color = Color(0.08, 0.10, 0.16, 0.90)
+	t1_sb.border_color = Color(0.3, 0.6, 1.0, 0.7)
+	t1_sb.set_border_width_all(2)
+	t1_sb.set_corner_radius_all(10)
+	t1_sb.set_content_margin_all(8)
+	t1_panel.add_theme_stylebox_override("panel", t1_sb)
+	teams_hbox.add_child(t1_panel)
+
+	var t1_vbox := VBoxContainer.new()
+	t1_vbox.add_theme_constant_override("separation", 4)
+	t1_panel.add_child(t1_vbox)
+
+	var t1_lbl := Label.new()
+	t1_lbl.text = "🔵 Команда 1 (Первая половина)"
+	t1_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t1_lbl.add_theme_font_size_override("font_size", 14)
+	t1_lbl.add_theme_color_override("font_color", Color(0.5, 0.8, 1.0))
+	t1_vbox.add_child(t1_lbl)
+
+	pf_team1_slots_container = HBoxContainer.new()
+	pf_team1_slots_container.alignment = BoxContainer.ALIGNMENT_CENTER
+	pf_team1_slots_container.add_theme_constant_override("separation", 8)
+	t1_vbox.add_child(pf_team1_slots_container)
+
+	for i in 4:
+		var slot_panel := _create_pf_slot_panel(1, i)
+		pf_team1_slots_container.add_child(slot_panel)
+
+	var opt1_hbox := HBoxContainer.new()
+	opt1_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	opt1_hbox.add_theme_constant_override("separation", 14)
+	t1_vbox.add_child(opt1_hbox)
+
+	var init1_lbl := Label.new()
+	init1_lbl.text = "Инициатор:"
+	init1_lbl.add_theme_font_size_override("font_size", 12)
+	opt1_hbox.add_child(init1_lbl)
+
+	pf_init_opt_1 = OptionButton.new()
+	pf_init_opt_1.custom_minimum_size = Vector2(170, 28)
+	opt1_hbox.add_child(pf_init_opt_1)
+
+	var caco1_lbl := Label.new()
+	caco1_lbl.text = "Какофония:"
+	caco1_lbl.add_theme_font_size_override("font_size", 12)
+	opt1_hbox.add_child(caco1_lbl)
+
+	pf_cacophony_opt_1 = OptionButton.new()
+	pf_cacophony_opt_1.custom_minimum_size = Vector2(170, 28)
+	pf_cacophony_opt_1.item_selected.connect(_on_pf_cacophony_1_selected)
+	opt1_hbox.add_child(pf_cacophony_opt_1)
+
+	pf_cacophony_desc_1 = Label.new()
+	pf_cacophony_desc_1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pf_cacophony_desc_1.custom_minimum_size = Vector2(560, 36)
+	pf_cacophony_desc_1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pf_cacophony_desc_1.add_theme_font_size_override("font_size", 11)
+	pf_cacophony_desc_1.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
+	t1_vbox.add_child(pf_cacophony_desc_1)
+
+	# Панель Команды 2
+	var t2_panel := PanelContainer.new()
+	t2_panel.custom_minimum_size = Vector2(580, 270)
+	var t2_sb := StyleBoxFlat.new()
+	t2_sb.bg_color = Color(0.12, 0.08, 0.18, 0.90)
+	t2_sb.border_color = Color(0.8, 0.4, 1.0, 0.7)
+	t2_sb.set_border_width_all(2)
+	t2_sb.set_corner_radius_all(10)
+	t2_sb.set_content_margin_all(8)
+	t2_panel.add_theme_stylebox_override("panel", t2_sb)
+	teams_hbox.add_child(t2_panel)
+
+	var t2_vbox := VBoxContainer.new()
+	t2_vbox.add_theme_constant_override("separation", 4)
+	t2_panel.add_child(t2_vbox)
+
+	var t2_lbl := Label.new()
+	t2_lbl.text = "🟣 Команда 2 (Вторая половина)"
+	t2_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t2_lbl.add_theme_font_size_override("font_size", 14)
+	t2_lbl.add_theme_color_override("font_color", Color(0.9, 0.6, 1.0))
+	t2_vbox.add_child(t2_lbl)
+
+	pf_team2_slots_container = HBoxContainer.new()
+	pf_team2_slots_container.alignment = BoxContainer.ALIGNMENT_CENTER
+	pf_team2_slots_container.add_theme_constant_override("separation", 8)
+	t2_vbox.add_child(pf_team2_slots_container)
+
+	for i in 4:
+		var slot_panel := _create_pf_slot_panel(2, i)
+		pf_team2_slots_container.add_child(slot_panel)
+
+	var opt2_hbox := HBoxContainer.new()
+	opt2_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	opt2_hbox.add_theme_constant_override("separation", 14)
+	t2_vbox.add_child(opt2_hbox)
+
+	var init2_lbl := Label.new()
+	init2_lbl.text = "Инициатор:"
+	init2_lbl.add_theme_font_size_override("font_size", 12)
+	opt2_hbox.add_child(init2_lbl)
+
+	pf_init_opt_2 = OptionButton.new()
+	pf_init_opt_2.custom_minimum_size = Vector2(170, 28)
+	opt2_hbox.add_child(pf_init_opt_2)
+
+	var caco2_lbl := Label.new()
+	caco2_lbl.text = "Какофония:"
+	caco2_lbl.add_theme_font_size_override("font_size", 12)
+	opt2_hbox.add_child(caco2_lbl)
+
+	pf_cacophony_opt_2 = OptionButton.new()
+	pf_cacophony_opt_2.custom_minimum_size = Vector2(170, 28)
+	pf_cacophony_opt_2.item_selected.connect(_on_pf_cacophony_2_selected)
+	opt2_hbox.add_child(pf_cacophony_opt_2)
+
+	pf_cacophony_desc_2 = Label.new()
+	pf_cacophony_desc_2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pf_cacophony_desc_2.custom_minimum_size = Vector2(560, 36)
+	pf_cacophony_desc_2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pf_cacophony_desc_2.add_theme_font_size_override("font_size", 11)
+	pf_cacophony_desc_2.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
+	t2_vbox.add_child(pf_cacophony_desc_2)
+
+	var btn_hbox := HBoxContainer.new()
+	btn_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_hbox.add_theme_constant_override("separation", 24)
+	pure_fiction_team_setup_screen.add_child(btn_hbox)
+
+	var btn_start_pf := Button.new()
+	btn_start_pf.name = "BtnStartPfBattle"
+	btn_start_pf.text = "⚔ В БОЙ"
+	btn_start_pf.custom_minimum_size = Vector2(240, 46)
+	btn_start_pf.add_theme_font_size_override("font_size", 18)
+	var start_sb := StyleBoxFlat.new()
+	start_sb.bg_color = Color(0.65, 0.40, 0.15, 1.0)
+	start_sb.border_color = Color(1.0, 0.85, 0.4, 1.0)
+	start_sb.set_border_width_all(2)
+	start_sb.set_corner_radius_all(10)
+	btn_start_pf.add_theme_stylebox_override("normal", start_sb)
+	btn_start_pf.pressed.connect(_start_pure_fiction_battle)
+	btn_hbox.add_child(btn_start_pf)
+
+	var btn_back := Button.new()
+	btn_back.text = "↩ Назад в Вымысел"
+	btn_back.custom_minimum_size = Vector2(180, 46)
+	btn_back.add_theme_font_size_override("font_size", 16)
+	btn_back.pressed.connect(func():
+		_refresh_memory_hall_screen()
+		_show_screen("memory_hall")
+	)
+	btn_hbox.add_child(btn_back)
+
+func _create_pf_slot_panel(team_num: int, slot_idx: int) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(125, 130)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.09, 0.13, 0.9)
+	sb.border_color = Color(0.3, 0.35, 0.5, 0.6)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(8)
+	panel.add_theme_stylebox_override("panel", sb)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 3)
+	panel.add_child(vbox)
+
+	var slot_lbl := Label.new()
+	slot_lbl.text = "Слот %d" % (slot_idx + 1)
+	slot_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slot_lbl.add_theme_font_size_override("font_size", 12)
+	slot_lbl.add_theme_color_override("font_color", Color(0.6, 0.65, 0.75))
+	vbox.add_child(slot_lbl)
+
+	var name_lbl := Label.new()
+	name_lbl.name = "NameLabel"
+	name_lbl.text = "Пусто"
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(name_lbl)
+
+	var remove_btn := Button.new()
+	remove_btn.name = "RemoveButton"
+	remove_btn.text = "Убрать"
+	remove_btn.custom_minimum_size = Vector2(85, 26)
+	remove_btn.pressed.connect(func(): _remove_char_from_pf_team(team_num, slot_idx))
+	remove_btn.visible = false
+	vbox.add_child(remove_btn)
+
+	return panel
+
+func _populate_pf_cacophony_options(opt: OptionButton, current_id: String) -> void:
+	if not opt: return
+	opt.clear()
+	var keys := ["potential", "exposition", "empathy"]
+	var selected_idx := 0
+	for i in range(keys.size()):
+		var c_id: String = keys[i]
+		var c_info: Dictionary = PureFictionManager.CACOPHONY_BUFFS.get(c_id, {})
+		var c_name: String = String(c_info.get("name", c_id))
+		opt.add_item(c_name)
+		opt.set_item_metadata(i, c_id)
+		if c_id == current_id:
+			selected_idx = i
+	opt.select(selected_idx)
+
+func _refresh_pf_cacophony_desc(team_num: int) -> void:
+	var c_id := _pf_cacophony_1 if team_num == 1 else _pf_cacophony_2
+	var c_info: Dictionary = PureFictionManager.CACOPHONY_BUFFS.get(c_id, {})
+	var desc: String = String(c_info.get("description", ""))
+	if team_num == 1 and pf_cacophony_desc_1:
+		pf_cacophony_desc_1.text = desc
+	elif team_num == 2 and pf_cacophony_desc_2:
+		pf_cacophony_desc_2.text = desc
+
+func _on_pf_cacophony_1_selected(idx: int) -> void:
+	if pf_cacophony_opt_1:
+		_pf_cacophony_1 = String(pf_cacophony_opt_1.get_item_metadata(idx))
+		_refresh_pf_cacophony_desc(1)
+
+func _on_pf_cacophony_2_selected(idx: int) -> void:
+	if pf_cacophony_opt_2:
+		_pf_cacophony_2 = String(pf_cacophony_opt_2.get_item_metadata(idx))
+		_refresh_pf_cacophony_desc(2)
+
+func _open_pure_fiction_team_setup(floor_num: int) -> void:
+	selected_pure_fiction_floor = floor_num
+	selected_memory_hall_floor = 0
+	selected_dungeon_for_battle = ""
+	selected_level_for_battle = 0
+
+	var f_info: Dictionary = PureFictionManager.FLOORS.get(floor_num, {})
+	var title_str: String = String(f_info.get("title", "Чертог"))
+	var cycles_limit: int = int(f_info.get("cycles_limit", PureFictionManager.get_cycles_limit(floor_num)))
+	if pf_setup_title:
+		pf_setup_title.text = "📖 Подготовка: Чистый вымысел — Этаж %d: %s" % [floor_num, title_str]
+	if pf_setup_sub:
+		pf_setup_sub.text = "Лимит: %d циклов на каждую половину • 3 волны по 5 противников • Цель: 60 000 очков на 3★" % cycles_limit
+
+	var start_btn: Button = pure_fiction_team_setup_screen.find_child("BtnStartPfBattle", true, false)
+	if start_btn:
+		start_btn.text = "⚔ В БОЙ (ЭТАЖ %d)" % floor_num
+
+	_pf_team_1 = [null, null, null, null]
+	_pf_team_2 = [null, null, null, null]
+
+	if not TeamConfig.pure_fiction_team_1.is_empty():
+		for i in range(mini(4, TeamConfig.pure_fiction_team_1.size())):
+			var m = TeamConfig.pure_fiction_team_1[i]
+			if m != null and TeamConfig.is_character_unlocked(String(m.get("id", ""))):
+				_pf_team_1[i] = m.duplicate(true)
+	elif not TeamConfig.team_members.is_empty():
+		for i in range(mini(4, TeamConfig.team_members.size())):
+			var m = TeamConfig.team_members[i]
+			if m != null and TeamConfig.is_character_unlocked(String(m.get("id", ""))):
+				_pf_team_1[i] = m.duplicate(true)
+
+	if not TeamConfig.pure_fiction_team_2.is_empty():
+		for i in range(mini(4, TeamConfig.pure_fiction_team_2.size())):
+			var m = TeamConfig.pure_fiction_team_2[i]
+			if m != null and TeamConfig.is_character_unlocked(String(m.get("id", ""))):
+				var is_dup := false
+				for s1 in _pf_team_1:
+					if s1 != null and s1.get("id", "") == m.get("id", ""):
+						is_dup = true
+						break
+				if not is_dup:
+					_pf_team_2[i] = m.duplicate(true)
+
+	_pf_cacophony_1 = TeamConfig.pure_fiction_cacophony_1
+	_pf_cacophony_2 = TeamConfig.pure_fiction_cacophony_2
+
+	_populate_pf_cacophony_options(pf_cacophony_opt_1, _pf_cacophony_1)
+	_populate_pf_cacophony_options(pf_cacophony_opt_2, _pf_cacophony_2)
+	_refresh_pf_cacophony_desc(1)
+	_refresh_pf_cacophony_desc(2)
+
+	for child in pf_roster_container.get_children():
+		pf_roster_container.remove_child(child)
+		child.queue_free()
+
+	for char_id in TeamConfig.unlocked_characters:
+		var c_data := CharacterRegistry.get_character(char_id)
+		if c_data.is_empty():
+			continue
+
+		var btn := Button.new()
+		btn.name = "PfRoster_%s" % char_id
+		btn.set_meta("char_id", char_id)
+		btn.custom_minimum_size = Vector2(105, 90)
+		btn.pressed.connect(_on_pf_roster_char_clicked.bind(char_id))
+
+		var label := RichTextLabel.new()
+		label.name = "RosterLabel"
+		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.bbcode_enabled = true
+		btn.add_child(label)
+		pf_roster_container.add_child(btn)
+
+	_pf_active_target_team = 1
+	_switch_pf_active_target_team(1)
+	_refresh_pf_team_slots()
+	_show_screen("pure_fiction_team_setup")
+
+func _switch_pf_active_target_team(team_num: int) -> void:
+	_pf_active_target_team = team_num
+	var btn1: Button = pure_fiction_team_setup_screen.find_child("BtnTogglePfTeam1", true, false)
+	var btn2: Button = pure_fiction_team_setup_screen.find_child("BtnTogglePfTeam2", true, false)
+	if btn1 and btn2:
+		if team_num == 1:
+			btn1.text = "▶ Редактировать Команду 1 (Половина 1)"
+			btn2.text = "▷ Редактировать Команду 2 (Половина 2)"
+		else:
+			btn1.text = "▷ Редактировать Команду 1 (Половина 1)"
+			btn2.text = "▶ Редактировать Команду 2 (Половина 2)"
+
+func _on_pf_roster_char_clicked(char_id: String) -> void:
+	if _pf_active_target_team == 1:
+		for s in _pf_team_2:
+			if s != null and s.get("id", "") == char_id:
+				notification_label.text = "❌ Герой уже во 2-й команде! Дубликаты запрещены."
+				return
+		for i in 4:
+			if _pf_team_1[i] != null and _pf_team_1[i].get("id", "") == char_id:
+				_pf_team_1[i] = null
+				_refresh_pf_team_slots()
+				return
+		var free_idx := -1
+		for i in 4:
+			if _pf_team_1[i] == null:
+				free_idx = i
+				break
+		if free_idx != -1:
+			_pf_team_1[free_idx] = TeamConfig.get_saved_build(char_id)
+			TeamBanterSystem.trigger_for_team(self, char_id, _pf_team_1)
+		else:
+			notification_label.text = "Команда 1 уже заполнена (4 героя)."
+	else:
+		for s in _pf_team_1:
+			if s != null and s.get("id", "") == char_id:
+				notification_label.text = "❌ Герой уже в 1-й команде! Дубликаты запрещены."
+				return
+		for i in 4:
+			if _pf_team_2[i] != null and _pf_team_2[i].get("id", "") == char_id:
+				_pf_team_2[i] = null
+				_refresh_pf_team_slots()
+				return
+		var free_idx := -1
+		for i in 4:
+			if _pf_team_2[i] == null:
+				free_idx = i
+				break
+		if free_idx != -1:
+			_pf_team_2[free_idx] = TeamConfig.get_saved_build(char_id)
+			TeamBanterSystem.trigger_for_team(self, char_id, _pf_team_2)
+		else:
+			notification_label.text = "Команда 2 уже заполнена (4 героя)."
+
+	_refresh_pf_team_slots()
+
+func _remove_char_from_pf_team(team_num: int, slot_idx: int) -> void:
+	if team_num == 1:
+		_pf_team_1[slot_idx] = null
+	else:
+		_pf_team_2[slot_idx] = null
+	_refresh_pf_team_slots()
+
+func _refresh_pf_team_slots() -> void:
+	var t1_children := pf_team1_slots_container.get_children()
+	for i in mini(t1_children.size(), 4):
+		var panel: PanelContainer = t1_children[i]
+		var vbox: VBoxContainer = panel.get_child(0)
+		var name_lbl: Label = vbox.get_node("NameLabel")
+		var remove_btn: Button = vbox.get_node("RemoveButton")
+		var slot_data = _pf_team_1[i]
+		if slot_data == null:
+			name_lbl.text = "Пусто"
+			name_lbl.add_theme_color_override("font_color", Color(0.5, 0.55, 0.65))
+			remove_btn.hide()
+		else:
+			var c_data := CharacterRegistry.get_character(slot_data.id)
+			var elem: int = int(c_data.get("element", 0))
+			name_lbl.text = "%s\n%s" % [c_data.get("name", "?"), CombatConstants.get_element_label(elem)]
+			name_lbl.add_theme_color_override("font_color", CombatConstants.get_element_color(elem))
+			remove_btn.show()
+
+	var t2_children := pf_team2_slots_container.get_children()
+	for i in mini(t2_children.size(), 4):
+		var panel: PanelContainer = t2_children[i]
+		var vbox: VBoxContainer = panel.get_child(0)
+		var name_lbl: Label = vbox.get_node("NameLabel")
+		var remove_btn: Button = vbox.get_node("RemoveButton")
+		var slot_data = _pf_team_2[i]
+		if slot_data == null:
+			name_lbl.text = "Пусто"
+			name_lbl.add_theme_color_override("font_color", Color(0.5, 0.55, 0.65))
+			remove_btn.hide()
+		else:
+			var c_data := CharacterRegistry.get_character(slot_data.id)
+			var elem: int = int(c_data.get("element", 0))
+			name_lbl.text = "%s\n%s" % [c_data.get("name", "?"), CombatConstants.get_element_label(elem)]
+			name_lbl.add_theme_color_override("font_color", CombatConstants.get_element_color(elem))
+			remove_btn.show()
+
+	var t1_ids := {}
+	for s in _pf_team_1:
+		if s != null: t1_ids[s.id] = true
+	var t2_ids := {}
+	for s in _pf_team_2:
+		if s != null: t2_ids[s.id] = true
+
+	for btn in pf_roster_container.get_children():
+		var char_id: String = String(btn.get_meta("char_id", btn.name.trim_prefix("PfRoster_")))
+		var c_data := CharacterRegistry.get_character(char_id)
+		var label: RichTextLabel = btn.get_node_or_null("RosterLabel")
+		if label and not c_data.is_empty():
+			var elem_col: String = CombatConstants.get_element_color(c_data.element).to_html(false)
+			var team_tag := ""
+			if t1_ids.has(char_id):
+				team_tag = "\n[color=#50b0ff][b][Отряд 1][/b][/color]"
+			elif t2_ids.has(char_id):
+				team_tag = "\n[color=#d070ff][b][Отряд 2][/b][/color]"
+			label.text = "[center]\n[color=#%s][font_size=12]%s[/font_size][/color]\n[font_size=12][b]%s[/b][/font_size]%s[/center]" % [
+				elem_col,
+				CombatConstants.get_element_label(c_data.element),
+				c_data.name,
+				team_tag
+			]
+
+	pf_init_opt_1.clear()
+	var idx1 := 0
+	for s in _pf_team_1:
+		if s != null and PureFictionManager.has_attack_technique(s.id):
+			var c_data := CharacterRegistry.get_character(s.id)
+			pf_init_opt_1.add_item(c_data.get("name", s.id))
+			pf_init_opt_1.set_item_metadata(idx1, s.id)
+			idx1 += 1
+	if idx1 == 0:
+		pf_init_opt_1.add_item("Без атакующей техники")
+		pf_init_opt_1.set_item_metadata(0, "")
+
+	pf_init_opt_2.clear()
+	var idx2 := 0
+	for s in _pf_team_2:
+		if s != null and PureFictionManager.has_attack_technique(s.id):
+			var c_data := CharacterRegistry.get_character(s.id)
+			pf_init_opt_2.add_item(c_data.get("name", s.id))
+			pf_init_opt_2.set_item_metadata(idx2, s.id)
+			idx2 += 1
+	if idx2 == 0:
+		pf_init_opt_2.add_item("Без атакующей техники")
+		pf_init_opt_2.set_item_metadata(0, "")
+
+func _start_pure_fiction_battle() -> void:
+	if not PureFictionManager.is_season_active():
+		notification_label.text = "⛔ Сезон Чистого вымысла завершён!"
+		return
+
+	var t1: Array[Dictionary] = []
+	for i in 4:
+		if _pf_team_1[i] != null:
+			var d: Dictionary = _pf_team_1[i].duplicate(true)
+			d["slot_idx"] = i
+			t1.append(d)
+
+	var t2: Array[Dictionary] = []
+	for i in 4:
+		if _pf_team_2[i] != null:
+			var d: Dictionary = _pf_team_2[i].duplicate(true)
+			d["slot_idx"] = i
+			t2.append(d)
+
+	if t1.is_empty():
+		notification_label.text = "❌ В первой команде должен быть хотя бы 1 герой!"
+		return
+	if t2.is_empty():
+		notification_label.text = "❌ Во второй команде должен быть хотя бы 1 герой!"
+		return
+
+	var set1 := {}
+	for m in t1: set1[m.id] = true
+	for m in t2:
+		if set1.has(m.id):
+			notification_label.text = "❌ Персонаж «%s» выбран в обеих командах!" % m.id
+			return
+
+	var init1_id: String = ""
+	if pf_init_opt_1 and pf_init_opt_1.selected >= 0 and pf_init_opt_1.item_count > 0:
+		var meta = pf_init_opt_1.get_item_metadata(pf_init_opt_1.selected)
+		if meta != null and String(meta) != "":
+			init1_id = String(meta)
+
+	var init2_id: String = ""
+	if pf_init_opt_2 and pf_init_opt_2.selected >= 0 and pf_init_opt_2.item_count > 0:
+		var meta = pf_init_opt_2.get_item_metadata(pf_init_opt_2.selected)
+		if meta != null and String(meta) != "":
+			init2_id = String(meta)
+
+	TeamConfig.reset()
+	TeamConfig.battle_mode = "pure_fiction_%d" % selected_pure_fiction_floor
+	TeamConfig.team_members = t1
+	TeamConfig.pure_fiction_team_1 = t1
+	TeamConfig.pure_fiction_team_2 = t2
+	TeamConfig.pure_fiction_cacophony_1 = _pf_cacophony_1
+	TeamConfig.pure_fiction_cacophony_2 = _pf_cacophony_2
+	TeamConfig.pure_fiction_initiator_1 = init1_id
+	TeamConfig.pure_fiction_initiator_2 = init2_id
+	TeamConfig.battle_initiator_id = init1_id
+	TeamConfig.save_game()
+
+	get_tree().change_scene_to_file.call_deferred("res://scenes/battle/battle.tscn")
+
+# --- МОДАЛЬНОЕ ОКНО РАЗБЛОКИРОВКИ ПЕЩЕР РЕЛИКВИЙ ПОСЛЕ 8 УРОВНЯ ---
+
+func _show_level_8_relic_unlock_popup() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var card_panel := PanelContainer.new()
+	card_panel.custom_minimum_size = Vector2(520, 320)
+	center.add_child(card_panel)
+
+	var gold_col := Color(0.4, 0.85, 1.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.08, 0.14, 0.98)
+	sb.border_color = gold_col
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(24)
+	card_panel.add_theme_stylebox_override("panel", sb)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 16)
+	card_panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "🏺 ДОБЫЧА РЕЛИКВИЙ"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+	vbox.add_child(title)
+
+	var icon_lbl := Label.new()
+	icon_lbl.text = "🏺"
+	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icon_lbl.add_theme_font_size_override("font_size", 54)
+	vbox.add_child(icon_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = "В \"Добыче реликвий\" открыты пещеры с новой экипировкой!"
+	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_lbl.add_theme_font_size_override("font_size", 18)
+	desc_lbl.add_theme_color_override("font_color", Color(0.90, 0.94, 1.0))
+	vbox.add_child(desc_lbl)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 16)
+	vbox.add_child(btn_row)
+
+	var btn_farm := Button.new()
+	btn_farm.text = "Перейти к реликвиям ➔"
+	btn_farm.custom_minimum_size = Vector2(210, 44)
+	btn_farm.add_theme_font_size_override("font_size", 15)
+	var bf_sb := StyleBoxFlat.new()
+	bf_sb.bg_color = Color(0.18, 0.35, 0.65, 0.95)
+	bf_sb.border_color = Color(0.45, 0.80, 1.0)
+	bf_sb.set_border_width_all(1)
+	bf_sb.set_corner_radius_all(10)
+	btn_farm.add_theme_stylebox_override("normal", bf_sb)
+	btn_farm.pressed.connect(func():
+		overlay.queue_free()
+		_switch_relic_farming_tab("cavern")
+		_show_screen("relic_farming")
+	)
+	btn_row.add_child(btn_farm)
+
+	var btn_close := Button.new()
+	btn_close.text = "Понятно"
+	btn_close.custom_minimum_size = Vector2(140, 44)
+	btn_close.add_theme_font_size_override("font_size", 15)
+	var bc_sb := StyleBoxFlat.new()
+	bc_sb.bg_color = Color(0.12, 0.16, 0.22, 0.95)
+	bc_sb.border_color = Color(0.30, 0.38, 0.50)
+	bc_sb.set_border_width_all(1)
+	bc_sb.set_corner_radius_all(10)
+	btn_close.add_theme_stylebox_override("normal", bc_sb)
+	btn_close.pressed.connect(func():
+		overlay.queue_free()
+	)
+	btn_row.add_child(btn_close)
+
+# --- ЖУРНАЛ СОБЫТИЙ: «ПРИВЕТСТВИЕ БЛАГОЙ ЛУНЫ!» ---
+
+func _show_event_unlock_banner() -> void:
+	var old_banner := get_node_or_null("EventUnlockAnnouncement")
+	if old_banner != null and is_instance_valid(old_banner):
+		old_banner.name = "OldEventUnlockAnnouncement"
+		old_banner.queue_free()
+
+	var announcement := Control.new()
+	announcement.name = "EventUnlockAnnouncement"
+	announcement.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	announcement.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	announcement.z_index = 250
+	add_child(announcement)
+
+	var bg_dimmer := ColorRect.new()
+	bg_dimmer.name = "Dimmer"
+	bg_dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg_dimmer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg_dimmer.color = Color(0.01, 0.02, 0.04, 0.45)
+	announcement.add_child(bg_dimmer)
+
+	var ribbon := PanelContainer.new()
+	ribbon.name = "RibbonPanel"
+	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon.custom_minimum_size = Vector2(0, 130)
+	ribbon.anchor_left = 0.0
+	ribbon.anchor_right = 1.0
+	ribbon.anchor_top = 0.38
+	ribbon.anchor_bottom = 0.38
+	ribbon.offset_left = 0
+	ribbon.offset_right = 0
+	ribbon.offset_top = -65
+	ribbon.offset_bottom = 65
+
+	var ribbon_sb := StyleBoxFlat.new()
+	ribbon_sb.bg_color = Color(0.05, 0.07, 0.14, 0.95)
+	ribbon_sb.border_color = Color(1.0, 0.84, 0.32, 0.95)
+	ribbon_sb.shadow_color = Color(0.95, 0.70, 0.15, 0.45)
+	ribbon_sb.shadow_size = 24
+	ribbon_sb.set_border_width_all(0)
+	ribbon_sb.border_width_top = 3
+	ribbon_sb.border_width_bottom = 3
+	ribbon.add_theme_stylebox_override("panel", ribbon_sb)
+	announcement.add_child(ribbon)
+
+	var center := CenterContainer.new()
+	center.name = "CenterContainer"
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon.add_child(center)
+
+	var vbox := VBoxContainer.new()
+	vbox.name = "VBoxContainer"
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_theme_constant_override("separation", 3)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_child(vbox)
+
+	var sub_label := Label.new()
+	sub_label.name = "SubLabel"
+	sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub_label.text = "✦ НОВОЕ СОБЫТИЕ ОСВОЕНИЯ ✦"
+	sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_label.add_theme_font_size_override("font_size", 15)
+	sub_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55, 0.95))
+	vbox.add_child(sub_label)
+
+	var main_label := Label.new()
+	main_label.name = "MainLabel"
+	main_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main_label.text = "Открыт Журнал событий!"
+	main_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	main_label.add_theme_font_size_override("font_size", 48)
+	main_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.40))
+	main_label.add_theme_color_override("font_shadow_color", Color(0.85, 0.45, 0.10, 0.85))
+	main_label.add_theme_constant_override("shadow_offset_x", 0)
+	main_label.add_theme_constant_override("shadow_offset_y", 3)
+	vbox.add_child(main_label)
+
+	var note_label := Label.new()
+	note_label.name = "NoteLabel"
+	note_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_label.text = "«Приветствие Благой луны!»"
+	note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note_label.add_theme_font_size_override("font_size", 16)
+	note_label.add_theme_color_override("font_color", Color(0.80, 0.90, 1.0, 0.95))
+	vbox.add_child(note_label)
+
+	announcement.modulate.a = 0.0
+	ribbon.scale = Vector2(0.90, 0.90)
+	ribbon.pivot_offset = Vector2(0, 65)
+
+	var tween := announcement.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(announcement, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ribbon, "scale", Vector2(1.0, 1.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	tween.chain().tween_interval(4.0)
+
+	tween.chain().set_parallel(true)
+	tween.tween_property(announcement, "modulate:a", 0.0, 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(ribbon, "scale", Vector2(1.04, 1.04), 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+	tween.chain().tween_callback(func():
+		if is_instance_valid(announcement):
+			announcement.queue_free()
+	)
+
+func _refresh_events_badge() -> void:
+	var has_unclaimed := TeamConfig.has_unclaimed_event_rewards()
+	if btn_header_events and is_instance_valid(btn_header_events):
+		btn_header_events.visible = TeamConfig.menu_tutorial_completed
+		btn_header_events.disabled = not TeamConfig.menu_tutorial_completed
+		btn_header_events.text = "📜 События 🔴" if has_unclaimed else "📜 События"
+	if btn_menu_events and is_instance_valid(btn_menu_events):
+		var sub_lbl: Label = btn_menu_events.get_meta("card_sub_lbl", null)
+		if sub_lbl and is_instance_valid(sub_lbl):
+			if not TeamConfig.menu_tutorial_completed:
+				sub_lbl.text = "Откроется после обучения"
+			else:
+				sub_lbl.text = "Приветствие Благой луны! 🔴" if has_unclaimed else "Приветствие Благой луны!"
+
+func _refresh_training_badge() -> void:
+	var has_unclaimed := TeamConfig.has_unclaimed_squad_training_rewards()
+	if btn_header_training and is_instance_valid(btn_header_training):
+		btn_header_training.visible = TeamConfig.menu_tutorial_completed
+		btn_header_training.disabled = not TeamConfig.menu_tutorial_completed
+		btn_header_training.text = "💡 Помощь 🔴" if has_unclaimed else "💡 Помощь"
+	if btn_menu_training and is_instance_valid(btn_menu_training):
+		var sub_lbl: Label = btn_menu_training.get_meta("card_sub_lbl", null)
+		if sub_lbl and is_instance_valid(sub_lbl):
+			if not TeamConfig.menu_tutorial_completed:
+				sub_lbl.text = "Откроется с Событиями"
+			else:
+				sub_lbl.text = "Обучение & Отряды 🔴" if has_unclaimed else "Обучение & Отряды"
+	if help_tab_btn_training and is_instance_valid(help_tab_btn_training):
+		help_tab_btn_training.text = "🎓 Обучение 🔴" if has_unclaimed else "🎓 Обучение"
+
+func _build_events_screen() -> void:
+	events_screen = VBoxContainer.new()
+	events_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	events_screen.add_theme_constant_override("separation", 10)
+	events_screen.visible = false
+	add_child(events_screen)
+
+	# 1. Верхняя панель (Хедер Журнала событий)
+	var top_panel := PanelContainer.new()
+	var tp_sb := StyleBoxFlat.new()
+	tp_sb.bg_color = Color(0.06, 0.08, 0.13, 0.95)
+	tp_sb.border_color = Color(0.25, 0.35, 0.50, 0.7)
+	tp_sb.set_border_width_all(1)
+	tp_sb.set_corner_radius_all(10)
+	tp_sb.content_margin_left = 18
+	tp_sb.content_margin_right = 18
+	tp_sb.content_margin_top = 8
+	tp_sb.content_margin_bottom = 8
+	top_panel.add_theme_stylebox_override("panel", tp_sb)
+	events_screen.add_child(top_panel)
+
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 14)
+	top_panel.add_child(header_hbox)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.add_theme_constant_override("separation", 2)
+	header_hbox.add_child(title_vbox)
+
+	var header_title := Label.new()
+	header_title.text = "📜 ЖУРНАЛ СОБЫТИЙ"
+	header_title.add_theme_font_size_override("font_size", 22)
+	header_title.add_theme_color_override("font_color", Color(0.95, 0.88, 0.45))
+	title_vbox.add_child(header_title)
+
+	var header_sub := Label.new()
+	header_sub.text = "Журнал путешествий • Заметки о событиях"
+	header_sub.add_theme_font_size_override("font_size", 12)
+	header_sub.add_theme_color_override("font_color", Color(0.65, 0.72, 0.85))
+	title_vbox.add_child(header_sub)
+
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(sp)
+
+	# Плашка Блеска Свечения
+	var shine_pill := PanelContainer.new()
+	var sp_sb := StyleBoxFlat.new()
+	sp_sb.bg_color = Color(0.08, 0.12, 0.20, 0.90)
+	sp_sb.border_color = Color(0.40, 0.80, 1.0, 0.70)
+	sp_sb.set_border_width_all(1)
+	sp_sb.set_corner_radius_all(10)
+	sp_sb.content_margin_left = 14
+	sp_sb.content_margin_right = 14
+	sp_sb.content_margin_top = 4
+	sp_sb.content_margin_bottom = 4
+	shine_pill.add_theme_stylebox_override("panel", sp_sb)
+	header_hbox.add_child(shine_pill)
+
+	var shine_lbl := Label.new()
+	shine_lbl.name = "EventsHeaderShinePill"
+	shine_lbl.text = "✨ " + str(TeamConfig.shine)
+	shine_lbl.add_theme_font_size_override("font_size", 16)
+	shine_lbl.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+	shine_pill.add_child(shine_lbl)
+
+	var btn_back := Button.new()
+	btn_back.text = "✕ Закрыть"
+	btn_back.custom_minimum_size = Vector2(130, 38)
+	btn_back.add_theme_font_size_override("font_size", 14)
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.14, 0.18, 0.26, 0.95)
+	b_sb.border_color = Color(0.35, 0.45, 0.60, 0.8)
+	b_sb.set_border_width_all(1)
+	b_sb.set_corner_radius_all(8)
+	btn_back.add_theme_stylebox_override("normal", b_sb)
+	btn_back.pressed.connect(func(): _show_screen("hub"))
+	header_hbox.add_child(btn_back)
+
+	# 2. Основная область (Слева вкладки, Справа контент события)
+	var main_hbox := HBoxContainer.new()
+	main_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main_hbox.add_theme_constant_override("separation", 14)
+	events_screen.add_child(main_hbox)
+
+	# Левая панель: Список событий
+	var tabs_panel := PanelContainer.new()
+	tabs_panel.custom_minimum_size = Vector2(280, 0)
+	var tb_sb := StyleBoxFlat.new()
+	tb_sb.bg_color = Color(0.06, 0.08, 0.12, 0.95)
+	tb_sb.border_color = Color(0.24, 0.32, 0.46, 0.7)
+	tb_sb.set_border_width_all(1)
+	tb_sb.set_corner_radius_all(12)
+	tb_sb.content_margin_left = 10
+	tb_sb.content_margin_right = 10
+	tb_sb.content_margin_top = 12
+	tb_sb.content_margin_bottom = 12
+	tabs_panel.add_theme_stylebox_override("panel", tb_sb)
+	main_hbox.add_child(tabs_panel)
+
+	var tabs_vbox := VBoxContainer.new()
+	tabs_vbox.add_theme_constant_override("separation", 8)
+	tabs_panel.add_child(tabs_vbox)
+
+	var tab_lbl := Label.new()
+	tab_lbl.text = "АКТИВНЫЕ СОБЫТИЯ"
+	tab_lbl.add_theme_font_size_override("font_size", 13)
+	tab_lbl.add_theme_color_override("font_color", Color(0.65, 0.75, 0.90))
+	tabs_vbox.add_child(tab_lbl)
+
+	# Кнопка события "Ежедневные задания"
+	btn_tab_daily_quests = Button.new()
+	btn_tab_daily_quests.custom_minimum_size = Vector2(0, 64)
+	btn_tab_daily_quests.text = "📅 Ежедневные задания\n[Крутки и поручения]"
+	btn_tab_daily_quests.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_daily_quests.add_theme_font_size_override("font_size", 13)
+	btn_tab_daily_quests.pressed.connect(func(): _switch_events_tab("daily_quests"))
+	tabs_vbox.add_child(btn_tab_daily_quests)
+
+	# Кнопка события "Звёздная ассимиляция"
+	btn_tab_assimilation = Button.new()
+	btn_tab_assimilation.custom_minimum_size = Vector2(0, 64)
+	btn_tab_assimilation.text = "🌌 Звёздная ассимиляция\n[Ежедневные битвы]"
+	btn_tab_assimilation.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_assimilation.add_theme_font_size_override("font_size", 13)
+	btn_tab_assimilation.pressed.connect(func(): _switch_events_tab("stellar_assimilation"))
+	tabs_vbox.add_child(btn_tab_assimilation)
+
+	# Кнопка события "Конфетная вечеринка Сары"
+	btn_tab_candy_party = Button.new()
+	btn_tab_candy_party.custom_minimum_size = Vector2(0, 64)
+	btn_tab_candy_party.text = "🍬 Конфетная вечеринка Сары\n[Боевой ивент • 5 этапов]"
+	btn_tab_candy_party.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_candy_party.add_theme_font_size_override("font_size", 13)
+	btn_tab_candy_party.pressed.connect(func(): _switch_events_tab("candy_party"))
+	tabs_vbox.add_child(btn_tab_candy_party)
+
+	# Кнопка события "Приветствие Благой луны!"
+	btn_tab_moon = Button.new()
+	btn_tab_moon.custom_minimum_size = Vector2(0, 64)
+	btn_tab_moon.text = "🌙 Приветствие Благой луны!\n[Событие освоения]"
+	btn_tab_moon.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_moon.add_theme_font_size_override("font_size", 13)
+	btn_tab_moon.pressed.connect(func(): _switch_events_tab("blessed_moon"))
+	tabs_vbox.add_child(btn_tab_moon)
+
+	# Кнопка события "Знакомство с Краснодаром"
+	btn_tab_krasnodar = Button.new()
+	btn_tab_krasnodar.custom_minimum_size = Vector2(0, 64)
+	btn_tab_krasnodar.text = "🌆 Знакомство с Краснодаром\n[Мини-игра: Мемори]"
+	btn_tab_krasnodar.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_krasnodar.add_theme_font_size_override("font_size", 13)
+	btn_tab_krasnodar.pressed.connect(func(): _switch_events_tab("krasnodar_intro"))
+	tabs_vbox.add_child(btn_tab_krasnodar)
+
+	# Кнопка события "Симуляция Аномалий"
+	btn_tab_anomaly = Button.new()
+	btn_tab_anomaly.custom_minimum_size = Vector2(0, 64)
+	btn_tab_anomaly.text = "🌀 Симуляция Аномалий\n[Тренировка урона]"
+	btn_tab_anomaly.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_anomaly.add_theme_font_size_override("font_size", 13)
+	btn_tab_anomaly.pressed.connect(func(): _switch_events_tab("anomaly_simulation"))
+	tabs_vbox.add_child(btn_tab_anomaly)
+
+	# Кнопка события "Обучение" (Знакомство с отрядами)
+	btn_tab_training = Button.new()
+	btn_tab_training.custom_minimum_size = Vector2(0, 64)
+	btn_tab_training.text = "🎓 Обучение\n[Знакомство с отрядами]"
+	btn_tab_training.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_training.add_theme_font_size_override("font_size", 13)
+	btn_tab_training.pressed.connect(func(): _switch_events_tab("squad_training"))
+	tabs_vbox.add_child(btn_tab_training)
+
+	# Кнопка события "Штаб Эмпирейцев: Экспедиция в 2D"
+	btn_tab_hq = Button.new()
+	btn_tab_hq.custom_minimum_size = Vector2(0, 64)
+	btn_tab_hq.text = "🏃 Паркур Памяти\n[2D испытание]"
+	btn_tab_hq.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn_tab_hq.add_theme_font_size_override("font_size", 13)
+	btn_tab_hq.pressed.connect(func(): _switch_events_tab("empyrean_hq"))
+	tabs_vbox.add_child(btn_tab_hq)
+
+	# Правая панель: Рабочая область событий
+	var content_panel := PanelContainer.new()
+	content_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var cp_sb := StyleBoxFlat.new()
+	cp_sb.bg_color = Color(0.06, 0.08, 0.13, 0.92)
+	cp_sb.border_color = Color(0.22, 0.28, 0.40, 0.7)
+	cp_sb.set_border_width_all(1)
+	cp_sb.set_corner_radius_all(12)
+	cp_sb.content_margin_left = 16
+	cp_sb.content_margin_right = 16
+	cp_sb.content_margin_top = 14
+	cp_sb.content_margin_bottom = 14
+	content_panel.add_theme_stylebox_override("panel", cp_sb)
+	main_hbox.add_child(content_panel)
+
+	# Вкладка: Ежедневные задания
+	events_daily_quests_container = VBoxContainer.new()
+	events_daily_quests_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_daily_quests_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_daily_quests_container.add_theme_constant_override("separation", 12)
+	events_daily_quests_container.visible = false
+	content_panel.add_child(events_daily_quests_container)
+	DailyEventsUI.build_daily_quests_content(events_daily_quests_container, self)
+
+	# Вкладка: Звёздная ассимиляция
+	events_assimilation_container = VBoxContainer.new()
+	events_assimilation_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_assimilation_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_assimilation_container.add_theme_constant_override("separation", 12)
+	events_assimilation_container.visible = false
+	content_panel.add_child(events_assimilation_container)
+	DailyEventsUI.build_stellar_assimilation_content(events_assimilation_container, self)
+
+	# Вкладка: Конфетная вечеринка Сары
+	events_candy_party_container = VBoxContainer.new()
+	events_candy_party_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_candy_party_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_candy_party_container.add_theme_constant_override("separation", 12)
+	events_candy_party_container.visible = false
+	content_panel.add_child(events_candy_party_container)
+	CandyPartyUI.build_event_content(events_candy_party_container, self)
+
+	# Вкладка 1: «Приветствие Благой луны!»
+	events_moon_container = VBoxContainer.new()
+	events_moon_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_moon_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_moon_container.add_theme_constant_override("separation", 12)
+	content_panel.add_child(events_moon_container)
+
+	# 1. Шапка события с кнопкой "ℹ О событии"
+	var ev_header_hbox := HBoxContainer.new()
+	ev_header_hbox.add_theme_constant_override("separation", 12)
+	events_moon_container.add_child(ev_header_hbox)
+
+	var ev_title_vbox := VBoxContainer.new()
+	ev_title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ev_header_hbox.add_child(ev_title_vbox)
+
+	var ev_title_lbl := Label.new()
+	ev_title_lbl.text = "🌙 Приветствие Благой луны!"
+	ev_title_lbl.add_theme_font_size_override("font_size", 22)
+	ev_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	ev_title_vbox.add_child(ev_title_lbl)
+
+	var ev_desc_lbl := Label.new()
+	ev_desc_lbl.text = "Выполняйте задания благословения, чтобы получать Блеск Свечения и забрать главную награду события!"
+	ev_desc_lbl.add_theme_font_size_override("font_size", 13)
+	ev_desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95))
+	ev_title_vbox.add_child(ev_desc_lbl)
+
+	var btn_info := Button.new()
+	btn_info.text = "ℹ О событии"
+	btn_info.custom_minimum_size = Vector2(130, 36)
+	btn_info.add_theme_font_size_override("font_size", 13)
+	var bi_sb := StyleBoxFlat.new()
+	bi_sb.bg_color = Color(0.12, 0.16, 0.24, 0.9)
+	bi_sb.border_color = Color(0.35, 0.45, 0.65, 0.7)
+	bi_sb.set_border_width_all(1)
+	bi_sb.set_corner_radius_all(8)
+	btn_info.add_theme_stylebox_override("normal", bi_sb)
+	btn_info.pressed.connect(_show_event_info_dialog)
+	ev_header_hbox.add_child(btn_info)
+
+	# 2. Карточка Главной Награды (Ленская: Хранитель небес + 10 ✨)
+	var gp_card := PanelContainer.new()
+	gp_card.custom_minimum_size = Vector2(0, 100)
+	var gp_sb := StyleBoxFlat.new()
+	gp_sb.bg_color = Color(0.10, 0.13, 0.22, 0.95)
+	gp_sb.border_color = Color(1.0, 0.82, 0.28, 0.9)
+	gp_sb.set_border_width_all(2)
+	gp_sb.set_corner_radius_all(12)
+	gp_sb.content_margin_left = 14
+	gp_sb.content_margin_right = 14
+	gp_sb.content_margin_top = 10
+	gp_sb.content_margin_bottom = 10
+	gp_card.add_theme_stylebox_override("panel", gp_sb)
+	events_moon_container.add_child(gp_card)
+
+	var gp_hbox := HBoxContainer.new()
+	gp_hbox.add_theme_constant_override("separation", 16)
+	gp_card.add_child(gp_hbox)
+
+	# Карточка 4★ персонажа Ленской в рамочке
+	var char_card := PanelContainer.new()
+	char_card.custom_minimum_size = Vector2(86, 86)
+	var cc_sb := StyleBoxFlat.new()
+	cc_sb.bg_color = Color(0.15, 0.09, 0.24, 0.95)
+	cc_sb.border_color = Color(0.78, 0.45, 0.98, 0.90)
+	cc_sb.set_border_width_all(2)
+	cc_sb.set_corner_radius_all(10)
+	cc_sb.set_content_margin_all(6)
+	char_card.add_theme_stylebox_override("panel", cc_sb)
+	gp_hbox.add_child(char_card)
+
+	var cc_vbox := VBoxContainer.new()
+	cc_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	cc_vbox.add_theme_constant_override("separation", 2)
+	char_card.add_child(cc_vbox)
+
+	var cc_elem := Label.new()
+	cc_elem.text = "✦"
+	cc_elem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cc_elem.add_theme_font_size_override("font_size", 20)
+	cc_elem.add_theme_color_override("font_color", CombatConstants.get_element_color(CombatConstants.Element.IMAGINARY))
+	cc_vbox.add_child(cc_elem)
+
+	var cc_path := Label.new()
+	cc_path.text = "Охота"
+	cc_path.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cc_path.add_theme_font_size_override("font_size", 11)
+	cc_path.add_theme_color_override("font_color", Color(0.85, 0.90, 1.0))
+	cc_vbox.add_child(cc_path)
+
+	var cc_stars := Label.new()
+	cc_stars.text = "★★★★"
+	cc_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cc_stars.add_theme_font_size_override("font_size", 10)
+	cc_stars.add_theme_color_override("font_color", Color(0.85, 0.60, 1.0))
+	cc_vbox.add_child(cc_stars)
+
+	var gp_details_vbox := VBoxContainer.new()
+	gp_details_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gp_details_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	gp_details_vbox.add_theme_constant_override("separation", 4)
+	gp_hbox.add_child(gp_details_vbox)
+
+	var gp_title := Label.new()
+	gp_title.text = "👑 ГЛАВНАЯ НАГРАДА: Ленская • Хранитель небес 4★"
+	gp_title.add_theme_font_size_override("font_size", 16)
+	gp_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+	gp_details_vbox.add_child(gp_title)
+
+	var gp_sub := Label.new()
+	gp_sub.text = "Бесплатный 4★ персонаж (или +1 Эйдолон до E6) + ✨ 10 Блеска Свечения"
+	gp_sub.add_theme_font_size_override("font_size", 13)
+	gp_sub.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
+	gp_details_vbox.add_child(gp_sub)
+
+	var prog_row := HBoxContainer.new()
+	prog_row.add_theme_constant_override("separation", 12)
+	gp_details_vbox.add_child(prog_row)
+
+	grand_prize_progress_bar = ProgressBar.new()
+	grand_prize_progress_bar.min_value = 0
+	grand_prize_progress_bar.max_value = 8
+	grand_prize_progress_bar.value = 0
+	grand_prize_progress_bar.custom_minimum_size = Vector2(260, 16)
+	grand_prize_progress_bar.show_percentage = false
+	var pb_bg := StyleBoxFlat.new()
+	pb_bg.bg_color = Color(0.08, 0.10, 0.16, 0.8)
+	pb_bg.set_corner_radius_all(6)
+	grand_prize_progress_bar.add_theme_stylebox_override("background", pb_bg)
+	var pb_fg := StyleBoxFlat.new()
+	pb_fg.bg_color = Color(0.95, 0.75, 0.20, 1.0)
+	pb_fg.set_corner_radius_all(6)
+	grand_prize_progress_bar.add_theme_stylebox_override("fill", pb_fg)
+	prog_row.add_child(grand_prize_progress_bar)
+
+	grand_prize_progress_lbl = Label.new()
+	grand_prize_progress_lbl.text = "Выполнено заданий: 0 / 8"
+	grand_prize_progress_lbl.add_theme_font_size_override("font_size", 12)
+	grand_prize_progress_lbl.add_theme_color_override("font_color", Color(0.85, 0.90, 1.0))
+	prog_row.add_child(grand_prize_progress_lbl)
+
+	grand_prize_claim_btn = Button.new()
+	grand_prize_claim_btn.text = "🔒 8 заданий"
+	grand_prize_claim_btn.disabled = true
+	grand_prize_claim_btn.custom_minimum_size = Vector2(180, 48)
+	grand_prize_claim_btn.add_theme_font_size_override("font_size", 15)
+	grand_prize_claim_btn.pressed.connect(_on_claim_event_grand_prize)
+	gp_hbox.add_child(grand_prize_claim_btn)
+
+	# 3. Список заданий события (Скроллируемый)
+	var list_header := Label.new()
+	list_header.text = "📋 Задания события (+4 ✨ за каждое):"
+	list_header.add_theme_font_size_override("font_size", 14)
+	list_header.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	events_moon_container.add_child(list_header)
+
+	var scroll := SmoothScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_moon_container.add_child(scroll)
+
+	events_tasks_vbox = VBoxContainer.new()
+	events_tasks_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_tasks_vbox.add_theme_constant_override("separation", 8)
+	scroll.add_child(events_tasks_vbox)
+
+	# Вкладка 2: «Знакомство с Краснодаром»
+	events_krasnodar_container = VBoxContainer.new()
+	events_krasnodar_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_krasnodar_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_krasnodar_container.add_theme_constant_override("separation", 14)
+	events_krasnodar_container.visible = false
+	content_panel.add_child(events_krasnodar_container)
+	_build_events_krasnodar_tab_content()
+
+	# Вкладка 3: «Симуляция Аномалий»
+	events_anomaly_container = VBoxContainer.new()
+	events_anomaly_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_anomaly_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_anomaly_container.add_theme_constant_override("separation", 14)
+	events_anomaly_container.visible = false
+	content_panel.add_child(events_anomaly_container)
+	_build_events_anomaly_tab_content()
+
+	# Вкладка 4: «Обучение: Знакомство с отрядами»
+	events_training_container = VBoxContainer.new()
+	events_training_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_training_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_training_container.add_theme_constant_override("separation", 14)
+	events_training_container.visible = false
+	content_panel.add_child(events_training_container)
+	_build_events_training_tab_content()
+
+	# Вкладка 5: «Штаб Эмпирейцев: Экспедиция в 2D»
+	events_hq_container = VBoxContainer.new()
+	events_hq_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_hq_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_hq_container.add_theme_constant_override("separation", 14)
+	events_hq_container.visible = false
+	content_panel.add_child(events_hq_container)
+	_build_events_hq_tab_content()
+
+	_switch_events_tab("blessed_moon")
+	_refresh_events_screen()
+
+func _refresh_events_screen() -> void:
+	if not events_screen or not is_instance_valid(events_screen):
+		return
+	_refresh_events_badge()
+
+	# Обновление верхней валютной плашки в шапке Журнала событий
+	var shine_lbl: Label = events_screen.find_child("EventsHeaderShinePill", true, false)
+	if shine_lbl:
+		shine_lbl.text = "✨ " + str(TeamConfig.shine)
+
+	# Обновление вкладок и бейджей
+	var has_moon_unclaimed := false
+	for tk in [
+		"cavern_dungeons", "upgrade_relics", "clear_level_12", "buy_shop_characters",
+		"kaori_mortal_world_set", "gacha_pulls", "kaori_arrows_cone", "planar_dungeons"
+	]:
+		if TeamConfig.is_event_task_ready_to_claim("blessed_moon", tk):
+			has_moon_unclaimed = true
+			break
+	if TeamConfig.is_event_grand_prize_ready("blessed_moon") and not TeamConfig.is_event_grand_prize_claimed("blessed_moon"):
+		has_moon_unclaimed = true
+	
+	var is_k_claimed: bool = TeamConfig.is_krasnodar_grand_prize_claimed()
+	var is_k_done: bool = TeamConfig.is_krasnodar_event_completed()
+	var has_krasnodar_unclaimed := (is_k_done and not is_k_claimed)
+
+	# Вкладка: Ежедневные задания
+	var has_daily_unclaimed := DailyQuestManager.has_unclaimed_rewards()
+	if btn_tab_daily_quests:
+		btn_tab_daily_quests.text = "📅 Ежедневные задания 🔴\n[Крутки и поручения]" if has_daily_unclaimed else "📅 Ежедневные задания\n[Крутки и поручения]"
+		var sb_dq := StyleBoxFlat.new()
+		sb_dq.set_corner_radius_all(8)
+		sb_dq.content_margin_left = 12
+		if events_active_tab == "daily_quests":
+			sb_dq.bg_color = Color(0.14, 0.18, 0.28, 0.95)
+			sb_dq.border_color = Color(0.95, 0.80, 0.30, 0.95)
+			sb_dq.set_border_width_all(2)
+			btn_tab_daily_quests.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+		else:
+			sb_dq.bg_color = Color(0.08, 0.10, 0.15, 0.7)
+			sb_dq.border_color = Color(0.20, 0.25, 0.35, 0.5)
+			sb_dq.set_border_width_all(1)
+			btn_tab_daily_quests.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_tab_daily_quests.add_theme_stylebox_override("normal", sb_dq)
+
+	if events_active_tab == "daily_quests":
+		DailyEventsUI.refresh_daily_quests_content(events_daily_quests_container, self)
+
+	# Вкладка: Звёздная ассимиляция
+	if btn_tab_assimilation:
+		btn_tab_assimilation.text = "🌌 Звёздная ассимиляция\n[Ежедневные битвы]"
+		var sb_as := StyleBoxFlat.new()
+		sb_as.set_corner_radius_all(8)
+		sb_as.content_margin_left = 12
+		if events_active_tab == "stellar_assimilation":
+			sb_as.bg_color = Color(0.14, 0.18, 0.28, 0.95)
+			sb_as.border_color = Color(0.95, 0.80, 0.30, 0.95)
+			sb_as.set_border_width_all(2)
+			btn_tab_assimilation.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+		else:
+			sb_as.bg_color = Color(0.08, 0.10, 0.15, 0.7)
+			sb_as.border_color = Color(0.20, 0.25, 0.35, 0.5)
+			sb_as.set_border_width_all(1)
+			btn_tab_assimilation.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_tab_assimilation.add_theme_stylebox_override("normal", sb_as)
+
+	if events_active_tab == "stellar_assimilation":
+		DailyEventsUI.refresh_stellar_assimilation_content(events_assimilation_container, self)
+
+	# Вкладка: Конфетная вечеринка Сары
+	if btn_tab_candy_party:
+		var cp_unclaimed := CandyPartyManager.get_total_unclaimed_count()
+		var cp_dot := " 🔴" if cp_unclaimed > 0 else ""
+		btn_tab_candy_party.text = "🍬 Конфетная вечеринка Сары%s\n[Основные цели: %d/15]" % [cp_dot, CandyPartyManager.get_main_claimed_count()]
+		var sb_cp := StyleBoxFlat.new()
+		sb_cp.set_corner_radius_all(8)
+		sb_cp.content_margin_left = 12
+		if events_active_tab == "candy_party":
+			sb_cp.bg_color = Color(0.24, 0.09, 0.24, 0.96)
+			sb_cp.border_color = Color(1.0, 0.45, 0.80, 0.98)
+			sb_cp.set_border_width_all(2)
+			btn_tab_candy_party.add_theme_color_override("font_color", Color(1.0, 0.85, 0.95))
+		else:
+			sb_cp.bg_color = Color(0.11, 0.08, 0.16, 0.78)
+			sb_cp.border_color = Color(0.45, 0.22, 0.40, 0.65)
+			sb_cp.set_border_width_all(1)
+			btn_tab_candy_party.add_theme_color_override("font_color", Color(0.92, 0.72, 0.88))
+		btn_tab_candy_party.add_theme_stylebox_override("normal", sb_cp)
+
+	if events_active_tab == "candy_party":
+		CandyPartyUI.refresh_event_content(events_candy_party_container, self)
+
+	if btn_tab_moon:
+		btn_tab_moon.text = "🌙 Приветствие Благой луны! 🔴\n[Событие освоения]" if has_moon_unclaimed else "🌙 Приветствие Благой луны!\n[Событие освоения]"
+		var sb_m := StyleBoxFlat.new()
+		sb_m.set_corner_radius_all(8)
+		sb_m.content_margin_left = 12
+		if events_active_tab == "blessed_moon":
+			sb_m.bg_color = Color(0.14, 0.18, 0.28, 0.95)
+			sb_m.border_color = Color(0.95, 0.80, 0.30, 0.95)
+			sb_m.set_border_width_all(2)
+			btn_tab_moon.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+		else:
+			sb_m.bg_color = Color(0.08, 0.10, 0.15, 0.7)
+			sb_m.border_color = Color(0.20, 0.25, 0.35, 0.5)
+			sb_m.set_border_width_all(1)
+			btn_tab_moon.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_tab_moon.add_theme_stylebox_override("normal", sb_m)
+
+	if btn_tab_krasnodar:
+		if not TeamConfig.is_krasnodar_memory_unlocked():
+			btn_tab_krasnodar.text = "🔒 Знакомство с Краснодаром\n[с 5 уровня]"
+		else:
+			btn_tab_krasnodar.text = "🌆 Знакомство с Краснодаром 🔴\n[Мини-игра: Мемори]" if has_krasnodar_unclaimed else "🌆 Знакомство с Краснодаром\n[Мини-игра: Мемори]"
+		var sb_k := StyleBoxFlat.new()
+		sb_k.set_corner_radius_all(8)
+		sb_k.content_margin_left = 12
+		if events_active_tab == "krasnodar_intro":
+			sb_k.bg_color = Color(0.14, 0.18, 0.28, 0.95)
+			sb_k.border_color = Color(0.95, 0.80, 0.30, 0.95)
+			sb_k.set_border_width_all(2)
+			btn_tab_krasnodar.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+		else:
+			sb_k.bg_color = Color(0.08, 0.10, 0.15, 0.7)
+			sb_k.border_color = Color(0.20, 0.25, 0.35, 0.5)
+			sb_k.set_border_width_all(1)
+			btn_tab_krasnodar.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_tab_krasnodar.add_theme_stylebox_override("normal", sb_k)
+
+	var best_anom := TeamConfig.get_anomaly_high_score("rimes")
+	var best_beel := TeamConfig.get_anomaly_high_score("beelzebub")
+	var has_anomaly_unclaimed := false
+	if (best_anom >= 1000000 and not TeamConfig.is_anomaly_task_claimed("1m_score")) or \
+	   (best_anom >= 2000000 and not TeamConfig.is_anomaly_task_claimed("2m_score")) or \
+	   (best_anom >= 3000000 and not TeamConfig.is_anomaly_task_claimed("3m_score")) or \
+	   (best_beel >= 4000000 and not TeamConfig.is_anomaly_task_claimed("beel_4m_score")) or \
+	   (best_beel >= 8000000 and not TeamConfig.is_anomaly_task_claimed("beel_8m_score")):
+		has_anomaly_unclaimed = true
+
+	if btn_tab_anomaly:
+		if not TeamConfig.is_anomaly_simulation_unlocked():
+			btn_tab_anomaly.text = "🔒 Симуляция Аномалий\n[с 40 уровня]"
+		else:
+			btn_tab_anomaly.text = "🌀 Симуляция Аномалий 🔴\n[Тренировка урона]" if has_anomaly_unclaimed else "🌀 Симуляция Аномалий\n[Тренировка урона]"
+		var sb_a := StyleBoxFlat.new()
+		sb_a.set_corner_radius_all(8)
+		sb_a.content_margin_left = 12
+		if events_active_tab == "anomaly_simulation":
+			sb_a.bg_color = Color(0.14, 0.18, 0.28, 0.95)
+			sb_a.border_color = Color(0.95, 0.80, 0.30, 0.95)
+			sb_a.set_border_width_all(2)
+			btn_tab_anomaly.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+		else:
+			sb_a.bg_color = Color(0.08, 0.10, 0.15, 0.7)
+			sb_a.border_color = Color(0.20, 0.25, 0.35, 0.5)
+			sb_a.set_border_width_all(1)
+			btn_tab_anomaly.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_tab_anomaly.add_theme_stylebox_override("normal", sb_a)
+
+	if events_active_tab == "anomaly_simulation":
+		_refresh_anomaly_simulation_ui()
+
+	var has_training_unclaimed := TeamConfig.has_unclaimed_squad_training_rewards()
+	if btn_tab_training:
+		if not TeamConfig.is_squad_training_unlocked():
+			btn_tab_training.text = "🔒 Обучение\n[с 5 уровня]"
+		else:
+			btn_tab_training.text = "🎓 Обучение 🔴\n[Знакомство с отрядами]" if has_training_unclaimed else "🎓 Обучение\n[Знакомство с отрядами]"
+		var sb_t := StyleBoxFlat.new()
+		sb_t.set_corner_radius_all(8)
+		sb_t.content_margin_left = 12
+		if events_active_tab == "squad_training":
+			sb_t.bg_color = Color(0.14, 0.18, 0.28, 0.95)
+			sb_t.border_color = Color(0.95, 0.80, 0.30, 0.95)
+			sb_t.set_border_width_all(2)
+			btn_tab_training.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+		else:
+			sb_t.bg_color = Color(0.08, 0.10, 0.15, 0.7)
+			sb_t.border_color = Color(0.20, 0.25, 0.35, 0.5)
+			sb_t.set_border_width_all(1)
+			btn_tab_training.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_tab_training.add_theme_stylebox_override("normal", sb_t)
+
+	if events_active_tab == "squad_training":
+		_refresh_events_training_tab_content()
+
+	var has_hq_unclaimed := TeamConfig.has_unclaimed_hq_event_rewards()
+	if btn_tab_hq:
+		if not TeamConfig.is_parkour_unlocked():
+			btn_tab_hq.text = "🔒 Паркур Памяти\n[с 20 уровня]"
+		else:
+			btn_tab_hq.text = "🏃 Паркур Памяти 🔴\n[2D испытание]" if has_hq_unclaimed else "🏃 Паркур Памяти\n[2D испытание]"
+		var sb_h := StyleBoxFlat.new()
+		sb_h.set_corner_radius_all(8)
+		sb_h.content_margin_left = 12
+		if events_active_tab == "empyrean_hq":
+			sb_h.bg_color = Color(0.14, 0.18, 0.28, 0.95)
+			sb_h.border_color = Color(0.95, 0.80, 0.30, 0.95)
+			sb_h.set_border_width_all(2)
+			btn_tab_hq.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+		else:
+			sb_h.bg_color = Color(0.08, 0.10, 0.15, 0.7)
+			sb_h.border_color = Color(0.20, 0.25, 0.35, 0.5)
+			sb_h.set_border_width_all(1)
+			btn_tab_hq.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		btn_tab_hq.add_theme_stylebox_override("normal", sb_h)
+
+	if events_active_tab == "empyrean_hq":
+		_refresh_events_hq_tab_content()
+
+	# Обновление состояния награды Краснодара
+	if krasnodar_gp_status_lbl:
+		if is_k_claimed:
+			krasnodar_gp_status_lbl.text = "✓ Награда получена! (+10 ✨ добавлено на ваш баланс)"
+			krasnodar_gp_status_lbl.add_theme_color_override("font_color", Color(0.45, 0.85, 0.50))
+		elif is_k_done:
+			krasnodar_gp_status_lbl.text = "✨ Поле Мемори пройдено! Награда события доступна к получению."
+			krasnodar_gp_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+		else:
+			krasnodar_gp_status_lbl.text = "🔒 Заблокировано: полностью откройте все 40 карточек в игре Мемори!"
+			krasnodar_gp_status_lbl.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+
+	if krasnodar_gp_claim_btn:
+		if is_k_claimed:
+			krasnodar_gp_claim_btn.text = "✓ ПОЛУЧЕНО"
+			krasnodar_gp_claim_btn.disabled = true
+			var sb_done := StyleBoxFlat.new()
+			sb_done.bg_color = Color(0.12, 0.16, 0.22, 0.8)
+			sb_done.border_color = Color(0.3, 0.4, 0.5, 0.5)
+			sb_done.set_border_width_all(1)
+			sb_done.set_corner_radius_all(8)
+			krasnodar_gp_claim_btn.add_theme_stylebox_override("normal", sb_done)
+			krasnodar_gp_claim_btn.add_theme_stylebox_override("disabled", sb_done)
+			krasnodar_gp_claim_btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.60, 0.70))
+		elif is_k_done:
+			krasnodar_gp_claim_btn.text = "✨ ЗАБРАТЬ 10 КРУТОК!"
+			krasnodar_gp_claim_btn.disabled = false
+			var sb_act := StyleBoxFlat.new()
+			sb_act.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+			sb_act.border_color = Color(1.0, 0.9, 0.4, 1.0)
+			sb_act.set_border_width_all(2)
+			sb_act.set_corner_radius_all(8)
+			krasnodar_gp_claim_btn.add_theme_stylebox_override("normal", sb_act)
+			krasnodar_gp_claim_btn.add_theme_stylebox_override("hover", sb_act)
+			krasnodar_gp_claim_btn.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+		else:
+			krasnodar_gp_claim_btn.text = "🔒 10 круток"
+			krasnodar_gp_claim_btn.disabled = true
+			var sb_dis := StyleBoxFlat.new()
+			sb_dis.bg_color = Color(0.10, 0.12, 0.18, 0.6)
+			sb_dis.border_color = Color(0.25, 0.30, 0.40, 0.4)
+			sb_dis.set_border_width_all(1)
+			sb_dis.set_corner_radius_all(8)
+			krasnodar_gp_claim_btn.add_theme_stylebox_override("disabled", sb_dis)
+			krasnodar_gp_claim_btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.60, 0.70))
+
+	if krasnodar_play_btn:
+		if TeamConfig.is_krasnodar_memory_reward_claimed():
+			krasnodar_play_btn.text = "▶ ИГРАТЬ В МЕМОРИ (ТРЕНИРОВКА)"
+		else:
+			krasnodar_play_btn.text = "▶ ИГРАТЬ В МЕМОРИ (40 КАРТОЧЕК)"
+
+	if krasnodar_one_time_notice_lbl:
+		if TeamConfig.is_krasnodar_memory_reward_claimed():
+			krasnodar_one_time_notice_lbl.text = "ℹ Награда за Мемори (+20 ✨) уже получена. За повторные прохождения крутки не начисляются."
+			krasnodar_one_time_notice_lbl.add_theme_color_override("font_color", Color(0.85, 0.70, 0.40))
+		else:
+			krasnodar_one_time_notice_lbl.text = "⚠️ Награда за Мемори (+20 ✨) даётся только 1 раз за первое полное прохождение."
+			krasnodar_one_time_notice_lbl.add_theme_color_override("font_color", Color(0.70, 0.80, 0.95))
+
+	# Обновление прогресса Главной Награды
+	var is_gp_claimed: bool = TeamConfig.is_event_grand_prize_claimed("blessed_moon")
+	var is_gp_ready: bool = TeamConfig.is_event_grand_prize_ready("blessed_moon")
+
+	var all_tasks_keys := [
+		"cavern_dungeons", "upgrade_relics", "clear_level_12", "buy_shop_characters",
+		"kaori_mortal_world_set", "gacha_pulls", "kaori_arrows_cone", "planar_dungeons"
+	]
+	var completed_count := 0
+	for tk in all_tasks_keys:
+		if TeamConfig.is_event_task_completed("blessed_moon", tk):
+			completed_count += 1
+
+	if grand_prize_progress_bar:
+		grand_prize_progress_bar.value = completed_count
+	if grand_prize_progress_lbl:
+		grand_prize_progress_lbl.text = "Выполнено заданий: %d / 8" % completed_count
+
+	if grand_prize_claim_btn:
+		if is_gp_claimed:
+			grand_prize_claim_btn.text = "✓ ПОЛУЧЕНО"
+			grand_prize_claim_btn.disabled = true
+			var sb_done := StyleBoxFlat.new()
+			sb_done.bg_color = Color(0.12, 0.16, 0.22, 0.8)
+			sb_done.border_color = Color(0.3, 0.4, 0.5, 0.5)
+			sb_done.set_border_width_all(1)
+			sb_done.set_corner_radius_all(8)
+			grand_prize_claim_btn.add_theme_stylebox_override("normal", sb_done)
+			grand_prize_claim_btn.add_theme_stylebox_override("disabled", sb_done)
+		elif is_gp_ready:
+			grand_prize_claim_btn.text = "✨ ЗАБРАТЬ НАГРАДУ!"
+			grand_prize_claim_btn.disabled = false
+			var sb_act := StyleBoxFlat.new()
+			sb_act.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+			sb_act.border_color = Color(1.0, 0.9, 0.4, 1.0)
+			sb_act.set_border_width_all(2)
+			sb_act.set_corner_radius_all(8)
+			grand_prize_claim_btn.add_theme_stylebox_override("normal", sb_act)
+			grand_prize_claim_btn.add_theme_stylebox_override("hover", sb_act)
+			grand_prize_claim_btn.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+		else:
+			grand_prize_claim_btn.text = "🔒 8 заданий (%d/8)" % completed_count
+			grand_prize_claim_btn.disabled = true
+			var sb_dis := StyleBoxFlat.new()
+			sb_dis.bg_color = Color(0.10, 0.12, 0.18, 0.6)
+			sb_dis.border_color = Color(0.25, 0.30, 0.40, 0.4)
+			sb_dis.set_border_width_all(1)
+			sb_dis.set_corner_radius_all(8)
+			grand_prize_claim_btn.add_theme_stylebox_override("disabled", sb_dis)
+			grand_prize_claim_btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.60, 0.70))
+
+	# Перерисовка списка заданий
+	if not events_tasks_vbox:
+		return
+
+	for child in events_tasks_vbox.get_children():
+		child.queue_free()
+
+	var tasks_data := [
+		{
+			"id": "cavern_dungeons",
+			"title": "Пройдите Данжи Пещерных реликвий 3 раза",
+			"icon": "🏛️",
+			"jump": "cavern"
+		},
+		{
+			"id": "upgrade_relics",
+			"title": "Улучшите 4 реликвии до 12 уровня",
+			"icon": "⚡",
+			"jump": "upgrade_relics"
+		},
+		{
+			"id": "clear_level_12",
+			"title": "Пройдите уровень 12",
+			"icon": "⚔️",
+			"jump": "level_12"
+		},
+		{
+			"id": "buy_shop_characters",
+			"title": "Купите двух персонажей в магазине",
+			"icon": "🛒",
+			"jump": "shop"
+		},
+		{
+			"id": "kaori_mortal_world_set",
+			"title": "Поставьте на Каори 4 реликвии из сета «Отпор бренного мира»",
+			"icon": "🛡️",
+			"jump": "kaori_relics"
+		},
+		{
+			"id": "gacha_pulls",
+			"title": "Покрутите любой баннер 20 раз",
+			"icon": "✦",
+			"jump": "gacha"
+		},
+		{
+			"id": "kaori_arrows_cone",
+			"title": "Поставьте на Каори конус «Стрелы»",
+			"icon": "🏹",
+			"jump": "kaori_cone"
+		},
+		{
+			"id": "planar_dungeons",
+			"title": "Пройдите 3 Планарных данжа",
+			"icon": "🌌",
+			"jump": "planar"
+		}
+	]
+
+	for t in tasks_data:
+		var t_id: String = t["id"]
+		var info: Dictionary = TeamConfig.get_event_task_progress("blessed_moon", t_id)
+		var is_claimed: bool = bool(info.get("is_claimed", false))
+		var is_done: bool = bool(info.get("is_done", false))
+		var cur: int = int(info.get("current", 0))
+		var req: int = int(info.get("required", 1))
+
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(0, 56)
+		var sb := StyleBoxFlat.new()
+		if is_claimed:
+			sb.bg_color = Color(0.06, 0.08, 0.12, 0.65)
+			sb.border_color = Color(0.18, 0.22, 0.30, 0.5)
+		elif is_done:
+			sb.bg_color = Color(0.09, 0.15, 0.22, 0.90)
+			sb.border_color = Color(0.35, 0.75, 1.0, 0.8)
+		else:
+			sb.bg_color = Color(0.07, 0.09, 0.14, 0.85)
+			sb.border_color = Color(0.22, 0.28, 0.38, 0.6)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(10)
+		sb.set_content_margin_all(8)
+		card.add_theme_stylebox_override("panel", sb)
+		events_tasks_vbox.add_child(card)
+
+		var hbox := HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 12)
+		card.add_child(hbox)
+
+		var icon_lbl := Label.new()
+		icon_lbl.text = t["icon"]
+		icon_lbl.add_theme_font_size_override("font_size", 22)
+		hbox.add_child(icon_lbl)
+
+		var text_vbox := VBoxContainer.new()
+		text_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+		text_vbox.add_theme_constant_override("separation", 2)
+		hbox.add_child(text_vbox)
+
+		var title_lbl := Label.new()
+		title_lbl.text = t["title"]
+		title_lbl.add_theme_font_size_override("font_size", 14)
+		if is_claimed:
+			title_lbl.add_theme_color_override("font_color", Color(0.6, 0.65, 0.75))
+		elif is_done:
+			title_lbl.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+		else:
+			title_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
+		text_vbox.add_child(title_lbl)
+
+		var prog_lbl := Label.new()
+		prog_lbl.add_theme_font_size_override("font_size", 12)
+		if is_claimed:
+			prog_lbl.text = "Статус: Награда получена"
+			prog_lbl.add_theme_color_override("font_color", Color(0.45, 0.75, 0.50))
+		elif is_done:
+			prog_lbl.text = "Статус: Завершено (%d / %d) — Готово к получению!" % [cur, req]
+			prog_lbl.add_theme_color_override("font_color", Color(0.4, 0.9, 1.0))
+		else:
+			prog_lbl.text = "Прогресс: %d / %d" % [cur, req]
+			prog_lbl.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		text_vbox.add_child(prog_lbl)
+
+		# Плашка награды: ✨ 4 Блеска Свечения
+		var rew_pill := PanelContainer.new()
+		var r_sb := StyleBoxFlat.new()
+		r_sb.bg_color = Color(0.08, 0.12, 0.20, 0.85)
+		r_sb.border_color = Color(0.35, 0.70, 1.0, 0.7)
+		r_sb.set_border_width_all(1)
+		r_sb.set_corner_radius_all(6)
+		r_sb.content_margin_left = 10
+		r_sb.content_margin_right = 10
+		r_sb.content_margin_top = 4
+		r_sb.content_margin_bottom = 4
+		rew_pill.add_theme_stylebox_override("panel", r_sb)
+		hbox.add_child(rew_pill)
+
+		var rew_lbl := Label.new()
+		rew_lbl.text = "✨ 4"
+		rew_lbl.add_theme_font_size_override("font_size", 14)
+		rew_lbl.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
+		rew_pill.add_child(rew_lbl)
+
+		# Кнопка с лупой для быстрого перехода
+		var btn_jump := Button.new()
+		btn_jump.text = "🔍"
+		btn_jump.tooltip_text = "Перейти к заданию"
+		btn_jump.custom_minimum_size = Vector2(44, 36)
+		btn_jump.add_theme_font_size_override("font_size", 16)
+		var j_sb := StyleBoxFlat.new()
+		j_sb.bg_color = Color(0.12, 0.16, 0.24, 0.9)
+		j_sb.border_color = Color(0.30, 0.42, 0.60, 0.8)
+		j_sb.set_border_width_all(1)
+		j_sb.set_corner_radius_all(8)
+		btn_jump.add_theme_stylebox_override("normal", j_sb)
+		var j_target: String = t["jump"]
+		btn_jump.pressed.connect(func(): _handle_event_jump(j_target))
+		hbox.add_child(btn_jump)
+
+		# Кнопка забора / статус
+		var btn_claim := Button.new()
+		btn_claim.custom_minimum_size = Vector2(110, 36)
+		btn_claim.add_theme_font_size_override("font_size", 13)
+		if is_claimed:
+			btn_claim.text = "✓ Получено"
+			btn_claim.disabled = true
+			var c_sb := StyleBoxFlat.new()
+			c_sb.bg_color = Color(0.10, 0.12, 0.16, 0.6)
+			c_sb.border_color = Color(0.2, 0.25, 0.3, 0.4)
+			c_sb.set_border_width_all(1)
+			c_sb.set_corner_radius_all(8)
+			btn_claim.add_theme_stylebox_override("disabled", c_sb)
+			btn_claim.add_theme_color_override("font_disabled_color", Color(0.5, 0.55, 0.6))
+		elif is_done:
+			btn_claim.text = "Получить"
+			btn_claim.disabled = false
+			var c_sb := StyleBoxFlat.new()
+			c_sb.bg_color = Color(0.20, 0.55, 0.40, 0.95)
+			c_sb.border_color = Color(0.35, 0.90, 0.60, 1.0)
+			c_sb.set_border_width_all(1)
+			c_sb.set_corner_radius_all(8)
+			btn_claim.add_theme_stylebox_override("normal", c_sb)
+			var cur_tid: String = t_id
+			btn_claim.pressed.connect(func():
+				if TeamConfig.claim_event_task("blessed_moon", cur_tid):
+					_update_coins_display()
+					_refresh_events_screen()
+					_refresh_events_badge()
+					notification_label.text = "✨ Получено +4 Блеска Свечения!"
+			)
+		else:
+			btn_claim.text = "%d / %d" % [cur, req]
+			btn_claim.disabled = true
+			var c_sb := StyleBoxFlat.new()
+			c_sb.bg_color = Color(0.10, 0.12, 0.18, 0.6)
+			c_sb.border_color = Color(0.25, 0.30, 0.40, 0.4)
+			c_sb.set_border_width_all(1)
+			c_sb.set_corner_radius_all(8)
+			btn_claim.add_theme_stylebox_override("disabled", c_sb)
+			btn_claim.add_theme_color_override("font_disabled_color", Color(0.55, 0.60, 0.70))
+		hbox.add_child(btn_claim)
+
+func _handle_event_jump(target: String) -> void:
+	match target:
+		"cavern":
+			_switch_relic_farming_tab("cavern")
+			_show_screen("relic_farming")
+		"planar":
+			_switch_relic_farming_tab("planar")
+			_show_screen("relic_farming")
+		"upgrade_relics":
+			_show_screen("characters")
+			_switch_char_section(2)
+		"level_12":
+			_show_screen("levels")
+			if levels_map_scroll:
+				levels_map_scroll.scroll_to_h(1400.0)
+		"shop":
+			_refresh_shop_ui()
+			_show_screen("shop")
+		"gacha":
+			_show_screen("gacha")
+		"kaori_relics":
+			if "kaori" in TeamConfig.unlocked_characters:
+				_show_screen("characters")
+				_select_char_for_build("kaori")
+				_switch_char_section(2)
+			else:
+				_refresh_shop_ui()
+				_show_screen("shop")
+				notification_label.text = "💡 Каори доступна в Магазине. Приобретите её для настройки реликвий!"
+		"kaori_cone":
+			if "kaori" in TeamConfig.unlocked_characters:
+				_show_screen("characters")
+				_select_char_for_build("kaori")
+				_switch_char_section(1)
+			else:
+				_refresh_shop_ui()
+				_show_screen("shop")
+				notification_label.text = "💡 Каори доступна в Магазине. Приобретите её для настройки светового конуса!"
+
+func _on_claim_event_grand_prize() -> void:
+	if not TeamConfig.is_event_grand_prize_ready("blessed_moon"):
+		notification_label.text = "❌ Выполните все 8 заданий события!"
+		return
+	if TeamConfig.is_event_grand_prize_claimed("blessed_moon"):
+		notification_label.text = "Награда уже получена."
+		return
+	var char_res := TeamConfig.claim_event_grand_prize("blessed_moon")
+	_update_coins_display()
+	_refresh_events_screen()
+	_refresh_events_badge()
+	_show_event_grand_prize_claimed_dialog(char_res)
+
+func _show_event_grand_prize_claimed_dialog(char_res: Dictionary) -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 420)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.08, 0.14, 0.98)
+	sb.border_color = Color(1.0, 0.85, 0.3, 1.0)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🌟 ГЛАВНАЯ НАГРАДА ПОЛУЧЕНА!"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	vbox.add_child(title_lbl)
+
+	# Карточка 4★ персонажа
+	var reward_card := PanelContainer.new()
+	reward_card.custom_minimum_size = Vector2(240, 110)
+	reward_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var rc_sb := StyleBoxFlat.new()
+	rc_sb.bg_color = Color(0.14, 0.08, 0.22, 0.95)
+	rc_sb.border_color = Color(0.78, 0.45, 0.98, 0.95)
+	rc_sb.set_border_width_all(2)
+	rc_sb.set_corner_radius_all(12)
+	rc_sb.set_content_margin_all(12)
+	reward_card.add_theme_stylebox_override("panel", rc_sb)
+	vbox.add_child(reward_card)
+
+	var rc_vbox := VBoxContainer.new()
+	rc_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	rc_vbox.add_theme_constant_override("separation", 4)
+	reward_card.add_child(rc_vbox)
+
+	var rc_stars := Label.new()
+	rc_stars.text = "★ ★ ★ ★"
+	rc_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rc_stars.add_theme_font_size_override("font_size", 16)
+	rc_stars.add_theme_color_override("font_color", Color(0.85, 0.60, 1.0))
+	rc_vbox.add_child(rc_stars)
+
+	var rc_name := Label.new()
+	rc_name.text = "Ленская • Хранитель небес"
+	rc_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rc_name.add_theme_font_size_override("font_size", 18)
+	rc_name.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
+	rc_vbox.add_child(rc_name)
+
+	var rc_sub := Label.new()
+	rc_sub.text = "✦ Мнимый  •  Путь: Охота (4★)"
+	rc_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rc_sub.add_theme_font_size_override("font_size", 13)
+	rc_sub.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	rc_vbox.add_child(rc_sub)
+
+	var desc_lbl := Label.new()
+	var is_new: bool = bool(char_res.get("is_new", false))
+	var eidolon: int = int(char_res.get("eidolon", 0))
+	if is_new:
+		desc_lbl.text = "🎉 Вы получили 4★ персонажа: Ленская • Хранитель небес!\n✨ +10 Блеска Свечения!"
+	else:
+		desc_lbl.text = "🎉 Вы получили Эйдолон E%d для Ленской • Хранитель небес!\n✨ +10 Блеска Свечения!" % eidolon
+	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc_lbl.add_theme_font_size_override("font_size", 16)
+	desc_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+	vbox.add_child(desc_lbl)
+
+	var btn_ok := Button.new()
+	btn_ok.text = "Замечательно! ➔"
+	btn_ok.custom_minimum_size = Vector2(200, 44)
+	btn_ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_ok.add_theme_font_size_override("font_size", 16)
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+	b_sb.set_corner_radius_all(10)
+	btn_ok.add_theme_stylebox_override("normal", b_sb)
+	btn_ok.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	btn_ok.pressed.connect(func(): overlay.queue_free())
+	vbox.add_child(btn_ok)
+
+func _show_event_info_dialog() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(580, 420)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	sb.border_color = Color(0.4, 0.75, 1.0, 0.85)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "ℹ О событии: «Приветствие Благой луны!»"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 20)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+	vbox.add_child(title_lbl)
+
+	vbox.add_child(HSeparator.new())
+
+	var desc_box := RichTextLabel.new()
+	desc_box.bbcode_enabled = true
+	desc_box.fit_content = true
+	desc_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_box.text = "[color=#c0d8f0]Добро пожаловать в Журнал событий![/color]\n\n" + \
+		"✦ В событии [b][color=#ffe066]«Приветствие Благой луны!»[/color][/b] игрокам предстоит выполнить 8 разноплановых заданий боевого и развивающего контента.\n\n" + \
+		"✦ За каждое успешно выполненное задание вы получаете [b][color=#60d0ff]4 Блеска Свечения ✨[/color][/b].\n\n" + \
+		"✦ Рядом с каждым заданием расположена кнопка быстрой навигации ([b]🔍[/b]), которая мгновенно открывает соответствующий экран (подземелье, карту уровней, магазин или меню сборки персонажа).\n\n" + \
+		"✦ После выполнения всех 8 заданий вам станет доступна Главная Награда:\n" + \
+		"   👑 [b][color=#ffe066]Ленская • Хранитель небес[/color][/b] (4★ персонаж бесплатно или +1 Эйдолон до E6);\n" + \
+		"   ✨ [b][color=#60d0ff]+10 Блеска Свечения[/color][/b]!"
+	vbox.add_child(desc_box)
+
+	var btn_close := Button.new()
+	btn_close.text = "Понятно"
+	btn_close.custom_minimum_size = Vector2(160, 42)
+	btn_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_close.add_theme_font_size_override("font_size", 15)
+	btn_close.pressed.connect(func(): overlay.queue_free())
+	vbox.add_child(btn_close)
+
+func _switch_events_tab(tab_name: String) -> void:
+	if tab_name == "krasnodar_intro" and not TeamConfig.is_krasnodar_memory_unlocked():
+		notification_label.text = "🔒 Событие «Знакомство с Краснодаром» (Мемори) откроется на 5-м уровне освоения!"
+		return
+	if tab_name == "squad_training" and not TeamConfig.is_squad_training_unlocked():
+		notification_label.text = "🔒 Раздел «Обучение» откроется на 5-м уровне освоения!"
+		return
+	if tab_name == "empyrean_hq" and not TeamConfig.is_parkour_unlocked():
+		notification_label.text = "🔒 Событие «Паркур Памяти» откроется на 20-м уровне освоения! (Текущий уровень: %d)" % TeamConfig.current_level_progress
+		return
+	if tab_name == "anomaly_simulation" and not TeamConfig.is_anomaly_simulation_unlocked():
+		notification_label.text = "🔒 Режим «Симуляция Аномалий» откроется на 40-м уровне освоения! (Текущий уровень: %d)" % TeamConfig.current_level_progress
+		return
+
+	events_active_tab = tab_name
+	if events_daily_quests_container:
+		events_daily_quests_container.visible = (tab_name == "daily_quests")
+	if events_assimilation_container:
+		events_assimilation_container.visible = (tab_name == "stellar_assimilation")
+	if events_candy_party_container:
+		events_candy_party_container.visible = (tab_name == "candy_party")
+	if events_moon_container:
+		events_moon_container.visible = (tab_name == "blessed_moon")
+	if events_krasnodar_container:
+		events_krasnodar_container.visible = (tab_name == "krasnodar_intro")
+	if events_anomaly_container:
+		events_anomaly_container.visible = (tab_name == "anomaly_simulation")
+	if events_training_container:
+		events_training_container.visible = (tab_name == "squad_training")
+	if events_hq_container:
+		events_hq_container.visible = (tab_name == "empyrean_hq")
+	_refresh_events_screen()
+
+func _build_events_krasnodar_tab_content() -> void:
+	if not events_krasnodar_container or not is_instance_valid(events_krasnodar_container):
+		return
+
+	# 1. Шапка события с кнопкой "ℹ О событии"
+	var ev_header_hbox := HBoxContainer.new()
+	ev_header_hbox.add_theme_constant_override("separation", 12)
+	events_krasnodar_container.add_child(ev_header_hbox)
+
+	var ev_title_vbox := VBoxContainer.new()
+	ev_title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ev_header_hbox.add_child(ev_title_vbox)
+
+	var ev_title_lbl := Label.new()
+	ev_title_lbl.text = "🌆 Знакомство с Краснодаром"
+	ev_title_lbl.add_theme_font_size_override("font_size", 22)
+	ev_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	ev_title_vbox.add_child(ev_title_lbl)
+
+	var ev_desc_lbl := Label.new()
+	ev_desc_lbl.text = "Испытайте свою память в карточной мини-игре «Мемори» на 40 карт и получите щедрые награды!"
+	ev_desc_lbl.add_theme_font_size_override("font_size", 13)
+	ev_desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95))
+	ev_title_vbox.add_child(ev_desc_lbl)
+
+	var btn_info := Button.new()
+	btn_info.text = "ℹ О событии"
+	btn_info.custom_minimum_size = Vector2(130, 36)
+	btn_info.add_theme_font_size_override("font_size", 13)
+	var bi_sb := StyleBoxFlat.new()
+	bi_sb.bg_color = Color(0.12, 0.16, 0.24, 0.9)
+	bi_sb.border_color = Color(0.35, 0.45, 0.65, 0.7)
+	bi_sb.set_border_width_all(1)
+	bi_sb.set_corner_radius_all(8)
+	btn_info.add_theme_stylebox_override("normal", bi_sb)
+	btn_info.pressed.connect(_show_krasnodar_info_dialog)
+	ev_header_hbox.add_child(btn_info)
+
+	# 2. Карточка Главной Награды за прохождение (Заблокированная награда за прохождение – 10 круток)
+	var gp_card := PanelContainer.new()
+	gp_card.custom_minimum_size = Vector2(0, 94)
+	var gp_sb := StyleBoxFlat.new()
+	gp_sb.bg_color = Color(0.10, 0.13, 0.22, 0.95)
+	gp_sb.border_color = Color(1.0, 0.82, 0.28, 0.9)
+	gp_sb.set_border_width_all(2)
+	gp_sb.set_corner_radius_all(12)
+	gp_sb.content_margin_left = 16
+	gp_sb.content_margin_right = 16
+	gp_sb.content_margin_top = 10
+	gp_sb.content_margin_bottom = 10
+	gp_card.add_theme_stylebox_override("panel", gp_sb)
+	events_krasnodar_container.add_child(gp_card)
+
+	var gp_hbox := HBoxContainer.new()
+	gp_hbox.add_theme_constant_override("separation", 16)
+	gp_card.add_child(gp_hbox)
+
+	var icon_panel := PanelContainer.new()
+	icon_panel.custom_minimum_size = Vector2(74, 74)
+	var ip_sb := StyleBoxFlat.new()
+	ip_sb.bg_color = Color(0.16, 0.12, 0.06, 0.95)
+	ip_sb.border_color = Color(1.0, 0.85, 0.3, 0.9)
+	ip_sb.set_border_width_all(2)
+	ip_sb.set_corner_radius_all(10)
+	icon_panel.add_theme_stylebox_override("panel", ip_sb)
+	gp_hbox.add_child(icon_panel)
+
+	var icon_vbox := VBoxContainer.new()
+	icon_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	icon_vbox.add_theme_constant_override("separation", 2)
+	icon_panel.add_child(icon_vbox)
+
+	var icon_sparkle := Label.new()
+	icon_sparkle.text = "✨"
+	icon_sparkle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icon_sparkle.add_theme_font_size_override("font_size", 22)
+	icon_vbox.add_child(icon_sparkle)
+
+	var icon_num := Label.new()
+	icon_num.text = "+10"
+	icon_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icon_num.add_theme_font_size_override("font_size", 13)
+	icon_num.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+	icon_vbox.add_child(icon_num)
+
+	var gp_details_vbox := VBoxContainer.new()
+	gp_details_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gp_details_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	gp_details_vbox.add_theme_constant_override("separation", 4)
+	gp_hbox.add_child(gp_details_vbox)
+
+	var gp_title := Label.new()
+	gp_title.text = "👑 НАГРАДА ЗА ПРОХОЖДЕНИЕ ИВЕНТА: 10 Круток (Блеск Свечения ✨)"
+	gp_title.add_theme_font_size_override("font_size", 16)
+	gp_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+	gp_details_vbox.add_child(gp_title)
+
+	krasnodar_gp_status_lbl = Label.new()
+	krasnodar_gp_status_lbl.text = "🔒 Заблокировано: полностью откройте все 40 карточек в игре Мемори!"
+	krasnodar_gp_status_lbl.add_theme_font_size_override("font_size", 13)
+	krasnodar_gp_status_lbl.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+	gp_details_vbox.add_child(krasnodar_gp_status_lbl)
+
+	krasnodar_gp_claim_btn = Button.new()
+	krasnodar_gp_claim_btn.text = "🔒 10 круток"
+	krasnodar_gp_claim_btn.disabled = true
+	krasnodar_gp_claim_btn.custom_minimum_size = Vector2(180, 46)
+	krasnodar_gp_claim_btn.add_theme_font_size_override("font_size", 15)
+	krasnodar_gp_claim_btn.pressed.connect(_on_claim_krasnodar_grand_prize)
+	gp_hbox.add_child(krasnodar_gp_claim_btn)
+
+	# 3. Неинтерактивное превью карточек
+	var preview_panel := PanelContainer.new()
+	preview_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var pp_sb := StyleBoxFlat.new()
+	pp_sb.bg_color = Color(0.08, 0.10, 0.16, 0.90)
+	pp_sb.border_color = Color(0.25, 0.35, 0.50, 0.6)
+	pp_sb.set_border_width_all(1)
+	pp_sb.set_corner_radius_all(12)
+	pp_sb.content_margin_left = 18
+	pp_sb.content_margin_right = 18
+	pp_sb.content_margin_top = 12
+	pp_sb.content_margin_bottom = 12
+	preview_panel.add_theme_stylebox_override("panel", pp_sb)
+	events_krasnodar_container.add_child(preview_panel)
+
+	var preview_vbox := VBoxContainer.new()
+	preview_vbox.add_theme_constant_override("separation", 10)
+	preview_panel.add_child(preview_vbox)
+
+	var prev_header := Label.new()
+	prev_header.text = "🎴 Предпросмотр коллекционных карт игры (20 легендарных персонажей со сплеш-артами):"
+	prev_header.add_theme_font_size_override("font_size", 13)
+	prev_header.add_theme_color_override("font_color", Color(0.85, 0.90, 1.0))
+	preview_vbox.add_child(prev_header)
+
+	# Ряд превью-карт (неинтерактивный)
+	var prev_cards_center := CenterContainer.new()
+	prev_cards_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_vbox.add_child(prev_cards_center)
+
+	var prev_cards_hbox := HBoxContainer.new()
+	prev_cards_hbox.add_theme_constant_override("separation", 16)
+	prev_cards_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prev_cards_center.add_child(prev_cards_hbox)
+
+	var sample_showcase := [
+		{"id": "pusenkov", "flipped": false},
+		{"id": "marina", "flipped": true},
+		{"id": "shoji", "flipped": true},
+		{"id": "lenskaya_antimatter", "flipped": true},
+		{"id": "rimes_ascension", "flipped": true},
+		{"id": "dotseva", "flipped": false}
+	]
+	for sc in sample_showcase:
+		var c_widget := _create_km_card_widget(sc["id"], true, sc["flipped"])
+		prev_cards_hbox.add_child(c_widget)
+
+	# Описание правил под превью
+	var rules_box := RichTextLabel.new()
+	rules_box.bbcode_enabled = true
+	rules_box.fit_content = true
+	rules_box.text = "[color=#c0d8f0]Правила мини-игры «Мемори»:[/color]\n" + \
+		"✦ В игре участвуют [color=#ffe066]20 уникальных 5★ персонажей[/color] со сплеш-артами (всего [b]40 перевёрнутых карт[/b]).\n" + \
+		"✦ Нажимайте на карты, чтобы находить пары одинаковых героев.\n" + \
+		"✦ [b][color=#ffe066]Награда за прохождение:[/color][/b] откройте всё поле из 40 карт, чтобы забрать [b][color=#ffe066]+20 круток ✨[/color][/b] и разблокировать награду события ([b][color=#ffe066]+10 круток ✨[/color][/b]) в Журнале!\n" + \
+		"✦ [b][color=#ffb060]Внимание:[/color][/b] награда за прохождение Мемори (+20 ✨) даётся [b]только 1 раз[/b]. За повторные прохождения крутки не начисляются.\n" + \
+		"✦ [color=#ff7070]Лимит ошибок: 40[/color]. Если ошибки закончатся раньше полного очищения поля, испытание считается проигранным, и крутки не начисляются. Но вы можете повторить испытание!"
+	preview_vbox.add_child(rules_box)
+
+	# 4. Кнопка "Играть"
+	var play_center := CenterContainer.new()
+	play_center.custom_minimum_size = Vector2(0, 80)
+	events_krasnodar_container.add_child(play_center)
+
+	var play_vbox := VBoxContainer.new()
+	play_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	play_vbox.add_theme_constant_override("separation", 6)
+	play_center.add_child(play_vbox)
+
+	krasnodar_play_btn = Button.new()
+	krasnodar_play_btn.text = "▶ ИГРАТЬ В МЕМОРИ (40 КАРТОЧЕК)"
+	krasnodar_play_btn.custom_minimum_size = Vector2(380, 50)
+	krasnodar_play_btn.add_theme_font_size_override("font_size", 17)
+	var bp_sb := StyleBoxFlat.new()
+	bp_sb.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+	bp_sb.border_color = Color(1.0, 0.90, 0.40, 1.0)
+	bp_sb.set_border_width_all(2)
+	bp_sb.set_corner_radius_all(10)
+	krasnodar_play_btn.add_theme_stylebox_override("normal", bp_sb)
+	var bp_hov := StyleBoxFlat.new()
+	bp_hov.bg_color = Color(0.95, 0.75, 0.20, 1.0)
+	bp_hov.border_color = Color(1.0, 0.95, 0.60, 1.0)
+	bp_hov.set_border_width_all(2)
+	bp_hov.set_corner_radius_all(10)
+	krasnodar_play_btn.add_theme_stylebox_override("hover", bp_hov)
+	krasnodar_play_btn.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	krasnodar_play_btn.pressed.connect(func():
+		if not TeamConfig.is_krasnodar_memory_unlocked():
+			notification_label.text = "🔒 Событие «Знакомство с Краснодаром» откроется на 5-м уровне освоения!"
+			return
+		_start_krasnodar_memory_game()
+		_show_screen("krasnodar_memory_game")
+	)
+	play_vbox.add_child(krasnodar_play_btn)
+
+	krasnodar_one_time_notice_lbl = Label.new()
+	krasnodar_one_time_notice_lbl.text = "⚠️ Награда за Мемори (+20 ✨) даётся только 1 раз за первое полное прохождение."
+	krasnodar_one_time_notice_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	krasnodar_one_time_notice_lbl.add_theme_font_size_override("font_size", 12)
+	krasnodar_one_time_notice_lbl.add_theme_color_override("font_color", Color(0.70, 0.80, 0.95))
+	play_vbox.add_child(krasnodar_one_time_notice_lbl)
+
+func _on_claim_krasnodar_grand_prize() -> void:
+	if not TeamConfig.is_krasnodar_event_completed():
+		notification_label.text = "❌ Пройдите мини-игру Мемори, чтобы разблокировать награду!"
+		return
+	if TeamConfig.is_krasnodar_grand_prize_claimed():
+		notification_label.text = "Награда уже получена."
+		return
+	var was_mem_claimed: bool = TeamConfig.is_krasnodar_memory_reward_claimed()
+	if TeamConfig.claim_krasnodar_grand_prize():
+		_update_coins_display()
+		_refresh_events_screen()
+		_refresh_events_badge()
+		var gained_s: int = 30 if (TeamConfig.dev_mode and not was_mem_claimed) else 10
+		notification_label.text = "🎉 Получено +%d Блеска Свечения за Знакомство с Краснодаром!" % gained_s
+		_show_krasnodar_grand_prize_dialog()
+
+func _show_krasnodar_grand_prize_dialog() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(520, 360)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.08, 0.14, 0.98)
+	sb.border_color = Color(1.0, 0.85, 0.3, 1.0)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🌟 НАГРАДА СОБЫТИЯ ПОЛУЧЕНА!"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	vbox.add_child(title_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = "🎉 Вы успешно завершили событие «Знакомство с Краснодаром»!\n\n✨ Получено +10 Блеска Свечения (10 круток)!"
+	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc_lbl.add_theme_font_size_override("font_size", 16)
+	desc_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+	vbox.add_child(desc_lbl)
+
+	var btn_ok := Button.new()
+	btn_ok.text = "Замечательно! ➔"
+	btn_ok.custom_minimum_size = Vector2(200, 44)
+	btn_ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_ok.add_theme_font_size_override("font_size", 16)
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+	b_sb.set_corner_radius_all(10)
+	btn_ok.add_theme_stylebox_override("normal", b_sb)
+	btn_ok.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	btn_ok.pressed.connect(func(): overlay.queue_free())
+	vbox.add_child(btn_ok)
+
+func _show_krasnodar_info_dialog() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(600, 440)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	sb.border_color = Color(0.85, 0.70, 0.30, 0.9)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "ℹ О событии: «Знакомство с Краснодаром»"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 20)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+	vbox.add_child(title_lbl)
+
+	vbox.add_child(HSeparator.new())
+
+	var desc_box := RichTextLabel.new()
+	desc_box.bbcode_enabled = true
+	desc_box.fit_content = true
+	desc_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_box.text = "[color=#c0d8f0]Добро пожаловать в мини-игру «Мемори»![/color]\n\n" + \
+		"✦ В игре участвуют [b][color=#ffe066]20 легендарных 5★ персонажей[/color][/b] со сплеш-артами, обрезанными в виде стильных вертикальных карточек.\n\n" + \
+		"✦ На игровом поле расположено [b]40 перевёрнутых карт[/b] (по 2 копии каждого героя).\n\n" + \
+		"✦ Переворачивайте карты и находите пары одинаковых героев.\n\n" + \
+		"✦ [b][color=#ffe066]Победа:[/color][/b] если вы откроете все 40 карточек за отведённое число ошибок (40 попыток), вам будет начислена награда: [b][color=#ffe066]+20 круток ✨[/color][/b]!\n\n" + \
+		"✦ [b][color=#ffb060]Важно:[/color][/b] получить награду (+20 круток) за игру в Мемори можно [b]только 1 раз[/b]. За повторные прохождения крутки не начисляются.\n\n" + \
+		"✦ После победы в Мемори в Журнале событий станет доступна главная награда: [b][color=#ffe066]+10 круток ✨[/color][/b]!\n\n" + \
+		"✦ [color=#ff7070]Поражение:[/color] если лимит попыток исчерпан до открытия всех карт, крутки за партию не даются, но вы можете нажать [b]«Повторить испытание»[/b] и попробовать снова!"
+	vbox.add_child(desc_box)
+
+	var btn_close := Button.new()
+	btn_close.text = "Понятно"
+	btn_close.custom_minimum_size = Vector2(160, 42)
+	btn_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_close.add_theme_font_size_override("font_size", 15)
+	btn_close.pressed.connect(func(): overlay.queue_free())
+	vbox.add_child(btn_close)
+
+# --- ИГРА МЕМОРИ: «ЗНАКОМСТВО С КРАСНОДАРОМ» ---
+
+func _build_krasnodar_memory_screen() -> void:
+	krasnodar_memory_screen = VBoxContainer.new()
+	krasnodar_memory_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	krasnodar_memory_screen.add_theme_constant_override("separation", 10)
+	krasnodar_memory_screen.visible = false
+	add_child(krasnodar_memory_screen)
+
+	# 1. Верхняя панель (Хедер игры)
+	var top_panel := PanelContainer.new()
+	var tp_sb := StyleBoxFlat.new()
+	tp_sb.bg_color = Color(0.06, 0.08, 0.13, 0.95)
+	tp_sb.border_color = Color(0.85, 0.70, 0.30, 0.7)
+	tp_sb.set_border_width_all(1)
+	tp_sb.set_corner_radius_all(10)
+	tp_sb.content_margin_left = 18
+	tp_sb.content_margin_right = 18
+	tp_sb.content_margin_top = 8
+	tp_sb.content_margin_bottom = 8
+	top_panel.add_theme_stylebox_override("panel", tp_sb)
+	krasnodar_memory_screen.add_child(top_panel)
+
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 14)
+	top_panel.add_child(header_hbox)
+
+	var btn_back := Button.new()
+	btn_back.text = "← Назад в события"
+	btn_back.custom_minimum_size = Vector2(150, 38)
+	btn_back.add_theme_font_size_override("font_size", 13)
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.14, 0.18, 0.26, 0.95)
+	b_sb.border_color = Color(0.35, 0.45, 0.60, 0.8)
+	b_sb.set_border_width_all(1)
+	b_sb.set_corner_radius_all(8)
+	btn_back.add_theme_stylebox_override("normal", b_sb)
+	btn_back.pressed.connect(func():
+		_show_screen("events")
+		_refresh_events_screen()
+	)
+	header_hbox.add_child(btn_back)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.add_theme_constant_override("separation", 2)
+	header_hbox.add_child(title_vbox)
+
+	var header_title := Label.new()
+	header_title.text = "🌆 Знакомство с Краснодаром • Мемори"
+	header_title.add_theme_font_size_override("font_size", 18)
+	header_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+	title_vbox.add_child(header_title)
+
+	var header_sub := Label.new()
+	header_sub.text = "Найдите 20 пар персонажей • 40 карт • +1 крутка за пару • +20 за победу"
+	header_sub.add_theme_font_size_override("font_size", 11)
+	header_sub.add_theme_color_override("font_color", Color(0.70, 0.78, 0.90))
+	title_vbox.add_child(header_sub)
+
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(sp)
+
+	# Плашка попыток (Ошибок осталось)
+	var att_pill := PanelContainer.new()
+	var ap_sb := StyleBoxFlat.new()
+	ap_sb.bg_color = Color(0.12, 0.08, 0.12, 0.90)
+	ap_sb.border_color = Color(0.9, 0.4, 0.4, 0.7)
+	ap_sb.set_border_width_all(1)
+	ap_sb.set_corner_radius_all(8)
+	ap_sb.content_margin_left = 12
+	ap_sb.content_margin_right = 12
+	ap_sb.content_margin_top = 4
+	ap_sb.content_margin_bottom = 4
+	att_pill.add_theme_stylebox_override("panel", ap_sb)
+	header_hbox.add_child(att_pill)
+
+	krasnodar_attempts_lbl = Label.new()
+	krasnodar_attempts_lbl.text = "🎯 Ошибок осталось: 40 / 40"
+	krasnodar_attempts_lbl.add_theme_font_size_override("font_size", 13)
+	krasnodar_attempts_lbl.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
+	att_pill.add_child(krasnodar_attempts_lbl)
+
+	# Плашка пар
+	var pair_pill := PanelContainer.new()
+	var pp_sb := StyleBoxFlat.new()
+	pp_sb.bg_color = Color(0.08, 0.12, 0.20, 0.90)
+	pp_sb.border_color = Color(0.4, 0.8, 1.0, 0.7)
+	pp_sb.set_border_width_all(1)
+	pp_sb.set_corner_radius_all(8)
+	pp_sb.content_margin_left = 12
+	pp_sb.content_margin_right = 12
+	pp_sb.content_margin_top = 4
+	pp_sb.content_margin_bottom = 4
+	pair_pill.add_theme_stylebox_override("panel", pp_sb)
+	header_hbox.add_child(pair_pill)
+
+	krasnodar_pairs_lbl = Label.new()
+	krasnodar_pairs_lbl.text = "🃏 Найдено пар: 0 / 20"
+	krasnodar_pairs_lbl.add_theme_font_size_override("font_size", 13)
+	krasnodar_pairs_lbl.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
+	pair_pill.add_child(krasnodar_pairs_lbl)
+
+	# Плашка заработанных в партии круток
+	var earn_pill := PanelContainer.new()
+	var ep_sb := StyleBoxFlat.new()
+	ep_sb.bg_color = Color(0.12, 0.10, 0.05, 0.90)
+	ep_sb.border_color = Color(1.0, 0.85, 0.3, 0.8)
+	ep_sb.set_border_width_all(1)
+	ep_sb.set_corner_radius_all(8)
+	ep_sb.content_margin_left = 12
+	ep_sb.content_margin_right = 12
+	ep_sb.content_margin_top = 4
+	ep_sb.content_margin_bottom = 4
+	earn_pill.add_theme_stylebox_override("panel", ep_sb)
+	header_hbox.add_child(earn_pill)
+
+	krasnodar_earned_lbl = Label.new()
+	krasnodar_earned_lbl.text = "🎁 В партии: +0 ✨"
+	krasnodar_earned_lbl.add_theme_font_size_override("font_size", 13)
+	krasnodar_earned_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3))
+	earn_pill.add_child(krasnodar_earned_lbl)
+
+	# Плашка общего баланса круток
+	var shine_pill := PanelContainer.new()
+	var sp_sb := StyleBoxFlat.new()
+	sp_sb.bg_color = Color(0.08, 0.12, 0.20, 0.90)
+	sp_sb.border_color = Color(0.40, 0.80, 1.0, 0.70)
+	sp_sb.set_border_width_all(1)
+	sp_sb.set_corner_radius_all(8)
+	sp_sb.content_margin_left = 12
+	sp_sb.content_margin_right = 12
+	sp_sb.content_margin_top = 4
+	sp_sb.content_margin_bottom = 4
+	shine_pill.add_theme_stylebox_override("panel", sp_sb)
+	header_hbox.add_child(shine_pill)
+
+	krasnodar_shine_lbl = Label.new()
+	krasnodar_shine_lbl.text = "✨ " + str(TeamConfig.shine)
+	krasnodar_shine_lbl.add_theme_font_size_override("font_size", 13)
+	krasnodar_shine_lbl.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+	shine_pill.add_child(krasnodar_shine_lbl)
+
+	# Кнопка перезапуска
+	var btn_restart := Button.new()
+	btn_restart.text = "🔄 Начать заново"
+	btn_restart.custom_minimum_size = Vector2(130, 38)
+	btn_restart.add_theme_font_size_override("font_size", 13)
+	var br_sb := StyleBoxFlat.new()
+	br_sb.bg_color = Color(0.18, 0.14, 0.10, 0.9)
+	br_sb.border_color = Color(0.85, 0.65, 0.25, 0.8)
+	br_sb.set_border_width_all(1)
+	br_sb.set_corner_radius_all(8)
+	btn_restart.add_theme_stylebox_override("normal", br_sb)
+	btn_restart.pressed.connect(_start_krasnodar_memory_game)
+	header_hbox.add_child(btn_restart)
+
+	# 2. Игровое поле (Центрированная сетка 10x4)
+	var board_center := CenterContainer.new()
+	board_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	krasnodar_memory_screen.add_child(board_center)
+
+	krasnodar_grid = GridContainer.new()
+	krasnodar_grid.columns = 10
+	krasnodar_grid.add_theme_constant_override("h_separation", 8)
+	krasnodar_grid.add_theme_constant_override("v_separation", 8)
+	board_center.add_child(krasnodar_grid)
+
+func _start_krasnodar_memory_game() -> void:
+	TeamConfig.record_daily_quest_progress(DailyQuestManager.TASK_MEMORY, 1)
+	_km_attempts_left = 40
+	_km_matched_pairs = 0
+	_km_earned_shine = 0
+	_km_first_card = null
+	_km_second_card = null
+	_km_is_busy = false
+	_km_cards.clear()
+
+	if not krasnodar_grid:
+		return
+
+	for child in krasnodar_grid.get_children():
+		child.queue_free()
+
+	# 20 персонажей со сплеш-артами по 2 копии = 40 карт
+	var deck: Array[String] = []
+	for cid in KRASNODAR_MEMORY_CHARS:
+		deck.append(cid)
+		deck.append(cid)
+	
+	deck.shuffle()
+
+	for cid in deck:
+		var card := _create_km_card_widget(cid, false, false)
+		krasnodar_grid.add_child(card)
+		_km_cards.append(card)
+
+	_update_km_ui()
+
+func _create_km_card_widget(char_id: String, is_preview: bool = false, preview_flipped: bool = false) -> Control:
+	var card := Control.new()
+	var card_size := Vector2(104, 136)
+	card.custom_minimum_size = card_size
+	card.size = card_size
+	card.pivot_offset = Vector2(card_size.x * 0.5, card_size.y * 0.5)
+	card.clip_contents = true
+	card.set_meta("char_id", char_id)
+	card.set_meta("is_flipped", preview_flipped)
+	card.set_meta("is_matched", false)
+
+	# 1. Back View (Рубашка карты с красивым узором)
+	var back_view := PanelContainer.new()
+	back_view.name = "BackView"
+	back_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bv_sb := StyleBoxFlat.new()
+	bv_sb.bg_color = Color(0.08, 0.10, 0.18, 0.98)
+	bv_sb.border_color = Color(0.85, 0.70, 0.28, 0.95)
+	bv_sb.set_border_width_all(2)
+	bv_sb.set_corner_radius_all(8)
+	bv_sb.set_content_margin_all(4)
+	back_view.add_theme_stylebox_override("panel", bv_sb)
+	card.add_child(back_view)
+
+	var inner_box := PanelContainer.new()
+	inner_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var in_sb := StyleBoxFlat.new()
+	in_sb.bg_color = Color(0.06, 0.08, 0.14, 0.90)
+	in_sb.border_color = Color(0.60, 0.50, 0.22, 0.5)
+	in_sb.set_border_width_all(1)
+	in_sb.set_corner_radius_all(6)
+	inner_box.add_theme_stylebox_override("panel", in_sb)
+	back_view.add_child(inner_box)
+
+	var back_vbox := VBoxContainer.new()
+	back_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	back_vbox.add_theme_constant_override("separation", 2)
+	inner_box.add_child(back_vbox)
+
+	var bv_stars_top := Label.new()
+	bv_stars_top.text = "✦   ✦"
+	bv_stars_top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bv_stars_top.add_theme_font_size_override("font_size", 9)
+	bv_stars_top.add_theme_color_override("font_color", Color(0.85, 0.70, 0.28, 0.8))
+	back_vbox.add_child(bv_stars_top)
+
+	var bv_title := Label.new()
+	bv_title.text = "КРАСНОДАР"
+	bv_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bv_title.add_theme_font_size_override("font_size", 10)
+	bv_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+	back_vbox.add_child(bv_title)
+
+	var bv_emblem := Label.new()
+	bv_emblem.text = "⚜"
+	bv_emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bv_emblem.add_theme_font_size_override("font_size", 22)
+	bv_emblem.add_theme_color_override("font_color", Color(0.95, 0.80, 0.28))
+	back_vbox.add_child(bv_emblem)
+
+	var bv_sub := Label.new()
+	bv_sub.text = "МЕМОРИ"
+	bv_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bv_sub.add_theme_font_size_override("font_size", 9)
+	bv_sub.add_theme_color_override("font_color", Color(0.40, 0.80, 1.0))
+	back_vbox.add_child(bv_sub)
+
+	var bv_stars_bot := Label.new()
+	bv_stars_bot.text = "✦   ✦"
+	bv_stars_bot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bv_stars_bot.add_theme_font_size_override("font_size", 9)
+	bv_stars_bot.add_theme_color_override("font_color", Color(0.85, 0.70, 0.28, 0.8))
+	back_vbox.add_child(bv_stars_bot)
+
+	# 2. Front View (Лицо карты - Сплеш-арт, обрезанный вертикально по центру)
+	var front_view := Control.new()
+	front_view.name = "FrontView"
+	front_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.add_child(front_view)
+
+	var splash_tex := CharacterRegistry.get_character_splash(char_id)
+	var tex_rect := TextureRect.new()
+	tex_rect.name = "SplashImage"
+	tex_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tex_rect.texture = splash_tex
+	front_view.add_child(tex_rect)
+
+	# Верхняя плашка со звёздами ★★★★★
+	var star_badge := Label.new()
+	star_badge.text = "★★★★★"
+	star_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	star_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	star_badge.position.y = 3
+	star_badge.add_theme_font_size_override("font_size", 9)
+	star_badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
+	star_badge.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	star_badge.add_theme_constant_override("shadow_offset_x", 1)
+	star_badge.add_theme_constant_override("shadow_offset_y", 1)
+	front_view.add_child(star_badge)
+
+	# Нижняя плашка с именем персонажа
+	var name_panel := PanelContainer.new()
+	name_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	name_panel.custom_minimum_size = Vector2(0, 20)
+	var np_sb := StyleBoxFlat.new()
+	np_sb.bg_color = Color(0.05, 0.07, 0.12, 0.88)
+	np_sb.border_color = Color(0.85, 0.70, 0.30, 0.6)
+	np_sb.set_border_width_all(1)
+	name_panel.add_theme_stylebox_override("panel", np_sb)
+	front_view.add_child(name_panel)
+
+	var c_data := CharacterRegistry.get_character(char_id)
+	var c_name: String = str(c_data.get("name", char_id))
+	var name_lbl := Label.new()
+	name_lbl.text = c_name
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_lbl.add_theme_font_size_override("font_size", 9)
+	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
+	name_panel.add_child(name_lbl)
+
+	# Рамка лицевой стороны
+	var frame_panel := Panel.new()
+	frame_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fp_sb := StyleBoxFlat.new()
+	fp_sb.bg_color = Color(0, 0, 0, 0)
+	fp_sb.border_color = Color(0.95, 0.80, 0.25, 0.95)
+	fp_sb.set_border_width_all(2)
+	fp_sb.set_corner_radius_all(8)
+	frame_panel.add_theme_stylebox_override("panel", fp_sb)
+	front_view.add_child(frame_panel)
+
+	# Подсветка совпадения (MatchGlow)
+	var match_glow := Panel.new()
+	match_glow.name = "MatchGlow"
+	match_glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	match_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	match_glow.visible = false
+	var mg_sb := StyleBoxFlat.new()
+	mg_sb.bg_color = Color(0.20, 0.95, 0.50, 0.20)
+	mg_sb.border_color = Color(0.35, 1.0, 0.60, 1.0)
+	mg_sb.set_border_width_all(3)
+	mg_sb.set_corner_radius_all(8)
+	match_glow.add_theme_stylebox_override("panel", mg_sb)
+	front_view.add_child(match_glow)
+
+	# Видимость сторон
+	if preview_flipped:
+		back_view.visible = false
+		front_view.visible = true
+	else:
+		back_view.visible = true
+		front_view.visible = false
+
+	# Интерактивность
+	if is_preview:
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		back_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		front_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		var click_btn := Button.new()
+		click_btn.name = "ClickBtn"
+		click_btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		click_btn.flat = true
+		click_btn.focus_mode = Control.FOCUS_NONE
+		click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var tr_sb := StyleBoxEmpty.new()
+		click_btn.add_theme_stylebox_override("normal", tr_sb)
+		click_btn.add_theme_stylebox_override("hover", tr_sb)
+		click_btn.add_theme_stylebox_override("pressed", tr_sb)
+		click_btn.add_theme_stylebox_override("focus", tr_sb)
+		click_btn.pressed.connect(func(): _on_km_card_clicked(card))
+		card.add_child(click_btn)
+		card.set_meta("btn", click_btn)
+
+	return card
+
+func _on_km_card_clicked(card: Control) -> void:
+	if _km_is_busy:
+		return
+	if card.get_meta("is_matched", false):
+		return
+	if card.get_meta("is_flipped", false):
+		return
+	if _km_first_card == card:
+		return
+
+	_km_is_busy = true
+	_flip_km_card(card, true, func():
+		if _km_first_card == null:
+			_km_first_card = card
+			_km_is_busy = false
+		else:
+			_km_second_card = card
+			_check_km_card_match()
+	)
+
+func _flip_km_card(card: Control, reveal: bool, callback: Callable = Callable()) -> void:
+	var back_view: Control = card.get_node_or_null("BackView")
+	var front_view: Control = card.get_node_or_null("FrontView")
+	if not back_view or not front_view:
+		if callback.is_valid():
+			callback.call()
+		return
+	
+	var tween := create_tween()
+	tween.tween_property(card, "scale:x", 0.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func():
+		back_view.visible = not reveal
+		front_view.visible = reveal
+		card.set_meta("is_flipped", reveal)
+	)
+	tween.tween_property(card, "scale:x", 1.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if callback.is_valid():
+		tween.tween_callback(callback)
+
+func _check_km_card_match() -> void:
+	var c1 := _km_first_card
+	var c2 := _km_second_card
+	if not c1 or not c2:
+		_km_is_busy = false
+		return
+	
+	var id1: String = c1.get_meta("char_id", "")
+	var id2: String = c2.get_meta("char_id", "")
+
+	if id1 == id2:
+		# Совпадение!
+		c1.set_meta("is_matched", true)
+		c2.set_meta("is_matched", true)
+		_km_matched_pairs += 1
+
+		# За каждое совпадение засчитывается 1 крутка (начисляется на аккаунт только при победе)
+		_km_earned_shine += 1
+
+		# Подсветка совпавших карт
+		_highlight_matched_card(c1)
+		_highlight_matched_card(c2)
+
+		_km_first_card = null
+		_km_second_card = null
+		_update_km_ui()
+
+		# Проверка победы (все 20 пар найдены)
+		if _km_matched_pairs >= 20:
+			var already_claimed: bool = TeamConfig.is_krasnodar_memory_reward_claimed()
+			if not already_claimed:
+				TeamConfig.claim_krasnodar_memory_reward()
+				_km_earned_shine = 20
+			else:
+				TeamConfig.set_krasnodar_event_completed(true)
+				TeamConfig.save_game(false)
+				_km_earned_shine = 0
+			_update_km_ui()
+			_update_coins_display()
+			_refresh_events_badge()
+			_show_km_victory_dialog(already_claimed)
+			_km_is_busy = false
+		else:
+			_km_is_busy = false
+	else:
+		# Не совпало! Тратится попытка
+		_km_attempts_left -= 1
+		_update_km_ui()
+
+		# Небольшая задержка перед обратным переворотом карт
+		var timer := get_tree().create_timer(0.75)
+		timer.timeout.connect(func():
+			_flip_km_card(c1, false)
+			_flip_km_card(c2, false, func():
+				_km_first_card = null
+				_km_second_card = null
+				if _km_attempts_left <= 0:
+					# Если попытки исчерпаны, крутки не даются и появляется кнопка "Повторить испытание"
+					_show_km_defeat_dialog()
+				else:
+					_km_is_busy = false
+			)
+		)
+
+func _highlight_matched_card(c: Control) -> void:
+	var front_view: Control = c.get_node_or_null("FrontView")
+	if front_view:
+		var match_glow: Control = front_view.get_node_or_null("MatchGlow")
+		if match_glow:
+			match_glow.visible = true
+	var click_btn: Button = c.get_meta("btn", null)
+	if click_btn:
+		click_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tween := create_tween()
+	tween.tween_property(c, "scale", Vector2(1.08, 1.08), 0.15)
+	tween.tween_property(c, "scale", Vector2(1.0, 1.0), 0.15)
+
+func _update_km_ui() -> void:
+	if krasnodar_attempts_lbl:
+		krasnodar_attempts_lbl.text = "🎯 Ошибок осталось: %d / 40" % _km_attempts_left
+		if _km_attempts_left <= 8:
+			krasnodar_attempts_lbl.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
+		else:
+			krasnodar_attempts_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
+	if krasnodar_pairs_lbl:
+		krasnodar_pairs_lbl.text = "🃏 Найдено пар: %d / 20" % _km_matched_pairs
+	if krasnodar_earned_lbl:
+		if TeamConfig.is_krasnodar_memory_reward_claimed():
+			krasnodar_earned_lbl.text = "⚠️ Повтор (0 ✨)"
+			krasnodar_earned_lbl.add_theme_color_override("font_color", Color(0.75, 0.75, 0.80))
+		else:
+			krasnodar_earned_lbl.text = "🎁 Награда за победу: 20 ✨"
+			krasnodar_earned_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3))
+	if krasnodar_shine_lbl:
+		krasnodar_shine_lbl.text = "✨ " + str(TeamConfig.shine)
+
+func _show_km_defeat_dialog() -> void:
+	var overlay := ColorRect.new()
+	overlay.name = "KMDefeatOverlay"
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(520, 360)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.12, 0.08, 0.10, 0.98)
+	sb.border_color = Color(0.9, 0.35, 0.35, 0.95)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "💥 ПОПЫТКИ ИСЧЕРПАНЫ"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+	vbox.add_child(title_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = "Вы исчерпали все 40 ошибок.\nИспытание не завершено — крутки за эту партию не начисляются.\nПопробуйте ещё раз!"
+	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc_lbl.add_theme_font_size_override("font_size", 14)
+	desc_lbl.add_theme_color_override("font_color", Color(0.85, 0.90, 0.95))
+	vbox.add_child(desc_lbl)
+
+	var btn_retry := Button.new()
+	btn_retry.text = "🔄 Повторить испытание"
+	btn_retry.custom_minimum_size = Vector2(240, 46)
+	btn_retry.add_theme_font_size_override("font_size", 16)
+	var br_sb := StyleBoxFlat.new()
+	br_sb.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+	br_sb.set_corner_radius_all(8)
+	btn_retry.add_theme_stylebox_override("normal", br_sb)
+	btn_retry.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	btn_retry.pressed.connect(func():
+		overlay.queue_free()
+		_start_krasnodar_memory_game()
+	)
+	vbox.add_child(btn_retry)
+
+	var btn_exit := Button.new()
+	btn_exit.text = "✕ Выйти в Журнал событий"
+	btn_exit.custom_minimum_size = Vector2(240, 40)
+	btn_exit.add_theme_font_size_override("font_size", 14)
+	var be_sb := StyleBoxFlat.new()
+	be_sb.bg_color = Color(0.15, 0.18, 0.25, 0.9)
+	be_sb.border_color = Color(0.3, 0.4, 0.55, 0.7)
+	be_sb.set_border_width_all(1)
+	be_sb.set_corner_radius_all(8)
+	btn_exit.add_theme_stylebox_override("normal", be_sb)
+	btn_exit.pressed.connect(func():
+		overlay.queue_free()
+		_show_screen("events")
+		_refresh_events_screen()
+	)
+	vbox.add_child(btn_exit)
+
+func _show_km_victory_dialog(already_claimed: bool = false) -> void:
+	var overlay := ColorRect.new()
+	overlay.name = "KMVictoryOverlay"
+	overlay.color = Color(0, 0, 0, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 420)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.12, 0.20, 0.98)
+	sb.border_color = Color(1.0, 0.85, 0.3, 1.0)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(22)
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🎉 ПОБЕДА! ВСЕ ПАРЫ НАЙДЕНЫ!"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	vbox.add_child(title_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desc_lbl.add_theme_font_size_override("font_size", 15)
+	desc_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+	if not already_claimed:
+		desc_lbl.text = "Вы открыли все 40 карточек и нашли 20 легендарных персонажей!\n\n✨ Награда за прохождение: +20 круток (Блеск Свечения)!\n(Награда выдаётся только 1 раз — за повторные прохождения крутки не даются)\n\n👑 Награда события в Журнале (+10 круток) теперь РАЗБЛОКИРОВАНА!"
+	else:
+		desc_lbl.text = "Вы снова открыли все 40 карточек и нашли 20 легендарных персонажей!\n\nℹ Награда за Мемори (+20 круток) уже была получена вами ранее.\nЗа повторные прохождения крутки не начисляются.\n\nОтличная тренировка памяти!"
+	vbox.add_child(desc_lbl)
+
+	var btn_journal := Button.new()
+	btn_journal.text = "👑 Забрать награду в Журнале событий ➔"
+	btn_journal.custom_minimum_size = Vector2(300, 48)
+	btn_journal.add_theme_font_size_override("font_size", 15)
+	var bj_sb := StyleBoxFlat.new()
+	bj_sb.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+	bj_sb.set_corner_radius_all(8)
+	btn_journal.add_theme_stylebox_override("normal", bj_sb)
+	btn_journal.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	btn_journal.pressed.connect(func():
+		overlay.queue_free()
+		_show_screen("events")
+		_switch_events_tab("krasnodar_intro")
+		_refresh_events_screen()
+	)
+	vbox.add_child(btn_journal)
+
+	var btn_play_again := Button.new()
+	btn_play_again.text = "🔄 Сыграть снова"
+	btn_play_again.custom_minimum_size = Vector2(300, 40)
+	btn_play_again.add_theme_font_size_override("font_size", 14)
+	var bpa_sb := StyleBoxFlat.new()
+	bpa_sb.bg_color = Color(0.15, 0.18, 0.25, 0.9)
+	bpa_sb.border_color = Color(0.3, 0.4, 0.55, 0.7)
+	bpa_sb.set_border_width_all(1)
+	bpa_sb.set_corner_radius_all(8)
+	btn_play_again.add_theme_stylebox_override("normal", bpa_sb)
+	btn_play_again.pressed.connect(func():
+		overlay.queue_free()
+		_start_krasnodar_memory_game()
+	)
+	vbox.add_child(btn_play_again)
+
+# --- СЕКЦИЯ: СОБЫТИЕ «СИМУЛЯЦИЯ АНОМАЛИЙ» ---
+
+func _format_anomaly_number_ui(val: int) -> String:
+	var s := str(val)
+	var res := ""
+	var cnt := 0
+	for i in range(s.length() - 1, -1, -1):
+		res = s[i] + res
+		cnt += 1
+		if cnt % 3 == 0 and i > 0:
+			res = "." + res
+	return res
+
+func _build_events_anomaly_tab_content() -> void:
+	if not events_anomaly_container or not is_instance_valid(events_anomaly_container):
+		return
+
+	for c in events_anomaly_container.get_children():
+		c.queue_free()
+
+	# 1. Шапка события
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 12)
+	events_anomaly_container.add_child(header_hbox)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(title_vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🌀 Симуляция Аномалий"
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
+	title_vbox.add_child(title_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = "Бесконечный тренировочный режим урона. Противник: Раймс • Финальный босс (3-я фаза). Все уязвимости, 20% сопротивления стихиям, без Хора человечества."
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_lbl.add_theme_font_size_override("font_size", 13)
+	desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.85, 0.95))
+	title_vbox.add_child(desc_lbl)
+
+	var btn_info := Button.new()
+	btn_info.text = "ℹ О режиме"
+	btn_info.custom_minimum_size = Vector2(130, 36)
+	btn_info.add_theme_font_size_override("font_size", 13)
+	var bi_sb := StyleBoxFlat.new()
+	bi_sb.bg_color = Color(0.12, 0.16, 0.24, 0.9)
+	bi_sb.border_color = Color(0.35, 0.45, 0.65, 0.7)
+	bi_sb.set_border_width_all(1)
+	bi_sb.set_corner_radius_all(8)
+	btn_info.add_theme_stylebox_override("normal", bi_sb)
+	btn_info.pressed.connect(_show_anomaly_info_dialog)
+	header_hbox.add_child(btn_info)
+
+	# 1.5. Переключатель двух режимов Симуляции Аномалий
+	var mode_hbox := HBoxContainer.new()
+	mode_hbox.add_theme_constant_override("separation", 10)
+	events_anomaly_container.add_child(mode_hbox)
+
+	anomaly_mode_rimes_btn = Button.new()
+	anomaly_mode_rimes_btn.text = "🌀 Режим I: Раймс • Воплощение Пустоты"
+	anomaly_mode_rimes_btn.custom_minimum_size = Vector2(0, 44)
+	anomaly_mode_rimes_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	anomaly_mode_rimes_btn.add_theme_font_size_override("font_size", 14)
+	anomaly_mode_rimes_btn.pressed.connect(func(): _select_anomaly_mode("rimes"))
+	mode_hbox.add_child(anomaly_mode_rimes_btn)
+
+	anomaly_mode_beel_btn = Button.new()
+	anomaly_mode_beel_btn.text = "👑 Режим II: Вельзевул • Пожиратель Света"
+	anomaly_mode_beel_btn.custom_minimum_size = Vector2(0, 44)
+	anomaly_mode_beel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	anomaly_mode_beel_btn.add_theme_font_size_override("font_size", 14)
+	anomaly_mode_beel_btn.pressed.connect(func(): _select_anomaly_mode("beelzebub"))
+	mode_hbox.add_child(anomaly_mode_beel_btn)
+
+	# 2. Карточка Личного Рекорда и Кнопка Запуска Симуляции
+	var banner_card := PanelContainer.new()
+	banner_card.custom_minimum_size = Vector2(0, 96)
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.08, 0.12, 0.20, 0.95)
+	b_sb.border_color = Color(0.35, 0.75, 1.0, 0.9)
+	b_sb.set_border_width_all(2)
+	b_sb.set_corner_radius_all(12)
+	b_sb.set_content_margin_all(16)
+	banner_card.add_theme_stylebox_override("panel", b_sb)
+	events_anomaly_container.add_child(banner_card)
+
+	var banner_hbox := HBoxContainer.new()
+	banner_hbox.add_theme_constant_override("separation", 20)
+	banner_card.add_child(banner_hbox)
+
+	var score_vbox := VBoxContainer.new()
+	score_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	banner_hbox.add_child(score_vbox)
+
+	anomaly_score_lbl = Label.new()
+	anomaly_score_lbl.text = "🏆 Личный рекорд: 0 очков"
+	anomaly_score_lbl.add_theme_font_size_override("font_size", 20)
+	anomaly_score_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	score_vbox.add_child(anomaly_score_lbl)
+
+	anomaly_mode_desc_lbl = Label.new()
+	anomaly_mode_desc_lbl.text = "Цель: Набрать как можно больше очков урона до гибели всего отряда!"
+	anomaly_mode_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	anomaly_mode_desc_lbl.add_theme_font_size_override("font_size", 12)
+	anomaly_mode_desc_lbl.add_theme_color_override("font_color", Color(0.70, 0.80, 0.95))
+	score_vbox.add_child(anomaly_mode_desc_lbl)
+
+	var btn_start_sim := Button.new()
+	btn_start_sim.text = "⚔️ Начать Симуляцию"
+	btn_start_sim.custom_minimum_size = Vector2(240, 52)
+	btn_start_sim.add_theme_font_size_override("font_size", 16)
+	var bsim_sb := StyleBoxFlat.new()
+	bsim_sb.bg_color = Color(0.18, 0.40, 0.75, 0.95)
+	bsim_sb.border_color = Color(0.55, 0.85, 1.0)
+	bsim_sb.set_border_width_all(2)
+	bsim_sb.set_corner_radius_all(10)
+	btn_start_sim.add_theme_stylebox_override("normal", bsim_sb)
+	btn_start_sim.pressed.connect(_start_anomaly_simulation_battle)
+	banner_hbox.add_child(btn_start_sim)
+
+	# 3. Список заданий события (Скроллируемый)
+	var list_header := Label.new()
+	list_header.text = "📋 Задания События (Испытания урона):"
+	list_header.add_theme_font_size_override("font_size", 14)
+	list_header.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	events_anomaly_container.add_child(list_header)
+
+	var scroll := SmoothScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_anomaly_container.add_child(scroll)
+
+	var tasks_root := VBoxContainer.new()
+	tasks_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tasks_root.add_theme_constant_override("separation", 10)
+	scroll.add_child(tasks_root)
+
+	anomaly_tasks_rimes_vbox = VBoxContainer.new()
+	anomaly_tasks_rimes_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	anomaly_tasks_rimes_vbox.add_theme_constant_override("separation", 10)
+	tasks_root.add_child(anomaly_tasks_rimes_vbox)
+
+	# Задание 1: 1.000.000 очков
+	var t1_card := _create_anomaly_task_card(
+		"Наберите 1.000.000 очков урона в Режиме I «Раймс • Воплощение Пустоты»",
+		"🎁 Награда: 4★ Световой конус на выбор (с базой данных и рекомендациями)",
+		1000000,
+		"1m_score",
+		"rimes"
+	)
+	anomaly_tasks_rimes_vbox.add_child(t1_card.card)
+	anomaly_task1_btn = t1_card.btn
+	anomaly_task1_btn.pressed.connect(func(): _show_anomaly_cone_picker_modal(4, "1m_score"))
+
+	# Задание 2: 2.000.000 очков
+	var t2_card := _create_anomaly_task_card(
+		"Наберите 2.000.000 очков урона в Режиме I «Раймс • Воплощение Пустоты»",
+		"👑 Награда: 5★ Световой конус на выбор (Стандартные и Ивентовые 5*+)",
+		2000000,
+		"2m_score",
+		"rimes"
+	)
+	anomaly_tasks_rimes_vbox.add_child(t2_card.card)
+	anomaly_task2_btn = t2_card.btn
+	anomaly_task2_btn.pressed.connect(func(): _show_anomaly_cone_picker_modal(5, "2m_score"))
+
+	# Задание 3: 3.000.000 очков
+	var t3_card := _create_anomaly_task_card(
+		"Наберите 3.000.000 очков урона в Режиме I «Раймс • Воплощение Пустоты»",
+		"💰 Награда: 2000 монет + 1500 осколков реликвий",
+		3000000,
+		"3m_score",
+		"rimes"
+	)
+	anomaly_tasks_rimes_vbox.add_child(t3_card.card)
+	anomaly_task3_btn = t3_card.btn
+	anomaly_task3_btn.pressed.connect(_claim_anomaly_task3)
+
+	# Задания Режима II: Вельзевул • Пожиратель Света
+	anomaly_tasks_beel_vbox = VBoxContainer.new()
+	anomaly_tasks_beel_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	anomaly_tasks_beel_vbox.add_theme_constant_override("separation", 10)
+	tasks_root.add_child(anomaly_tasks_beel_vbox)
+
+	var tb1_card := _create_anomaly_task_card(
+		"Наберите 4.000.000 очков урона в Режиме II «Вельзевул • Пожиратель Света»",
+		"🌟 Награда: Эйдолон на выбор для одного из имеющихся 5★ персонажей",
+		4000000,
+		"beel_4m_score",
+		"beelzebub"
+	)
+	anomaly_tasks_beel_vbox.add_child(tb1_card.card)
+	anomaly_beel_task1_btn = tb1_card.btn
+	anomaly_beel_task1_btn.pressed.connect(_open_anomaly_beel_eidolon_picker)
+
+	var tb2_card := _create_anomaly_task_card(
+		"Наберите 8.000.000 очков урона в Режиме II «Вельзевул • Пожиратель Света»",
+		"💰 Награда: 1000 монет + 100 Нитей мнемы",
+		8000000,
+		"beel_8m_score",
+		"beelzebub"
+	)
+	anomaly_tasks_beel_vbox.add_child(tb2_card.card)
+	anomaly_beel_task2_btn = tb2_card.btn
+	anomaly_beel_task2_btn.pressed.connect(_claim_anomaly_beel_task2)
+
+	_refresh_anomaly_simulation_ui()
+
+func _select_anomaly_mode(mode: String) -> void:
+	anomaly_selected_mode = "beelzebub" if mode == "beelzebub" else "rimes"
+	_refresh_anomaly_simulation_ui()
+
+func _create_anomaly_task_card(title_txt: String, reward_txt: String, target_score: int, task_id: String, mode_key: String = "rimes") -> Dictionary:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(0, 84)
+	var c_sb := StyleBoxFlat.new()
+	c_sb.bg_color = Color(0.09, 0.11, 0.17, 0.9)
+	c_sb.border_color = Color(0.24, 0.32, 0.45, 0.6)
+	c_sb.set_border_width_all(1)
+	c_sb.set_corner_radius_all(10)
+	c_sb.set_content_margin_all(12)
+	card.add_theme_stylebox_override("panel", c_sb)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 16)
+	card.add_child(hbox)
+
+	var info_vbox := VBoxContainer.new()
+	info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_vbox.add_theme_constant_override("separation", 4)
+	hbox.add_child(info_vbox)
+
+	var t_lbl := Label.new()
+	t_lbl.text = title_txt
+	t_lbl.add_theme_font_size_override("font_size", 14)
+	t_lbl.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	info_vbox.add_child(t_lbl)
+
+	var r_lbl := Label.new()
+	r_lbl.text = reward_txt
+	r_lbl.add_theme_font_size_override("font_size", 12)
+	r_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	info_vbox.add_child(r_lbl)
+
+	var p_bar := ProgressBar.new()
+	p_bar.custom_minimum_size = Vector2(0, 10)
+	p_bar.max_value = float(target_score)
+	p_bar.show_percentage = false
+	info_vbox.add_child(p_bar)
+
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(190, 44)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	btn.add_theme_font_size_override("font_size", 14)
+	hbox.add_child(btn)
+
+	card.set_meta("task_id", task_id)
+	card.set_meta("target_score", target_score)
+	card.set_meta("mode_key", mode_key)
+	card.set_meta("prog_bar", p_bar)
+	card.set_meta("btn", btn)
+
+	return {"card": card, "btn": btn}
+
+func _refresh_anomaly_simulation_ui() -> void:
+	if not events_anomaly_container or not is_instance_valid(events_anomaly_container):
+		return
+
+	var is_beel := (anomaly_selected_mode == "beelzebub")
+	var cur_score := TeamConfig.get_anomaly_high_score(anomaly_selected_mode)
+	if anomaly_score_lbl and is_instance_valid(anomaly_score_lbl):
+		var mode_name := "Вельзевул • Пожиратель Света" if is_beel else "Раймс • Воплощение Пустоты"
+		anomaly_score_lbl.text = "🏆 Рекорд (%s): %s очков" % [mode_name, _format_anomaly_number_ui(cur_score)]
+	if anomaly_mode_desc_lbl and is_instance_valid(anomaly_mode_desc_lbl):
+		if is_beel:
+			anomaly_mode_desc_lbl.text = "Вельзевул всегда во 2-й фазе! С циклами растут её урон и скорость, снижаются лечение/щиты. Призываемые «Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿» при гибели наносят боссу 70% их Макс. ХП чистого урона!"
+		else:
+			anomaly_mode_desc_lbl.text = "Цель: Набрать как можно больше очков урона по Раймсу (3-я фаза) до гибели всего отряда!"
+
+	if anomaly_tasks_rimes_vbox and is_instance_valid(anomaly_tasks_rimes_vbox):
+		anomaly_tasks_rimes_vbox.visible = not is_beel
+	if anomaly_tasks_beel_vbox and is_instance_valid(anomaly_tasks_beel_vbox):
+		anomaly_tasks_beel_vbox.visible = is_beel
+
+	var rimes_unclaimed := (TeamConfig.get_anomaly_high_score("rimes") >= 1000000 and not TeamConfig.is_anomaly_task_claimed("1m_score")) or \
+		(TeamConfig.get_anomaly_high_score("rimes") >= 2000000 and not TeamConfig.is_anomaly_task_claimed("2m_score")) or \
+		(TeamConfig.get_anomaly_high_score("rimes") >= 3000000 and not TeamConfig.is_anomaly_task_claimed("3m_score"))
+	var beel_unclaimed := (TeamConfig.get_anomaly_high_score("beelzebub") >= 4000000 and not TeamConfig.is_anomaly_task_claimed("beel_4m_score")) or \
+		(TeamConfig.get_anomaly_high_score("beelzebub") >= 8000000 and not TeamConfig.is_anomaly_task_claimed("beel_8m_score"))
+
+	if anomaly_mode_rimes_btn and is_instance_valid(anomaly_mode_rimes_btn):
+		anomaly_mode_rimes_btn.text = "🌀 Режим I: Раймс • Пустота 🔴" if rimes_unclaimed else "🌀 Режим I: Раймс • Пустота"
+		var sb_r := StyleBoxFlat.new()
+		sb_r.set_corner_radius_all(8)
+		sb_r.bg_color = Color(0.18, 0.36, 0.62, 0.95) if not is_beel else Color(0.10, 0.12, 0.18, 0.85)
+		sb_r.border_color = Color(0.45, 0.82, 1.0, 1.0) if not is_beel else Color(0.28, 0.34, 0.45, 0.6)
+		sb_r.set_border_width_all(2 if not is_beel else 1)
+		anomaly_mode_rimes_btn.add_theme_stylebox_override("normal", sb_r)
+		anomaly_mode_rimes_btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0) if not is_beel else Color(0.70, 0.78, 0.90))
+
+	if anomaly_mode_beel_btn and is_instance_valid(anomaly_mode_beel_btn):
+		anomaly_mode_beel_btn.text = "👑 Режим II: Вельзевул • Пожиратель Света 🔴" if beel_unclaimed else "👑 Режим II: Вельзевул • Пожиратель Света"
+		var sb_b := StyleBoxFlat.new()
+		sb_b.set_corner_radius_all(8)
+		sb_b.bg_color = Color(0.42, 0.16, 0.48, 0.95) if is_beel else Color(0.10, 0.12, 0.18, 0.85)
+		sb_b.border_color = Color(1.0, 0.72, 0.35, 1.0) if is_beel else Color(0.28, 0.34, 0.45, 0.6)
+		sb_b.set_border_width_all(2 if is_beel else 1)
+		anomaly_mode_beel_btn.add_theme_stylebox_override("normal", sb_b)
+		anomaly_mode_beel_btn.add_theme_color_override("font_color", Color(1.0, 0.94, 0.82) if is_beel else Color(0.70, 0.78, 0.90))
+
+	for card in events_anomaly_container.find_children("", "PanelContainer", true, false):
+		if card.has_meta("task_id") and card.has_meta("target_score"):
+			var tid: String = String(card.get_meta("task_id"))
+			var target_s: int = int(card.get_meta("target_score"))
+			var card_mode: String = String(card.get_meta("mode_key", "rimes"))
+			var mode_score: int = TeamConfig.get_anomaly_high_score(card_mode)
+			var p_bar: ProgressBar = card.get_meta("prog_bar", null)
+			var btn: Button = card.get_meta("btn", null)
+
+			if p_bar != null:
+				p_bar.value = minf(float(mode_score), float(target_s))
+
+			if btn != null:
+				var is_claimed := TeamConfig.is_anomaly_task_claimed(tid)
+				var is_ready := (mode_score >= target_s)
+
+				if is_claimed:
+					btn.text = "✓ ПОЛУЧЕНО"
+					btn.disabled = true
+					var sb := StyleBoxFlat.new()
+					sb.bg_color = Color(0.12, 0.16, 0.22, 0.8)
+					sb.border_color = Color(0.3, 0.4, 0.5, 0.5)
+					sb.set_border_width_all(1)
+					sb.set_corner_radius_all(8)
+					btn.add_theme_stylebox_override("normal", sb)
+					btn.add_theme_color_override("font_color", Color(0.5, 0.7, 0.6))
+				elif is_ready:
+					btn.disabled = false
+					var sb := StyleBoxFlat.new()
+					sb.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+					sb.border_color = Color(1.0, 0.85, 0.35)
+					sb.set_border_width_all(2)
+					sb.set_corner_radius_all(8)
+					btn.add_theme_stylebox_override("normal", sb)
+					btn.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+					match tid:
+						"1m_score": btn.text = "🎁 Выбрать 4★ Конус"
+						"2m_score": btn.text = "👑 Выбрать 5★ Конус"
+						"3m_score": btn.text = "✨ Забрать 2000 🪙 + 1500 🔮"
+						"beel_4m_score": btn.text = "🌟 Выбрать Эйдолон 5★"
+						"beel_8m_score": btn.text = "✨ Забрать 1000 🪙 + 100 🧵"
+				else:
+					btn.disabled = true
+					btn.text = "🔒 %s очков" % _format_anomaly_number_ui(target_s)
+					var sb := StyleBoxFlat.new()
+					sb.bg_color = Color(0.10, 0.12, 0.16, 0.7)
+					sb.border_color = Color(0.25, 0.30, 0.40, 0.5)
+					sb.set_border_width_all(1)
+					sb.set_corner_radius_all(8)
+					btn.add_theme_stylebox_override("normal", sb)
+					btn.add_theme_color_override("font_color", Color(0.6, 0.65, 0.75))
+
+func _open_anomaly_beel_eidolon_picker() -> void:
+	if TeamConfig.is_anomaly_task_claimed("beel_4m_score"):
+		return
+	if TeamConfig.get_anomaly_high_score("beelzebub") < 4000000:
+		return
+	AnomalyEidolonPicker.show_modal(self, "beel_4m_score", func(res: Dictionary):
+		if bool(res.get("ok", false)):
+			_refresh_events_screen()
+			notification_label.text = "🌟 Получен Эйдолон: %s (E%d → E%d)!" % [
+				String(res.get("name", "")),
+				int(res.get("old_eidolon", 0)),
+				int(res.get("new_eidolon", 1))
+			]
+	)
+
+func _claim_anomaly_beel_task2() -> void:
+	if TeamConfig.is_anomaly_task_claimed("beel_8m_score"):
+		return
+	var cur_score := TeamConfig.get_anomaly_high_score("beelzebub")
+	if cur_score < 8000000:
+		return
+
+	TeamConfig.coins += 1000
+	TeamConfig.add_mnema_threads(100)
+	TeamConfig.claim_anomaly_task("beel_8m_score")
+	TeamConfig.save_game()
+
+	_update_coins_display()
+	_refresh_events_screen()
+	notification_label.text = "✓ Награда получена: +1000 монет и +100 Нитей мнемы!"
+
+func _claim_anomaly_task3() -> void:
+	if TeamConfig.is_anomaly_task_claimed("3m_score"):
+		return
+	var cur_score := TeamConfig.get_anomaly_high_score()
+	if cur_score < 3000000:
+		return
+
+	TeamConfig.coins += 2000
+	TeamConfig.add_relic_shards(1500)
+	TeamConfig.claim_anomaly_task("3m_score")
+	TeamConfig.save_game()
+
+	_update_coins_display()
+	_refresh_events_screen()
+	notification_label.text = "✓ Награда получена: +2000 монет и +1500 осколков реликвий!"
+
+func _start_anomaly_simulation_battle() -> void:
+	if not TeamConfig.is_anomaly_simulation_unlocked():
+		notification_label.text = "🔒 Режим «Симуляция Аномалий» откроется на 40-м уровне освоения!"
+		return
+	_open_anomaly_simulation_team_setup()
+
+func _open_anomaly_simulation_team_setup() -> void:
+	if not TeamConfig.is_anomaly_simulation_unlocked():
+		notification_label.text = "🔒 Режим «Симуляция Аномалий» откроется на 40-м уровне освоения!"
+		return
+	is_anomaly_simulation_setup = true
+	selected_dungeon_for_battle = ""
+	selected_level_for_battle = 0
+	selected_memory_hall_floor = 0
+
+	level_setup_title.text = "👑 Подготовка к бою: Симуляция Аномалий • Вельзевул" if anomaly_selected_mode == "beelzebub" else "🌀 Подготовка к бою: Симуляция Аномалий • Раймс"
+
+	# Заполняем КРУПНЫЕ плитки персонажей карусели ростера
+	for child in level_team_roster_container.get_children():
+		level_team_roster_container.remove_child(child)
+		child.queue_free()
+
+	for char_id in TeamConfig.unlocked_characters:
+		var card := _create_level_roster_card(char_id, _add_char_to_level_slot.bind(char_id))
+		if card != null:
+			level_team_roster_container.add_child(card)
+
+	# Если _level_team пустой, подтягиваем текущих бойцов
+	var has_slot := false
+	for s in _level_team:
+		if s != null:
+			has_slot = true
+			break
+	if not has_slot:
+		if not TeamConfig.team_members.is_empty():
+			for i in range(mini(4, TeamConfig.team_members.size())):
+				var member: Dictionary = TeamConfig.team_members[i]
+				var c_id: String = String(member.get("id", ""))
+				if TeamConfig.is_character_unlocked(c_id):
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
+		elif not TeamConfig.last_used_team.is_empty():
+			for i in range(mini(4, TeamConfig.last_used_team.size())):
+				var member: Dictionary = TeamConfig.last_used_team[i]
+				var c_id: String = String(member.get("id", ""))
+				if TeamConfig.is_character_unlocked(c_id):
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
+		else:
+			for i in range(mini(4, TeamConfig.unlocked_characters.size())):
+				var c_id := TeamConfig.unlocked_characters[i]
+				_level_team[i] = TeamConfig.get_saved_build(c_id)
+	else:
+		TeamConfig.sync_team_builds(_level_team)
+
+	level_task_label.text = "🌀 Режим: Симуляция Аномалий (Раймс • Бесконечное эхо)\n✨ Особенность: Бесконечный босс 3-й фазы. Нанесите максимальный урон за 5 циклов!"
+	level_enemies_label.text = "👹 [b]Босс:[/b] Раймс (Фаза 3, все уязвимости, 20% всех сопр.), Лапы Ничто"
+	level_rewards_label.text = "🏆 [b]Цель:[/b] Рекорд урона и награды за рубежи очков"
+
+	_refresh_level_team_slots()
+	_show_screen("level_team_setup")
+
+func _open_stellar_assimilation_team_setup(lvl: int) -> void:
+	selected_candy_party_level = 0
+	for ti in range(_level_team.size()):
+		if _level_team[ti] != null and bool(_level_team[ti].get("is_trial", false)):
+			_level_team[ti] = null
+	selected_stellar_assimilation_level = lvl
+	is_anomaly_simulation_setup = false
+	selected_dungeon_for_battle = ""
+	selected_level_for_battle = 0
+	selected_memory_hall_floor = 0
+
+	var cfg: Dictionary = StellarAssimilationManager.LEVEL_CONFIGS.get(lvl, StellarAssimilationManager.LEVEL_CONFIGS[1])
+	level_setup_title.text = "🌌 Подготовка: %s" % String(cfg["title"])
+
+	for child in level_team_roster_container.get_children():
+		level_team_roster_container.remove_child(child)
+		child.queue_free()
+
+	for char_id in TeamConfig.unlocked_characters:
+		var card := _create_level_roster_card(char_id, _add_char_to_level_slot.bind(char_id))
+		if card != null:
+			level_team_roster_container.add_child(card)
+
+	var has_slot := false
+	for s in _level_team:
+		if s != null:
+			has_slot = true
+			break
+	if not has_slot:
+		if not TeamConfig.team_members.is_empty():
+			for i in range(mini(4, TeamConfig.team_members.size())):
+				var member: Dictionary = TeamConfig.team_members[i]
+				var c_id: String = String(member.get("id", ""))
+				if TeamConfig.is_character_unlocked(c_id):
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
+		elif not TeamConfig.last_used_team.is_empty():
+			for i in range(mini(4, TeamConfig.last_used_team.size())):
+				var member: Dictionary = TeamConfig.last_used_team[i]
+				var c_id: String = String(member.get("id", ""))
+				if TeamConfig.is_character_unlocked(c_id):
+					_level_team[i] = TeamConfig.get_saved_build(c_id)
+		else:
+			for i in range(mini(4, TeamConfig.unlocked_characters.size())):
+				var c_id := TeamConfig.unlocked_characters[i]
+				_level_team[i] = TeamConfig.get_saved_build(c_id)
+	else:
+		TeamConfig.sync_team_builds(_level_team)
+
+	level_task_label.text = "🌌 Режим: Звёздная ассимиляция • %s\n✨ Особенность: %s" % [String(cfg["difficulty_label"]), String(cfg["desc"])]
+	level_enemies_label.text = "👾 Случайная генерация противников на основе ежедневного расписания"
+	level_rewards_label.text = "🏆 [b]Награда:[/b] +%d ✨ Блеска Свечения, +%d 💰" % [int(cfg["shine_reward"]), int(cfg["coins_reward"])]
+
+	_refresh_level_team_slots()
+	_show_screen("level_team_setup")
+
+func _open_candy_party_team_setup(lvl: int) -> void:
+	selected_candy_party_level = lvl
+	selected_stellar_assimilation_level = 0
+	is_anomaly_simulation_setup = false
+	selected_dungeon_for_battle = ""
+	selected_level_for_battle = 0
+	selected_memory_hall_floor = 0
+
+	var cfg: Dictionary = CandyPartyManager.LEVEL_CONFIGS.get(lvl, CandyPartyManager.LEVEL_CONFIGS[1])
+	level_setup_title.text = "🍬 Конфетная вечеринка: %s (%s)" % [String(cfg["title"]), String(cfg["archetype"])]
+
+	for child in level_team_roster_container.get_children():
+		level_team_roster_container.remove_child(child)
+		child.queue_free()
+
+	# 1. Пробные персонажи этапа (с красной пометкой ПРОБНЫЙ)
+	var trial_ids := CandyPartyManager.get_trial_char_ids_for_level(lvl)
+	for t_id in trial_ids:
+		var t_card := CandyPartyUI.create_trial_roster_card(t_id, _add_trial_char_to_level_slot.bind(t_id))
+		if t_card != null:
+			level_team_roster_container.add_child(t_card)
+
+	# 2. Собственные открытые персонажи игрока
+	for char_id in TeamConfig.unlocked_characters:
+		var card := _create_level_roster_card(char_id, _add_char_to_level_slot.bind(char_id))
+		if card != null:
+			level_team_roster_container.add_child(card)
+
+	# Автозаполнение слотов пробными персонажами этапа для удобного старта
+	for i in range(4):
+		_level_team[i] = null
+	for i in range(mini(4, trial_ids.size())):
+		_level_team[i] = CandyPartyManager.get_trial_build(trial_ids[i])
+
+	level_task_label.text = "🍬 Конфетная вечеринка Сары • %s (%s)\n✨ %s" % [String(cfg["difficulty"]), String(cfg["archetype"]), String(cfg["feature_short"])]
+	level_enemies_label.text = "👾 %s" % String(cfg["enemies_preview"])
+	level_rewards_label.text = "🏆 [b]Лимит:[/b] 12 циклов • Оценки B (≤12), A (≤10), S (≤8), S+ (≤6), SSS+ (<4)"
+
+	_refresh_level_team_slots()
+	_show_screen("level_team_setup")
+
+
+
+func _show_anomaly_info_dialog() -> void:
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.88)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 200
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(720, 520)
+	var p_sb := StyleBoxFlat.new()
+	p_sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	p_sb.border_color = Color(0.40, 0.80, 1.0, 0.9)
+	p_sb.set_border_width_all(2)
+	p_sb.set_corner_radius_all(14)
+	p_sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "ℹ Правила режима «Симуляция Аномалий»"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	vbox.add_child(title)
+
+	vbox.add_child(HSeparator.new())
+
+	var desc_box := RichTextLabel.new()
+	desc_box.bbcode_enabled = true
+	desc_box.fit_content = true
+	desc_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desc_box.text = "[color=#c0d8f0]Добро пожаловать в Симуляцию Аномалий — полигон для проверки максимального урона вашей команды![/color]\n\n" + \
+		"✦ [b][color=#ffe066]Режим I — Раймс • Воплощение Пустоты:[/color][/b] Финальный босс сразу в 3-й фазе со всеми уязвимостями (7 стихий) и 20% базового сопротивления к каждой стихии. Хор Человечества отключён.\n\n" + \
+		"✦ [b][color=#ffb86c]Режим II — Вельзевул • Пожиратель Света:[/color][/b] Недельный босс всегда находится во 2-й фазе (бесконечное ХП, все уязвимости, активны Насыщение и Молитва Девы луны). Помимо роста урона и снижения лечения/щитов, с каждым циклом [b]растёт её скорость[/b]. Периодически Вельзевул призывает вокруг себя 2 элитных врагов [b]Ԥ0җӥ₽а̄ҭєӆb С̄вӗҭӑ¿[/b] — при их гибели Вельзевул получает чистый урон в размере [b]70% от их Макс. ХП[/b]!\n\n" + \
+		"✦ [b][color=#ffe066]Бесконечное ХП:[/color][/b] Здоровье босса не снижается. Вместо этого весь наносимый вами урон начисляется в виде [b][color=#60d0ff]Очков урона[/color][/b].\n\n" + \
+		"✦ [b][color=#ff8080]Хор Человечества:[/color][/b] В этой битве поддержка Хора недоступна — рассчитывать можно только на силы своего отряда!\n\n" + \
+		"✦ [b][color=#ff9060]Ярость Аномалии (нарастающий урон врагов):[/color][/b]\n" + \
+		"   • Циклы 1–10: +5% урона врагов с каждым циклом (до +50%)\n" + \
+		"   • Циклы 11–15: +10% с каждым циклом (до +100%)\n" + \
+		"   • Циклы 16–20: +15% с каждым циклом (до +175%)\n" + \
+		"   • Циклы 21+: +20% за каждый последующий цикл!\n\n" + \
+		"✦ [b][color=#80ffb0]Цель боя:[/color][/b] Набрать как можно больше Очков урона до падения всего отряда и забрать ценные награды события!"
+	vbox.add_child(desc_box)
+
+	var btn_close := Button.new()
+	btn_close.text = "Понятно"
+	btn_close.custom_minimum_size = Vector2(160, 42)
+	btn_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_close.add_theme_font_size_override("font_size", 15)
+	btn_close.pressed.connect(func(): overlay.queue_free())
+	vbox.add_child(btn_close)
+
+func _show_anomaly_cone_picker_modal(target_rarity: int, task_id: String) -> void:
+	var overlay := ColorRect.new()
+	overlay.name = "AnomalyConePickerModal"
+	overlay.color = Color(0, 0, 0, 0.90)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.z_index = 210
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(920, 620)
+	var p_sb := StyleBoxFlat.new()
+	p_sb.bg_color = Color(0.07, 0.09, 0.15, 0.98)
+	var border_col := Color(1.0, 0.85, 0.3) if target_rarity == 5 else Color(0.75, 0.45, 0.95)
+	p_sb.border_color = border_col
+	p_sb.set_border_width_all(2)
+	p_sb.set_corner_radius_all(14)
+	p_sb.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "🎁 ВЫБОР %d★ СВЕТОВОГО КОНУСА В НАГРАДУ" % target_rarity
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", border_col)
+	vbox.add_child(title)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "Выберите желаемый конус. Нажмите «📄 Открыть описание» для подробностей или проверьте базу данных."
+	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_lbl.add_theme_font_size_override("font_size", 13)
+	sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	vbox.add_child(sub_lbl)
+
+	vbox.add_child(HSeparator.new())
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(880, 440)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	scroll.add_child(grid)
+
+	for c in LightConeRegistry.LIST:
+		if int(c.get("rarity", 0)) != target_rarity:
+			continue
+
+		var cone_card := PanelContainer.new()
+		cone_card.custom_minimum_size = Vector2(425, 130)
+		var c_sb := StyleBoxFlat.new()
+		c_sb.bg_color = Color(0.10, 0.13, 0.20, 0.95)
+		c_sb.border_color = border_col * Color(1, 1, 1, 0.7)
+		c_sb.set_border_width_all(1)
+		c_sb.set_corner_radius_all(10)
+		c_sb.set_content_margin_all(10)
+		cone_card.add_theme_stylebox_override("panel", c_sb)
+		grid.add_child(cone_card)
+
+		var c_vbox := VBoxContainer.new()
+		c_vbox.add_theme_constant_override("separation", 6)
+		cone_card.add_child(c_vbox)
+
+		var path_val: int = int(c.get("path", 0))
+		var path_str: String = CharacterRegistry.get_path_name(path_val)
+
+		var name_lbl := Label.new()
+		name_lbl.text = "✦ %s (%s)" % [c.get("name", ""), path_str]
+		name_lbl.add_theme_font_size_override("font_size", 15)
+		name_lbl.add_theme_color_override("font_color", border_col)
+		c_vbox.add_child(name_lbl)
+
+		var path_lbl := Label.new()
+		var stars_str := "★★★★★" if target_rarity == 5 else "★★★★"
+		path_lbl.text = "%s | Путь: %s" % [stars_str, path_str]
+		path_lbl.add_theme_font_size_override("font_size", 12)
+		path_lbl.add_theme_color_override("font_color", Color(0.70, 0.85, 1.0))
+		c_vbox.add_child(path_lbl)
+
+		var desc_preview := Label.new()
+		desc_preview.text = c.get("desc", "").substr(0, 80) + "..."
+		desc_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_preview.add_theme_font_size_override("font_size", 11)
+		desc_preview.add_theme_color_override("font_color", Color(0.65, 0.75, 0.85))
+		c_vbox.add_child(desc_preview)
+
+		var btn_row := HBoxContainer.new()
+		btn_row.add_theme_constant_override("separation", 10)
+		c_vbox.add_child(btn_row)
+
+		var btn_desc := Button.new()
+		btn_desc.text = "📄 Открыть описание"
+		btn_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_desc.add_theme_font_size_override("font_size", 12)
+		var c_id_str: String = String(c.get("id", ""))
+		btn_desc.pressed.connect(func(): _show_light_cone_details_modal(c_id_str))
+		btn_row.add_child(btn_desc)
+
+		var btn_pick := Button.new()
+		btn_pick.text = "✓ Выбрать"
+		btn_pick.custom_minimum_size = Vector2(110, 32)
+		btn_pick.add_theme_font_size_override("font_size", 13)
+		var bpick_sb := StyleBoxFlat.new()
+		bpick_sb.bg_color = border_col * Color(0.8, 0.8, 0.8, 1.0)
+		bpick_sb.set_corner_radius_all(6)
+		btn_pick.add_theme_stylebox_override("normal", bpick_sb)
+		btn_pick.add_theme_color_override("font_color", Color(0.08, 0.08, 0.12))
+		btn_pick.pressed.connect(func():
+			TeamConfig.unlocked_light_cones.append(c_id_str)
+			TeamConfig.claim_anomaly_task(task_id)
+			TeamConfig.save_game()
+			overlay.queue_free()
+			_show_light_cone_unlock_animation(c_id_str)
+			_refresh_events_screen()
+			notification_label.text = "✓ Получен Световой конус: %s!" % c.get("name", "")
+		)
+		btn_row.add_child(btn_pick)
+
+	var bottom_row := HBoxContainer.new()
+	bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom_row.add_theme_constant_override("separation", 16)
+	vbox.add_child(bottom_row)
+
+	var btn_db := Button.new()
+	btn_db.text = "📖 Проверить базу данных"
+	btn_db.custom_minimum_size = Vector2(230, 42)
+	btn_db.pressed.connect(func():
+		overlay.queue_free()
+		_refresh_database_screen()
+		_show_screen("database")
+	)
+	bottom_row.add_child(btn_db)
+
+	var btn_cancel := Button.new()
+	btn_cancel.text = "Отмена"
+	btn_cancel.custom_minimum_size = Vector2(160, 42)
+	btn_cancel.pressed.connect(func(): overlay.queue_free())
+	bottom_row.add_child(btn_cancel)
+
+# ==============================================================================
+# РАЗДЕЛ: ОБУЧЕНИЕ (ЗНАКОМСТВО С ОТРЯДАМИ) & 4-Я ВКЛАДКА СОБЫТИЙ
+# ==============================================================================
+
+func _build_events_training_tab_content() -> void:
+	if not events_training_container or not is_instance_valid(events_training_container):
+		return
+
+	# 1. Шапка вкладки
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 12)
+	events_training_container.add_child(header_hbox)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(title_vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🎓 Обучение: Знакомство с отрядами"
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	title_vbox.add_child(title_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = "Пройдите все уровни знакомства с отрядами, чтобы получить 20 Блесков Свечения!"
+	desc_lbl.add_theme_font_size_override("font_size", 13)
+	desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95))
+	title_vbox.add_child(desc_lbl)
+
+	# 2. Главный баннер награды
+	var banner := PanelContainer.new()
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.08, 0.12, 0.20, 0.95)
+	b_sb.border_color = Color(0.40, 0.85, 1.0, 0.85)
+	b_sb.set_border_width_all(2)
+	b_sb.set_corner_radius_all(12)
+	b_sb.set_content_margin_all(16)
+	banner.add_theme_stylebox_override("panel", b_sb)
+	events_training_container.add_child(banner)
+
+	var b_vbox := VBoxContainer.new()
+	b_vbox.add_theme_constant_override("separation", 10)
+	banner.add_child(b_vbox)
+
+	var b_title := Label.new()
+	b_title.text = "✦ НАГРАДА: 20 ✨ БЛЕСКА СВЕЧЕНИЯ ЗА ВСЕ КУРСЫ ✦"
+	b_title.add_theme_font_size_override("font_size", 18)
+	b_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+	b_vbox.add_child(b_title)
+
+	var b_info := Label.new()
+	b_info.text = "Познакомьтесь с глубинной тактикой игры: гибридным Бинарным уроном Консоли, синергией ДоТ-пачек и каскадными сериями Бонус-атак.\nЗа каждый курс начисляется 5 ✨, а за прохождение всех трёх курсов — ещё 5 ✨ Главной награды!"
+	b_info.add_theme_font_size_override("font_size", 13)
+	b_info.add_theme_color_override("font_color", Color(0.80, 0.88, 0.98))
+	b_vbox.add_child(b_info)
+
+	events_training_progress_lbl = Label.new()
+	events_training_progress_lbl.text = "Прогресс обучения: 0 / 3 завершено"
+	events_training_progress_lbl.add_theme_font_size_override("font_size", 14)
+	events_training_progress_lbl.add_theme_color_override("font_color", Color(0.40, 0.90, 1.0))
+	b_vbox.add_child(events_training_progress_lbl)
+
+	events_training_goto_btn = Button.new()
+	events_training_goto_btn.text = "🚀 Открыть раздел «Обучение» ➔"
+	events_training_goto_btn.custom_minimum_size = Vector2(280, 44)
+	events_training_goto_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	events_training_goto_btn.add_theme_font_size_override("font_size", 15)
+	var g_sb := StyleBoxFlat.new()
+	g_sb.bg_color = Color(0.18, 0.26, 0.42, 0.95)
+	g_sb.border_color = Color(0.95, 0.85, 0.35, 0.95)
+	g_sb.set_border_width_all(2)
+	g_sb.set_corner_radius_all(10)
+	events_training_goto_btn.add_theme_stylebox_override("normal", g_sb)
+	events_training_goto_btn.pressed.connect(func():
+		_open_help_screen("training")
+	)
+	b_vbox.add_child(events_training_goto_btn)
+
+	# 3. Список тренировок для предварительного просмотра
+	var list_panel := PanelContainer.new()
+	list_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var lp_sb := StyleBoxFlat.new()
+	lp_sb.bg_color = Color(0.06, 0.08, 0.12, 0.85)
+	lp_sb.border_color = Color(0.20, 0.28, 0.40, 0.6)
+	lp_sb.set_border_width_all(1)
+	lp_sb.set_corner_radius_all(10)
+	lp_sb.set_content_margin_all(14)
+	list_panel.add_theme_stylebox_override("panel", lp_sb)
+	events_training_container.add_child(list_panel)
+
+	var list_vbox := VBoxContainer.new()
+	list_vbox.add_theme_constant_override("separation", 10)
+	list_panel.add_child(list_vbox)
+
+	var list_title := Label.new()
+	list_title.text = "ДОСТУПНЫЕ ПРОГРАММЫ ОБУЧЕНИЯ:"
+	list_title.add_theme_font_size_override("font_size", 13)
+	list_title.add_theme_color_override("font_color", Color(0.70, 0.78, 0.90))
+	list_vbox.add_child(list_title)
+
+	var courses := [
+		{"icon": "💻", "title": "Фракция «Консоль» и Векторы", "squad": "Айзек • Сара • Арсений • Даша (все Права администратора)", "reward": "5 ✨"},
+		{"icon": "☣", "title": "ДоТ (Периодический урон)", "squad": "Сёдзи • Наама • Милена • Джефф", "reward": "5 ✨"},
+		{"icon": "⚔", "title": "Бонус-атаки и комбо-цепочки", "squad": "Ленская • Сангиния Ял • Жоан • Джефф", "reward": "5 ✨"},
+	]
+
+	for c in courses:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		list_vbox.add_child(row)
+
+		var ic := Label.new()
+		ic.text = c["icon"]
+		ic.add_theme_font_size_override("font_size", 20)
+		row.add_child(ic)
+
+		var tv := VBoxContainer.new()
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(tv)
+
+		var tlbl := Label.new()
+		tlbl.text = c["title"]
+		tlbl.add_theme_font_size_override("font_size", 14)
+		tlbl.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+		tv.add_child(tlbl)
+
+		var slbl := Label.new()
+		slbl.text = c["squad"]
+		slbl.add_theme_font_size_override("font_size", 11)
+		slbl.add_theme_color_override("font_color", Color(0.65, 0.72, 0.85))
+		tv.add_child(slbl)
+
+		var rlbl := Label.new()
+		rlbl.text = c["reward"]
+		rlbl.add_theme_font_size_override("font_size", 14)
+		rlbl.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+		row.add_child(rlbl)
+
+func _refresh_events_training_tab_content() -> void:
+	if not events_training_progress_lbl or not is_instance_valid(events_training_progress_lbl):
+		return
+	var completed := 0
+	if TeamConfig.is_squad_tutorial_completed("training_console"): completed += 1
+	if TeamConfig.is_squad_tutorial_completed("training_dot"): completed += 1
+	if TeamConfig.is_squad_tutorial_completed("training_followup"): completed += 1
+	events_training_progress_lbl.text = "Прогресс обучения: %d / 3 завершено (Нажмите кнопку перехода, чтобы пройти испытания и забрать награды)" % completed
+
+func _build_training_screen() -> void:
+	_build_help_screen()
+
+func _build_help_screen() -> void:
+	help_screen = VBoxContainer.new()
+	help_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	help_screen.add_theme_constant_override("separation", 10)
+	help_screen.visible = false
+	add_child(help_screen)
+	training_screen = help_screen
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_left", 36)
+	margin.add_theme_constant_override("margin_right", 36)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_bottom", 14)
+	help_screen.add_child(margin)
+
+	var root_vbox := VBoxContainer.new()
+	root_vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(root_vbox)
+
+	# 1. Шапка (Header Bar)
+	var header_panel := PanelContainer.new()
+	var hp_sb := StyleBoxFlat.new()
+	hp_sb.bg_color = Color(0.06, 0.08, 0.13, 0.95)
+	hp_sb.border_color = Color(0.25, 0.35, 0.50, 0.7)
+	hp_sb.set_border_width_all(1)
+	hp_sb.set_corner_radius_all(10)
+	hp_sb.set_content_margin_all(10)
+	header_panel.add_theme_stylebox_override("panel", hp_sb)
+	root_vbox.add_child(header_panel)
+
+	var header_hbox := HBoxContainer.new()
+	header_hbox.add_theme_constant_override("separation", 14)
+	header_panel.add_child(header_hbox)
+
+	var btn_back := Button.new()
+	btn_back.text = "❮ В Меню"
+	btn_back.custom_minimum_size = Vector2(110, 38)
+	btn_back.add_theme_font_size_override("font_size", 14)
+	btn_back.pressed.connect(func(): _show_screen("hub"))
+	header_hbox.add_child(btn_back)
+
+	var title_vbox := VBoxContainer.new()
+	title_vbox.add_theme_constant_override("separation", 2)
+	header_hbox.add_child(title_vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "💡 МЕНЮ ПОМОЩИ И РУКОВОДСТВ"
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	title_vbox.add_child(title_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "Интерактивное обучение тактикам и рекомендации сильнейших отрядов"
+	sub_lbl.add_theme_font_size_override("font_size", 12)
+	sub_lbl.add_theme_color_override("font_color", Color(0.65, 0.72, 0.88))
+	title_vbox.add_child(sub_lbl)
+
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_hbox.add_child(sp)
+
+	var shine_pill := PanelContainer.new()
+	var sp_sb := StyleBoxFlat.new()
+	sp_sb.bg_color = Color(0.08, 0.12, 0.20, 0.90)
+	sp_sb.border_color = Color(0.40, 0.80, 1.0, 0.70)
+	sp_sb.set_border_width_all(1)
+	sp_sb.set_corner_radius_all(10)
+	sp_sb.content_margin_left = 14
+	sp_sb.content_margin_right = 14
+	sp_sb.content_margin_top = 4
+	sp_sb.content_margin_bottom = 4
+	shine_pill.add_theme_stylebox_override("panel", sp_sb)
+	header_hbox.add_child(shine_pill)
+
+	training_shine_lbl = Label.new()
+	training_shine_lbl.text = "✨ " + str(TeamConfig.shine)
+	training_shine_lbl.add_theme_font_size_override("font_size", 16)
+	training_shine_lbl.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+	shine_pill.add_child(training_shine_lbl)
+
+	# 2. Переключатель вкладок: [Обучение] и [Отряды]
+	var tabs_panel := PanelContainer.new()
+	var tp_sb := StyleBoxFlat.new()
+	tp_sb.bg_color = Color(0.05, 0.07, 0.11, 0.80)
+	tp_sb.border_color = Color(0.20, 0.26, 0.38, 0.50)
+	tp_sb.set_border_width_all(1)
+	tp_sb.set_corner_radius_all(10)
+	tp_sb.set_content_margin_all(6)
+	tabs_panel.add_theme_stylebox_override("panel", tp_sb)
+	root_vbox.add_child(tabs_panel)
+
+	var tabs_hbox := HBoxContainer.new()
+	tabs_hbox.add_theme_constant_override("separation", 10)
+	tabs_panel.add_child(tabs_hbox)
+
+	help_tab_btn_training = Button.new()
+	help_tab_btn_training.text = "🎓 Обучение"
+	help_tab_btn_training.custom_minimum_size = Vector2(170, 38)
+	help_tab_btn_training.add_theme_font_size_override("font_size", 14)
+	help_tab_btn_training.pressed.connect(func(): _switch_help_tab("training"))
+	tabs_hbox.add_child(help_tab_btn_training)
+
+	help_tab_btn_squads = Button.new()
+	help_tab_btn_squads.text = "👥 Отряды"
+	help_tab_btn_squads.custom_minimum_size = Vector2(170, 38)
+	help_tab_btn_squads.add_theme_font_size_override("font_size", 14)
+	help_tab_btn_squads.pressed.connect(func(): _switch_help_tab("squads"))
+	tabs_hbox.add_child(help_tab_btn_squads)
+
+	# 3. Контейнер Вкладки 1: ОБУЧЕНИЕ
+	help_training_container = VBoxContainer.new()
+	help_training_container.add_theme_constant_override("separation", 12)
+	help_training_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_vbox.add_child(help_training_container)
+
+	# Баннер Главной Награды (Grand Prize)
+	training_gp_banner = PanelContainer.new()
+	var gp_sb := StyleBoxFlat.new()
+	gp_sb.bg_color = Color(0.09, 0.13, 0.22, 0.95)
+	gp_sb.border_color = Color(1.0, 0.82, 0.30, 0.9)
+	gp_sb.set_border_width_all(2)
+	gp_sb.set_corner_radius_all(12)
+	gp_sb.content_margin_left = 18
+	gp_sb.content_margin_right = 18
+	gp_sb.content_margin_top = 10
+	gp_sb.content_margin_bottom = 10
+	training_gp_banner.add_theme_stylebox_override("panel", gp_sb)
+	help_training_container.add_child(training_gp_banner)
+
+	var gp_hbox := HBoxContainer.new()
+	gp_hbox.add_theme_constant_override("separation", 16)
+	training_gp_banner.add_child(gp_hbox)
+
+	var trophy_lbl := Label.new()
+	trophy_lbl.text = "🏆"
+	trophy_lbl.add_theme_font_size_override("font_size", 32)
+	gp_hbox.add_child(trophy_lbl)
+
+	var gp_vbox := VBoxContainer.new()
+	gp_vbox.add_theme_constant_override("separation", 2)
+	gp_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gp_hbox.add_child(gp_vbox)
+
+	var gp_title := Label.new()
+	gp_title.text = "ГЛАВНАЯ НАГРАДА: 5 ✨ БЛЕСКА СВЕЧЕНИЯ"
+	gp_title.add_theme_font_size_override("font_size", 16)
+	gp_title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+	gp_vbox.add_child(gp_title)
+
+	var gp_desc := Label.new()
+	gp_desc.text = "Завершите все 3 программы обучения отрядов, чтобы забрать суперприз!"
+	gp_desc.add_theme_font_size_override("font_size", 12)
+	gp_desc.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95))
+	gp_vbox.add_child(gp_desc)
+
+	training_gp_progress_lbl = Label.new()
+	training_gp_progress_lbl.text = "Прогресс: 0 / 3"
+	training_gp_progress_lbl.add_theme_font_size_override("font_size", 13)
+	training_gp_progress_lbl.add_theme_color_override("font_color", Color(0.40, 0.90, 1.0))
+	gp_vbox.add_child(training_gp_progress_lbl)
+
+	training_gp_btn = Button.new()
+	training_gp_btn.text = "🔒 5 ✨"
+	training_gp_btn.custom_minimum_size = Vector2(170, 42)
+	training_gp_btn.add_theme_font_size_override("font_size", 14)
+	training_gp_btn.pressed.connect(func():
+		if TeamConfig.is_squad_training_grand_prize_ready() and not TeamConfig.is_squad_training_grand_prize_claimed():
+			TeamConfig.claim_squad_training_grand_prize()
+			TeamConfig.save_game()
+			_refresh_help_screen()
+			notification_label.text = "🎉 Получена Главная Награда Обучения: 5 ✨ Блеска Свечения!"
+	)
+	gp_hbox.add_child(training_gp_btn)
+
+	# Карточки трёх отрядов обучения (3 колонки)
+	var cards_hbox := HBoxContainer.new()
+	cards_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cards_hbox.add_theme_constant_override("separation", 16)
+	help_training_container.add_child(cards_hbox)
+
+	# Карточка 1: Консоль
+	var c1 := _create_training_card(
+		"💻",
+		"Фракция «Консоль» и Векторы",
+		["Консоль", "Бинарный урон", "Векторы"],
+		"Айзек • Сара • Арсений • Даша (Права админа)",
+		"• Общий счётчик Векторов в начале боя.\n• Бинарный урон усиливается ТОЛЬКО от количества Векторов (не от бонусов урона). Может быть критическим, но наносит на 50% меньше критического урона!\n• Сброс Векторов и форс-атаки при переполнении (Айзек и Арсений).\n• Навык E изначально заблокирован до накопления Векторов.\n• Тактика: Поддерживайте Навык Q Сары («Среда разработки») и бейте её Базовой для набора Векторов, дебаффьте Арсением (Q), жмите Навык E Айзека.\n• Ультимейт Сары принуждает ВСЕХ союзников Консоли одновременно ударить своими Навыками E!",
+		cards_hbox
+	)
+	training_card_console_btn = c1["button"]
+	training_card_console_status_lbl = c1["status_label"]
+	training_card_console_btn.pressed.connect(func():
+		if TeamConfig.is_squad_tutorial_completed("training_console") and not TeamConfig.is_squad_tutorial_claimed("training_console"):
+			TeamConfig.claim_squad_tutorial_reward("training_console")
+			TeamConfig.save_game()
+			_refresh_help_screen()
+			notification_label.text = "🎉 Получена награда за Обучение Консоли: 5 ✨ Блеска Свечения!"
+		else:
+			_start_squad_tutorial_battle("training_console")
+	)
+
+	# Карточка 2: ДоТ
+	var c2 := _create_training_card(
+		"☣",
+		"ДоТ (Периодический урон)",
+		["Обречённые", "Горение", "Опьянение", "Взрыв ДоТ"],
+		"Сёдзи • Наама • Милена • Джефф",
+		"• В начале боя на врагов наложены Горение Сёдзи и Опьянение Наамы (Техники).\n• Опьянение стакается до 20 раз и наносит периодический урон в ход врага.\n• Сверхспособности изначально заблокированы.\n• Навык Q Сёдзи досрочно взрывает все ДоТы на цели с пониженной силой.\n• Джефф получает «Пошумим» после хода. Базовые атаки союзников вызывают его атаку и ДоТ «Бассы!».\n• Навык E Джеффа вешает «Бассы!» на 3 врагов. При срабатывании ДоТов Джефф лечит команду!\n• Ультимейт Наамы фиксирует стаки, а Ультимейт Сёдзи взрывает ВСЕ ДоТы со 100% силой!",
+		cards_hbox
+	)
+	training_card_dot_btn = c2["button"]
+	training_card_dot_status_lbl = c2["status_label"]
+	training_card_dot_btn.pressed.connect(func():
+		if TeamConfig.is_squad_tutorial_completed("training_dot") and not TeamConfig.is_squad_tutorial_claimed("training_dot"):
+			TeamConfig.claim_squad_tutorial_reward("training_dot")
+			TeamConfig.save_game()
+			_refresh_help_screen()
+			notification_label.text = "🎉 Получена награда за Обучение ДоТ: 5 ✨ Блеска Свечения!"
+		else:
+			_start_squad_tutorial_battle("training_dot")
+	)
+
+	# Карточка 3: Бонус-атаки
+	var c3 := _create_training_card(
+		"⚔",
+		"Бонус-атаки и комбо-цепочки",
+		["Бонус-атаки", "Манипуляция", "Особый гость", "Заселение"],
+		"Ленская • Сангиния Ял • Жоан • Джефф",
+		"• Бонус-атаки — бесплатные атаки вне очереди.\n• Ленская копит стаки Манипуляции (+КШ и урон бонус-атак союзников).\n• Сангиния автоматически тратит стаки Ленской при максимуме (47).\n• Цель: быстрее зарядить Ультимейт Ленской Навыком Q.\n• Навык E Сангинии вешает «Особый гость» и запускает её бонус-атаки.\n• Ультимейт Ленской даёт доп. ход и активирует Усиленный Q («Награда за голову» — Ленская бьёт за каждого союзника!).\n• Ультимейт Сангинии «Заселение!» продвигает действие и запускает бесконечный каскад комбо!",
+		cards_hbox
+	)
+	training_card_followup_btn = c3["button"]
+	training_card_followup_status_lbl = c3["status_label"]
+	training_card_followup_btn.pressed.connect(func():
+		if TeamConfig.is_squad_tutorial_completed("training_followup") and not TeamConfig.is_squad_tutorial_claimed("training_followup"):
+			TeamConfig.claim_squad_tutorial_reward("training_followup")
+			TeamConfig.save_game()
+			_refresh_help_screen()
+			notification_label.text = "🎉 Получена награда за Обучение Бонус-атакам: 5 ✨ Блеска Свечения!"
+		else:
+			_start_squad_tutorial_battle("training_followup")
+	)
+
+	# 4. Контейнер Вкладки 2: ОТРЯДЫ (Подсказки по отрядам)
+	help_squads_container = ScrollContainer.new()
+	help_squads_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	help_squads_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	help_squads_container.visible = false
+	root_vbox.add_child(help_squads_container)
+
+	var squads_vbox := VBoxContainer.new()
+	squads_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	squads_vbox.add_theme_constant_override("separation", 16)
+	help_squads_container.add_child(squads_vbox)
+
+	# Вводный баннер раздела Отрядов
+	var info_p := PanelContainer.new()
+	var ip_sb := StyleBoxFlat.new()
+	ip_sb.bg_color = Color(0.08, 0.12, 0.20, 0.90)
+	ip_sb.border_color = Color(0.35, 0.70, 0.95, 0.70)
+	ip_sb.set_border_width_all(1)
+	ip_sb.set_corner_radius_all(10)
+	ip_sb.set_content_margin_all(14)
+	info_p.add_theme_stylebox_override("panel", ip_sb)
+	squads_vbox.add_child(info_p)
+
+	var info_vb := VBoxContainer.new()
+	info_vb.add_theme_constant_override("separation", 4)
+	info_p.add_child(info_vb)
+
+	var info_h := Label.new()
+	info_h.text = "💡 РУКОВОДСТВО ПО ОТРЯДАМ ДЛЯ ПРОХОЖДЕНИЯ"
+	info_h.add_theme_font_size_override("font_size", 16)
+	info_h.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	info_vb.add_child(info_h)
+
+	var info_txt := Label.new()
+	info_txt.text = "Этот раздел создан для тех, кто застрял и не знает, как проходить дальше. Здесь собраны сильнейшие и проверенные связки персонажей — от дешёвых стартовых сборок до мощных лейтгейм-архетипов. Нажимайте на кнопки персонажей и баннеров для мгновенного перехода в Магазин или Гачу!"
+	info_txt.add_theme_font_size_override("font_size", 12)
+	info_txt.add_theme_color_override("font_color", Color(0.80, 0.88, 0.98))
+	info_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_vb.add_child(info_txt)
+
+	# ================= РАЗДЕЛ 1: Самые дешёвые и сильные отряды =================
+	var sec1_lbl := Label.new()
+	sec1_lbl.text = "⭐ 1. САМЫЕ ДЕШЁВЫЕ И СИЛЬНЫЕ ОТРЯДЫ"
+	sec1_lbl.add_theme_font_size_override("font_size", 18)
+	sec1_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	squads_vbox.add_child(sec1_lbl)
+
+	# Отряд 1.1: Даша/Каори + Ленская: Хранитель небес + Валраморс/Милена/Марина + Сустейн (Сара/Данил)
+	_create_squad_recommendation_card(
+		"Гибкий пробивающий отряд",
+		"Бюджетный / Пробитие уязвимостей",
+		"Даша/Каори + Ленская: Хранитель небес + Валраморс/Милена/Марина + Сустейн (Сара/Данил)",
+		"",
+		"Каори или Даша выбирается в зависимости от типа уязвимостей врага. В этом отряде очень важен Валраморс. Можно играть и без него, но он сильно упрощает игру, ведь вешает на противников уязвимость, соответствующую элементу первого персонажа в отряде.",
+		[
+			{"id": "dasha", "label": "Даша"},
+			{"id": "kaori", "label": "Каори"},
+			{"id": "lenskaya_sky_guardian", "label": "Ленская: Хранитель небес"},
+			{"id": "milena", "label": "Милена"},
+			{"id": "marina", "label": "Марина"},
+			{"id": "sara", "label": "Сара"},
+			{"id": "danill", "label": "Данил"}
+		],
+		[
+			{"id": "valramors", "label": "Баннер Валраморса"}
+		],
+		squads_vbox
+	)
+
+	# Отряд 1.2: Марина + Айзек + Жоан/Келойст + Сара (или Келойст + Жоан + Айзек + Сара)
+	_create_squad_recommendation_card(
+		"Эмпирейцы [4] — Критический блицкриг",
+		"Эмпирейцы [4] • 100% Крит. шанс",
+		"Марина + Айзек + Жоан/Келойст + Сара",
+		"Келойст + Жоан + Айзек + Сара",
+		"Бюджетный отряд, который активирует особенность Эмпирейцы [4], ведь все союзники здесь состоят во фракции «Эмпирейцы», что даёт персонажам 100% крит. шанса на первые 4 хода в начале боя.\nЖоана брать, если противников мало/один жирный босс, а Келойста, если противников много маленьких.",
+		[
+			{"id": "marina", "label": "Марина"},
+			{"id": "isaac", "label": "Айзек"},
+			{"id": "joan", "label": "Жоан"},
+			{"id": "keloist", "label": "Келойст"},
+			{"id": "sara", "label": "Сара"}
+		],
+		[],
+		squads_vbox
+	)
+
+	# ================= РАЗДЕЛ 2: Если есть немного круток. Отряды уже посильнее =================
+	var sec2_lbl := Label.new()
+	sec2_lbl.text = "🚀 2. ЕСЛИ ЕСТЬ НЕМНОГО КРУТОК. ОТРЯДЫ УЖЕ ПОСИЛЬНЕЕ"
+	sec2_lbl.add_theme_font_size_override("font_size", 18)
+	sec2_lbl.add_theme_color_override("font_color", Color(0.45, 0.85, 1.0))
+	squads_vbox.add_child(sec2_lbl)
+
+	# Отряд 2.1: Сёдзи + Наама + Арсений/Милена + Данилл/Джефф
+	_create_squad_recommendation_card(
+		"ДоТ-отряд (Периодический урон)",
+		"ДоТ Архетип • Взрыв статусов",
+		"Сёдзи + Наама + Арсений/Милена + Данилл/Джефф",
+		"",
+		"Сильный и дешёвый отряд ДоТов. В этой команде достаточно иметь Сёдзи. Нааму – её лучшего саппорта, можно купить в магазине, а на поздних этапах игры можно развивать команду, получив Милену, с которой команда становится невероятно сильной, Джеффа, который не даст команде умереть, и Сёдзи: Лебединое озеро, которая заметно баффнет урон команды.",
+		[
+			{"id": "naama", "label": "Наама"},
+			{"id": "arseniy", "label": "Арсений"},
+			{"id": "milena", "label": "Милена"},
+			{"id": "danill", "label": "Данил"},
+			{"id": "jeff", "label": "Джефф"}
+		],
+		[
+			{"id": "shoji", "label": "Баннер Сёдзи"},
+			{"id": "shoji_swan", "label": "Баннер Сёдзи: Лебединое озеро"}
+		],
+		squads_vbox
+	)
+
+	# Отряд 2.2: Ленская + Жоан + Арсений/Айзек + Данил/Сара/Джефф
+	_create_squad_recommendation_card(
+		"FUA-отряд (Бонус-атаки)",
+		"Follow-Up Attacks • Каскадные комбо",
+		"Ленская + Жоан + Арсений/Айзек + Данил/Сара/Джефф",
+		"",
+		"Вокруг Ленской строится архетип FUA-команд (Follow-up Attack). На ранних этапах игры ей необходим только Жоан. А позже можно будет выбить Сангинию Ял и Джеффа, с которыми команда Ленской становится одной из самых сильнейших в игре.",
+		[
+			{"id": "joan", "label": "Жоан"},
+			{"id": "arseniy", "label": "Арсений"},
+			{"id": "isaac", "label": "Айзек"},
+			{"id": "danill", "label": "Данил"},
+			{"id": "sara", "label": "Сара"},
+			{"id": "jeff", "label": "Джефф"}
+		],
+		[
+			{"id": "lenskaya", "label": "Баннер Ленской (Разрушение, Ледяной)"},
+			{"id": "sanguinia", "label": "Баннер Сангинии Ял"}
+		],
+		squads_vbox
+	)
+
+	# Отряд 2.3: Мусиенко + Наама/Айзек + Милена + Данилл/Джефф
+	_create_squad_recommendation_card(
+		"Команда Мусиенко (Макс. HP & Криты)",
+		"Разрушение • Зачистка волн",
+		"Мусиенко + Наама/Айзек + Милена + Данилл/Джефф",
+		"",
+		"Начальная команда Мусиенко. Он играется от макс. ХП, поэтому в реликвиях ему необходимо много этого стата. Также, Мусиенко сильно нуждается в критах, поэтому его будет сложно собрать. Однако эта команда невероятно сильна, но также сложна не только в сборке, но и в геймплее. Рекомендуется только если готовы следить за ротацией и игрой. Если готовы, то Мусиенко вознаградит вас отличной зачисткой. После, в этом отряде второй слот можно будет заменить на Валраморса, а Данилла на Джеффа.",
+		[
+			{"id": "naama", "label": "Наама"},
+			{"id": "isaac", "label": "Айзек"},
+			{"id": "milena", "label": "Милена"},
+			{"id": "danill", "label": "Данил"},
+			{"id": "jeff", "label": "Джефф"}
+		],
+		[
+			{"id": "musienko", "label": "Баннер Мусиенко"},
+			{"id": "valramors", "label": "Баннер Валраморса"}
+		],
+		squads_vbox
+	)
+
+	# Отряд 2.4: Жоан: Форма духа + Марина + Айзек/Жоан + Сара
+	_create_squad_recommendation_card(
+		"Жоан: Форма духа (Эрудиция & Подавление)",
+		"Эрудиция • Духовный урон",
+		"Жоан: Форма духа + Марина + Айзек/Жоан + Сара",
+		"",
+		"Жоан в форме духа невероятно силён, однако тоже требует аккуратности и понимания игры. Марина должна поддерживать на врагах статус «Подавление», а также рекомендуется иметь на ней Е1, чтобы активировать След Жоана: Формы духа и увеличивать получаемый врагами урон. Позже, в эту команду можно засунуть Валраморса и Сёдзи: Лебединое озеро.",
+		[
+			{"id": "marina", "label": "Марина"},
+			{"id": "isaac", "label": "Айзек"},
+			{"id": "joan", "label": "Жоан"},
+			{"id": "sara", "label": "Сара"}
+		],
+		[
+			{"id": "joan_spirit", "label": "Баннер Жоан: Форма духа"},
+			{"id": "valramors", "label": "Баннер Валраморса"},
+			{"id": "shoji_swan", "label": "Баннер Сёдзи: Лебединое озеро"}
+		],
+		squads_vbox
+	)
+
+	# ================= ЗОЛОТОЙ БЛОК: Совет по универсальной комбинации =================
+	var tip_p := PanelContainer.new()
+	var tp_sb_tip := StyleBoxFlat.new()
+	tp_sb_tip.bg_color = Color(0.16, 0.13, 0.08, 0.95)
+	tp_sb_tip.border_color = Color(1.0, 0.82, 0.35, 0.95)
+	tp_sb_tip.set_border_width_all(2)
+	tp_sb_tip.set_corner_radius_all(12)
+	tp_sb_tip.set_content_margin_all(14)
+	tip_p.add_theme_stylebox_override("panel", tp_sb_tip)
+	squads_vbox.add_child(tip_p)
+
+	var tip_vb := VBoxContainer.new()
+	tip_vb.add_theme_constant_override("separation", 8)
+	tip_p.add_child(tip_vb)
+
+	var tip_h := Label.new()
+	tip_h.text = "💡 СОВЕТ: УНИВЕРСАЛЬНАЯ КОМБИНАЦИЯ"
+	tip_h.add_theme_font_size_override("font_size", 16)
+	tip_h.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+	tip_vb.add_child(tip_h)
+
+	var tip_txt := Label.new()
+	tip_txt.text = "Совет: Валраморс + Сёдзи: Лебединое озеро — универсальная комбинация, которые будут реализовываться почти во всех командах засчёт своих универсальных механик."
+	tip_txt.add_theme_font_size_override("font_size", 13)
+	tip_txt.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	tip_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip_vb.add_child(tip_txt)
+
+	var tip_links := HFlowContainer.new()
+	tip_links.add_theme_constant_override("h_separation", 8)
+	tip_links.add_theme_constant_override("v_separation", 6)
+	tip_vb.add_child(tip_links)
+
+	var tip_valramors_btn := _create_squad_link_btn(
+		"✨ Баннер Валраморса",
+		Color(0.28, 0.22, 0.10, 0.90),
+		Color(1.0, 0.85, 0.30, 0.90)
+	)
+	tip_valramors_btn.pressed.connect(func(): _open_gacha_banner("valramors"))
+	tip_links.add_child(tip_valramors_btn)
+
+	var tip_shoji_swan_btn := _create_squad_link_btn(
+		"✨ Баннер Сёдзи: Лебединое озеро",
+		Color(0.28, 0.22, 0.10, 0.90),
+		Color(1.0, 0.85, 0.30, 0.90)
+	)
+	tip_shoji_swan_btn.pressed.connect(func(): _open_gacha_banner("shoji_swan"))
+	tip_links.add_child(tip_shoji_swan_btn)
+
+	# По умолчанию показываем вкладку обучения
+	_switch_help_tab("training")
+
+func _create_training_card(icon_str: String, title_str: String, tags: Array[String], squad_str: String, desc_str: String, parent: Control) -> Dictionary:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.09, 0.14, 0.92)
+	sb.border_color = Color(0.24, 0.32, 0.46, 0.70)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(12)
+	sb.set_content_margin_all(14)
+	panel.add_theme_stylebox_override("panel", sb)
+	parent.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	panel.add_child(vbox)
+
+	var top_h := HBoxContainer.new()
+	top_h.add_theme_constant_override("separation", 8)
+	vbox.add_child(top_h)
+
+	var ic := Label.new()
+	ic.text = icon_str
+	ic.add_theme_font_size_override("font_size", 22)
+	top_h.add_child(ic)
+
+	var tlbl := Label.new()
+	tlbl.text = title_str
+	tlbl.add_theme_font_size_override("font_size", 15)
+	tlbl.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	tlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_h.add_child(tlbl)
+
+	# Теги
+	var tags_h := HBoxContainer.new()
+	tags_h.add_theme_constant_override("separation", 6)
+	vbox.add_child(tags_h)
+	for t in tags:
+		var tp := PanelContainer.new()
+		var tp_sb := StyleBoxFlat.new()
+		tp_sb.bg_color = Color(0.12, 0.18, 0.28, 0.8)
+		tp_sb.set_corner_radius_all(4)
+		tp_sb.content_margin_left = 6
+		tp_sb.content_margin_right = 6
+		tp_sb.content_margin_top = 2
+		tp_sb.content_margin_bottom = 2
+		tp.add_theme_stylebox_override("panel", tp_sb)
+		var tl := Label.new()
+		tl.text = t
+		tl.add_theme_font_size_override("font_size", 10)
+		tl.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+		tp.add_child(tl)
+		tags_h.add_child(tp)
+
+	# Отряд
+	var sq_lbl := Label.new()
+	sq_lbl.text = "👥 " + squad_str
+	sq_lbl.add_theme_font_size_override("font_size", 11)
+	sq_lbl.add_theme_color_override("font_color", Color(0.70, 0.80, 0.95))
+	sq_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(sq_lbl)
+
+	# Разделитель
+	var div := HSeparator.new()
+	var d_sb := StyleBoxLine.new()
+	d_sb.color = Color(0.20, 0.28, 0.40, 0.5)
+	div.add_theme_stylebox_override("separator", d_sb)
+	vbox.add_child(div)
+
+	# Описание тактики в ScrollContainer
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll)
+
+	var dlbl := Label.new()
+	dlbl.text = desc_str
+	dlbl.add_theme_font_size_override("font_size", 11)
+	dlbl.add_theme_color_override("font_color", Color(0.72, 0.78, 0.88))
+	dlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(dlbl)
+
+	# Награда и статус
+	var r_hbox := HBoxContainer.new()
+	r_hbox.add_theme_constant_override("separation", 6)
+	vbox.add_child(r_hbox)
+
+	var rlbl := Label.new()
+	rlbl.text = "Награда: 5 ✨ Блеска Свечения"
+	rlbl.add_theme_font_size_override("font_size", 12)
+	rlbl.add_theme_color_override("font_color", Color(0.40, 0.90, 1.0))
+	r_hbox.add_child(rlbl)
+
+	var st_lbl := Label.new()
+	st_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	st_lbl.add_theme_font_size_override("font_size", 12)
+	r_hbox.add_child(st_lbl)
+
+	# Кнопка действия
+	var btn := Button.new()
+	btn.text = "В бой! ⚔"
+	btn.custom_minimum_size = Vector2(0, 42)
+	btn.add_theme_font_size_override("font_size", 14)
+	vbox.add_child(btn)
+
+	return {"panel": panel, "button": btn, "status_label": st_lbl}
+
+func _open_help_screen(tab: String = "training") -> void:
+	if not TeamConfig.menu_tutorial_completed:
+		return
+	_switch_help_tab(tab)
+	_refresh_help_screen()
+	_show_screen("help")
+
+func _switch_help_tab(tab: String) -> void:
+	help_current_tab = tab
+	if help_training_container and is_instance_valid(help_training_container):
+		help_training_container.visible = (tab == "training")
+	if help_squads_container and is_instance_valid(help_squads_container):
+		help_squads_container.visible = (tab == "squads")
+	_update_help_tabs_style()
+
+func _update_help_tabs_style() -> void:
+	if not help_tab_btn_training or not help_tab_btn_squads:
+		return
+	var is_training := (help_current_tab == "training")
+	var has_unclaimed := TeamConfig.has_unclaimed_squad_training_rewards()
+	help_tab_btn_training.text = "🎓 Обучение 🔴" if has_unclaimed else "🎓 Обучение"
+	help_tab_btn_squads.text = "👥 Отряды"
+
+	var active_sb := StyleBoxFlat.new()
+	active_sb.bg_color = Color(0.18, 0.28, 0.44, 0.95)
+	active_sb.border_color = Color(0.40, 0.85, 1.0, 0.90)
+	active_sb.set_border_width_all(2)
+	active_sb.set_corner_radius_all(8)
+	active_sb.content_margin_left = 16
+	active_sb.content_margin_right = 16
+	active_sb.content_margin_top = 8
+	active_sb.content_margin_bottom = 8
+
+	var inactive_sb := StyleBoxFlat.new()
+	inactive_sb.bg_color = Color(0.08, 0.11, 0.17, 0.80)
+	inactive_sb.border_color = Color(0.22, 0.30, 0.42, 0.60)
+	inactive_sb.set_border_width_all(1)
+	inactive_sb.set_corner_radius_all(8)
+	inactive_sb.content_margin_left = 16
+	inactive_sb.content_margin_right = 16
+	inactive_sb.content_margin_top = 8
+	inactive_sb.content_margin_bottom = 8
+
+	if is_training:
+		help_tab_btn_training.add_theme_stylebox_override("normal", active_sb)
+		help_tab_btn_training.add_theme_color_override("font_color", Color(1.0, 0.95, 0.70))
+		help_tab_btn_squads.add_theme_stylebox_override("normal", inactive_sb)
+		help_tab_btn_squads.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+	else:
+		help_tab_btn_training.add_theme_stylebox_override("normal", inactive_sb)
+		help_tab_btn_training.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+		help_tab_btn_squads.add_theme_stylebox_override("normal", active_sb)
+		help_tab_btn_squads.add_theme_color_override("font_color", Color(1.0, 0.95, 0.70))
+
+func _open_shop_character(char_id: String) -> void:
+	_show_screen("shop")
+	_refresh_shop_ui()
+	call_deferred("_scroll_to_shop_character", char_id)
+
+func _scroll_to_shop_character(char_id: String) -> void:
+	if not shop_grid or not is_instance_valid(shop_grid):
+		return
+	var target_panel: Control = shop_grid.find_child("shop_char_" + char_id, true, false)
+	if target_panel and is_instance_valid(target_panel) and shop_scroll and is_instance_valid(shop_scroll):
+		shop_scroll.ensure_control_visible(target_panel)
+		var tween := create_tween()
+		tween.tween_property(target_panel, "modulate", Color(1.5, 1.4, 1.0, 1.0), 0.18)
+		tween.tween_property(target_panel, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.30)
+
+func _open_gacha_banner(banner_id: String) -> void:
+	_target_gacha_banner_id = banner_id
+	_show_screen("gacha")
+	var banners := get_current_gacha_banners()
+	var found := false
+	for i in banners.size():
+		if banners[i].get("id", "") == banner_id:
+			active_banner_idx = i
+			found = true
+			break
+	if not found:
+		for i in BANNERS.size():
+			if BANNERS[i].get("id", "") == banner_id:
+				active_banner_idx = i
+				break
+	if banner_select_option and is_instance_valid(banner_select_option):
+		banner_select_option.select(mini(active_banner_idx, banner_select_option.item_count - 1))
+	_refresh_gacha_ui()
+
+func _create_squad_recommendation_card(title_str: String, badge_str: String, squad_str: String, alt_str: String, desc_str: String, shop_chars: Array, gacha_banners: Array, parent: Control) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.09, 0.15, 0.94)
+	sb.border_color = Color(0.24, 0.32, 0.46, 0.70)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(12)
+	sb.set_content_margin_all(14)
+	panel.add_theme_stylebox_override("panel", sb)
+	parent.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	panel.add_child(vbox)
+
+	var top_h := HBoxContainer.new()
+	top_h.add_theme_constant_override("separation", 10)
+	vbox.add_child(top_h)
+
+	if badge_str != "":
+		var bp := PanelContainer.new()
+		var bp_sb := StyleBoxFlat.new()
+		bp_sb.bg_color = Color(0.18, 0.14, 0.28, 0.90)
+		bp_sb.border_color = Color(0.70, 0.45, 0.95, 0.80)
+		bp_sb.set_border_width_all(1)
+		bp_sb.set_corner_radius_all(6)
+		bp_sb.content_margin_left = 8
+		bp_sb.content_margin_right = 8
+		bp_sb.content_margin_top = 2
+		bp_sb.content_margin_bottom = 2
+		bp.add_theme_stylebox_override("panel", bp_sb)
+		var b_lbl := Label.new()
+		b_lbl.text = badge_str
+		b_lbl.add_theme_font_size_override("font_size", 11)
+		b_lbl.add_theme_color_override("font_color", Color(0.85, 0.70, 1.0))
+		bp.add_child(b_lbl)
+		top_h.add_child(bp)
+
+	var tlbl := Label.new()
+	tlbl.text = title_str
+	tlbl.add_theme_font_size_override("font_size", 15)
+	tlbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	tlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_h.add_child(tlbl)
+
+	# Состав
+	var sq_lbl := Label.new()
+	sq_lbl.text = "👥 " + squad_str
+	sq_lbl.add_theme_font_size_override("font_size", 13)
+	sq_lbl.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	sq_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(sq_lbl)
+
+	if alt_str != "":
+		var alt_lbl := Label.new()
+		alt_lbl.text = "↪ Дешёвая альтернатива: " + alt_str
+		alt_lbl.add_theme_font_size_override("font_size", 12)
+		alt_lbl.add_theme_color_override("font_color", Color(0.60, 0.85, 1.0))
+		alt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vbox.add_child(alt_lbl)
+
+	var div := HSeparator.new()
+	var d_sb := StyleBoxLine.new()
+	d_sb.color = Color(0.20, 0.28, 0.40, 0.50)
+	div.add_theme_stylebox_override("separator", d_sb)
+	vbox.add_child(div)
+
+	# Описание
+	var desc_lbl := Label.new()
+	desc_lbl.text = desc_str
+	desc_lbl.add_theme_font_size_override("font_size", 12)
+	desc_lbl.add_theme_color_override("font_color", Color(0.80, 0.86, 0.95))
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(desc_lbl)
+
+	# Кнопки ссылок
+	if not shop_chars.is_empty() or not gacha_banners.is_empty():
+		var links_flow := HFlowContainer.new()
+		links_flow.add_theme_constant_override("h_separation", 8)
+		links_flow.add_theme_constant_override("v_separation", 6)
+		vbox.add_child(links_flow)
+
+		var l_lbl := Label.new()
+		l_lbl.text = "🔗 Быстрый переход:"
+		l_lbl.add_theme_font_size_override("font_size", 12)
+		l_lbl.add_theme_color_override("font_color", Color(0.55, 0.65, 0.80))
+		links_flow.add_child(l_lbl)
+
+		for b_info in gacha_banners:
+			var b_btn := _create_squad_link_btn(
+				"✨ " + b_info["label"],
+				Color(0.26, 0.20, 0.08, 0.90),
+				Color(0.95, 0.78, 0.25, 0.85)
+			)
+			var b_id: String = b_info["id"]
+			b_btn.pressed.connect(func(): _open_gacha_banner(b_id))
+			links_flow.add_child(b_btn)
+
+		for c_info in shop_chars:
+			var c_btn := _create_squad_link_btn(
+				"🛒 " + c_info["label"],
+				Color(0.14, 0.18, 0.28, 0.90),
+				Color(0.45, 0.70, 0.95, 0.85)
+			)
+			var c_id: String = c_info["id"]
+			c_btn.pressed.connect(func(): _open_shop_character(c_id))
+			links_flow.add_child(c_btn)
+
+	return panel
+
+func _create_squad_link_btn(text: String, bg_col: Color, border_col: Color) -> Button:
+	var btn := Button.new()
+	btn.text = text
+	btn.custom_minimum_size = Vector2(0, 30)
+	btn.add_theme_font_size_override("font_size", 12)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_color = border_col
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	btn.add_theme_stylebox_override("normal", sb)
+	var sb_h := sb.duplicate() as StyleBoxFlat
+	sb_h.bg_color = bg_col.lightened(0.15)
+	sb_h.border_color = border_col.lightened(0.20)
+	btn.add_theme_stylebox_override("hover", sb_h)
+	return btn
+
+func _refresh_training_screen() -> void:
+	_refresh_help_screen()
+
+func _refresh_help_screen() -> void:
+	if not help_screen or not is_instance_valid(help_screen):
+		return
+	_refresh_training_badge()
+	_update_help_tabs_style()
+	if training_shine_lbl and is_instance_valid(training_shine_lbl):
+		training_shine_lbl.text = "✨ " + str(TeamConfig.shine)
+
+	var c_done := TeamConfig.is_squad_tutorial_completed("training_console")
+	var c_clm := TeamConfig.is_squad_tutorial_claimed("training_console")
+	if training_card_console_btn and is_instance_valid(training_card_console_btn):
+		if not c_done:
+			training_card_console_btn.text = "В бой! ⚔"
+			if training_card_console_status_lbl:
+				training_card_console_status_lbl.text = "Не пройдено"
+				training_card_console_status_lbl.add_theme_color_override("font_color", Color(0.65, 0.70, 0.80))
+		elif not c_clm:
+			training_card_console_btn.text = "🎁 Забрать 5 ✨"
+			if training_card_console_status_lbl:
+				training_card_console_status_lbl.text = "✓ Готово к получению"
+				training_card_console_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+		else:
+			training_card_console_btn.text = "✓ Пройдено • Повторить ⚔"
+			if training_card_console_status_lbl:
+				training_card_console_status_lbl.text = "✓ Получено"
+				training_card_console_status_lbl.add_theme_color_override("font_color", Color(0.40, 0.85, 0.50))
+
+	var d_done := TeamConfig.is_squad_tutorial_completed("training_dot")
+	var d_clm := TeamConfig.is_squad_tutorial_claimed("training_dot")
+	if training_card_dot_btn and is_instance_valid(training_card_dot_btn):
+		if not d_done:
+			training_card_dot_btn.text = "В бой! ⚔"
+			if training_card_dot_status_lbl:
+				training_card_dot_status_lbl.text = "Не пройдено"
+				training_card_dot_status_lbl.add_theme_color_override("font_color", Color(0.65, 0.70, 0.80))
+		elif not d_clm:
+			training_card_dot_btn.text = "🎁 Забрать 5 ✨"
+			if training_card_dot_status_lbl:
+				training_card_dot_status_lbl.text = "✓ Готово к получению"
+				training_card_dot_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+		else:
+			training_card_dot_btn.text = "✓ Пройдено • Повторить ⚔"
+			if training_card_dot_status_lbl:
+				training_card_dot_status_lbl.text = "✓ Получено"
+				training_card_dot_status_lbl.add_theme_color_override("font_color", Color(0.40, 0.85, 0.50))
+
+	var f_done := TeamConfig.is_squad_tutorial_completed("training_followup")
+	var f_clm := TeamConfig.is_squad_tutorial_claimed("training_followup")
+	if training_card_followup_btn and is_instance_valid(training_card_followup_btn):
+		if not f_done:
+			training_card_followup_btn.text = "В бой! ⚔"
+			if training_card_followup_status_lbl:
+				training_card_followup_status_lbl.text = "Не пройдено"
+				training_card_followup_status_lbl.add_theme_color_override("font_color", Color(0.65, 0.70, 0.80))
+		elif not f_clm:
+			training_card_followup_btn.text = "🎁 Забрать 5 ✨"
+			if training_card_followup_status_lbl:
+				training_card_followup_status_lbl.text = "✓ Готово к получению"
+				training_card_followup_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+		else:
+			training_card_followup_btn.text = "✓ Пройдено • Повторить ⚔"
+			if training_card_followup_status_lbl:
+				training_card_followup_status_lbl.text = "✓ Получено"
+				training_card_followup_status_lbl.add_theme_color_override("font_color", Color(0.40, 0.85, 0.50))
+
+	var completed_cnt := (1 if c_done else 0) + (1 if d_done else 0) + (1 if f_done else 0)
+	if training_gp_progress_lbl and is_instance_valid(training_gp_progress_lbl):
+		training_gp_progress_lbl.text = "Прогресс: %d / 3" % completed_cnt
+
+	var gp_ready := TeamConfig.is_squad_training_grand_prize_ready()
+	var gp_claimed := TeamConfig.is_squad_training_grand_prize_claimed()
+	if training_gp_btn and is_instance_valid(training_gp_btn):
+		if gp_claimed:
+			training_gp_btn.text = "✓ Получено"
+			training_gp_btn.disabled = true
+		elif gp_ready:
+			training_gp_btn.text = "🎁 Забрать 5 ✨"
+			training_gp_btn.disabled = false
+		else:
+			training_gp_btn.text = "🔒 5 ✨ (%d/3)" % completed_cnt
+			training_gp_btn.disabled = true
+
+func _start_squad_tutorial_battle(tut_id: String) -> void:
+	TeamConfig.set_meta("_pre_training_team", TeamConfig.team_members.duplicate(true))
+	TeamConfig.reset()
+	TeamConfig.battle_mode = tut_id
+	TeamConfig.selected_level_id = tut_id
+	selected_level_for_battle = 0
+	match tut_id:
+		"training_console":
+			TeamConfig.team_members = [
+				TeamConfig.get_saved_build("sara_admin"),
+				TeamConfig.get_saved_build("arseniy_admin"),
+				TeamConfig.get_saved_build("isaac_admin"),
+				TeamConfig.get_saved_build("dasha_admin")
+			]
+			TeamConfig.battle_initiator_id = "sara_admin"
+		"training_dot":
+			TeamConfig.team_members = [
+				TeamConfig.get_saved_build("naama"),
+				TeamConfig.get_saved_build("shoji"),
+				TeamConfig.get_saved_build("jeff"),
+				TeamConfig.get_saved_build("milena")
+			]
+			TeamConfig.battle_initiator_id = "naama"
+		"training_followup":
+			TeamConfig.team_members = [
+				TeamConfig.get_saved_build("lenskaya"),
+				TeamConfig.get_saved_build("sanguinia"),
+				TeamConfig.get_saved_build("jeff"),
+				TeamConfig.get_saved_build("joan")
+			]
+			TeamConfig.battle_initiator_id = "lenskaya"
+	get_tree().change_scene_to_file("res://scenes/battle/battle.tscn")
+
+# --- СОБЫТИЕ: ЭКСПЕДИЦИЯ В ШТАБ ЭМПИРЕЙЦЕВ (2D) ---
+
+func _build_events_hq_tab_content() -> void:
+	if not events_hq_container or not is_instance_valid(events_hq_container):
+		return
+
+	# 1. Шапка события
+	var ev_header_hbox := HBoxContainer.new()
+	ev_header_hbox.add_theme_constant_override("separation", 12)
+	events_hq_container.add_child(ev_header_hbox)
+
+	var ev_title_vbox := VBoxContainer.new()
+	ev_title_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ev_header_hbox.add_child(ev_title_vbox)
+
+	var ev_title_lbl := Label.new()
+	ev_title_lbl.text = "🏃 Паркур Памяти: Восхождение на Цитадель (2D)"
+	ev_title_lbl.add_theme_font_size_override("font_size", 22)
+	ev_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	ev_title_vbox.add_child(ev_title_lbl)
+
+	var ev_desc_lbl := Label.new()
+	ev_desc_lbl.text = "Преодолейте полосу препятствий Цитадели, открывайте усиления (Двойной прыжок, Батуты, Бустеры) и заберите награды!"
+	ev_desc_lbl.add_theme_font_size_override("font_size", 13)
+	ev_desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95))
+	ev_title_vbox.add_child(ev_desc_lbl)
+
+	var btn_goto_hq := Button.new()
+	btn_goto_hq.text = "🎮 Начать паркур (2D)"
+	btn_goto_hq.custom_minimum_size = Vector2(180, 38)
+	btn_goto_hq.add_theme_font_size_override("font_size", 14)
+	var b_sb := StyleBoxFlat.new()
+	b_sb.bg_color = Color(0.18, 0.28, 0.48, 0.95)
+	b_sb.border_color = Color(0.40, 0.85, 1.0, 0.9)
+	b_sb.set_border_width_all(2)
+	b_sb.set_corner_radius_all(8)
+	btn_goto_hq.add_theme_stylebox_override("normal", b_sb)
+	btn_goto_hq.pressed.connect(func():
+		if not TeamConfig.is_parkour_unlocked():
+			notification_label.text = "🔒 Событие «Паркур Памяти» откроется на 20-м уровне освоения! (Текущий: %d)" % TeamConfig.current_level_progress
+			return
+		get_tree().change_scene_to_file("res://scenes/parkour_event/parkour_game.tscn")
+	)
+	ev_header_hbox.add_child(btn_goto_hq)
+
+	# 2. Карточка Главной Награды (Grand Prize)
+	var gp_card := PanelContainer.new()
+	gp_card.custom_minimum_size = Vector2(0, 94)
+	var gp_sb := StyleBoxFlat.new()
+	gp_sb.bg_color = Color(0.10, 0.13, 0.22, 0.95)
+	gp_sb.border_color = Color(1.0, 0.82, 0.28, 0.9)
+	gp_sb.set_border_width_all(2)
+	gp_sb.set_corner_radius_all(12)
+	gp_sb.content_margin_left = 16
+	gp_sb.content_margin_right = 16
+	gp_sb.content_margin_top = 10
+	gp_sb.content_margin_bottom = 10
+	gp_card.add_theme_stylebox_override("panel", gp_sb)
+	events_hq_container.add_child(gp_card)
+
+	var gp_hbox := HBoxContainer.new()
+	gp_hbox.add_theme_constant_override("separation", 16)
+	gp_card.add_child(gp_hbox)
+
+	var icon_panel := PanelContainer.new()
+	icon_panel.custom_minimum_size = Vector2(74, 74)
+	var ip_sb := StyleBoxFlat.new()
+	ip_sb.bg_color = Color(0.16, 0.12, 0.06, 0.95)
+	ip_sb.border_color = Color(1.0, 0.85, 0.3, 0.9)
+	ip_sb.set_border_width_all(2)
+	ip_sb.set_corner_radius_all(10)
+	icon_panel.add_theme_stylebox_override("panel", ip_sb)
+	gp_hbox.add_child(icon_panel)
+
+	var icon_lbl := Label.new()
+	icon_lbl.text = "🎁"
+	icon_lbl.add_theme_font_size_override("font_size", 34)
+	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	icon_panel.add_child(icon_lbl)
+
+	var gp_info_vbox := VBoxContainer.new()
+	gp_info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gp_info_vbox.add_theme_constant_override("separation", 4)
+	gp_hbox.add_child(gp_info_vbox)
+
+	var gp_title_lbl := Label.new()
+	gp_title_lbl.text = "ГЛАВНАЯ НАГРАДА: 4 ✨ БЛЕСКА + 4★ КОНУС НА ВЫБОР!"
+	gp_title_lbl.add_theme_font_size_override("font_size", 15)
+	gp_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40))
+	gp_info_vbox.add_child(gp_title_lbl)
+
+	hq_gp_progress_bar = ProgressBar.new()
+	hq_gp_progress_bar.max_value = 4
+	hq_gp_progress_bar.step = 1.0
+	hq_gp_progress_bar.value = 0
+	hq_gp_progress_bar.custom_minimum_size = Vector2(0, 12)
+	hq_gp_progress_bar.show_percentage = false
+	var p_fill := StyleBoxFlat.new()
+	p_fill.bg_color = Color(0.95, 0.75, 0.15)
+	p_fill.set_corner_radius_all(6)
+	hq_gp_progress_bar.add_theme_stylebox_override("fill", p_fill)
+	var p_bg := StyleBoxFlat.new()
+	p_bg.bg_color = Color(0.12, 0.15, 0.22, 0.8)
+	p_bg.set_corner_radius_all(6)
+	hq_gp_progress_bar.add_theme_stylebox_override("background", p_bg)
+	gp_info_vbox.add_child(hq_gp_progress_bar)
+
+	hq_gp_progress_lbl = Label.new()
+	hq_gp_progress_lbl.text = "Выполнено заданий: 0 / 4"
+	hq_gp_progress_lbl.add_theme_font_size_override("font_size", 12)
+	hq_gp_progress_lbl.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
+	gp_info_vbox.add_child(hq_gp_progress_lbl)
+
+	hq_gp_claim_btn = Button.new()
+	hq_gp_claim_btn.text = "🔒 4 задания (0/4)"
+	hq_gp_claim_btn.disabled = true
+	hq_gp_claim_btn.custom_minimum_size = Vector2(210, 48)
+	hq_gp_claim_btn.add_theme_font_size_override("font_size", 14)
+	hq_gp_claim_btn.pressed.connect(_show_hq_cone_picker_modal)
+	gp_hbox.add_child(hq_gp_claim_btn)
+
+	# 3. Заголовок списка заданий
+	var list_header := Label.new()
+	list_header.text = "СПИСОК ЭКСПЕДИЦИОННЫХ ЗАДАНИЙ"
+	list_header.add_theme_font_size_override("font_size", 14)
+	list_header.add_theme_color_override("font_color", Color(0.70, 0.78, 0.90))
+	events_hq_container.add_child(list_header)
+
+	# 4. Скролл со списком заданий
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	events_hq_container.add_child(scroll)
+
+	events_hq_tasks_vbox = VBoxContainer.new()
+	events_hq_tasks_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	events_hq_tasks_vbox.add_theme_constant_override("separation", 8)
+	scroll.add_child(events_hq_tasks_vbox)
+
+func _refresh_events_hq_tab_content() -> void:
+	if not events_hq_container or not is_instance_valid(events_hq_container):
+		return
+
+	var is_gp_claimed := TeamConfig.is_hq_grand_prize_claimed()
+	var can_claim_gp := TeamConfig.can_claim_hq_grand_prize()
+
+	var tasks_list := ["visited_hq", "drank_coffee", "checked_archive", "used_telescope"]
+	var completed_count := 0
+	for t_key in tasks_list:
+		if TeamConfig.is_hq_event_task_completed(t_key):
+			completed_count += 1
+
+	if hq_gp_progress_bar:
+		hq_gp_progress_bar.value = completed_count
+	if hq_gp_progress_lbl:
+		hq_gp_progress_lbl.text = "Выполнено заданий: %d / 4" % completed_count
+
+	if hq_gp_claim_btn:
+		if is_gp_claimed:
+			hq_gp_claim_btn.text = "✓ ПОЛУЧЕНО"
+			hq_gp_claim_btn.disabled = true
+			var sb_done := StyleBoxFlat.new()
+			sb_done.bg_color = Color(0.12, 0.16, 0.22, 0.8)
+			sb_done.border_color = Color(0.3, 0.4, 0.5, 0.5)
+			sb_done.set_border_width_all(1)
+			sb_done.set_corner_radius_all(8)
+			hq_gp_claim_btn.add_theme_stylebox_override("normal", sb_done)
+			hq_gp_claim_btn.add_theme_stylebox_override("disabled", sb_done)
+		elif can_claim_gp:
+			hq_gp_claim_btn.text = "✨ ЗАБРАТЬ НАГРАДУ!"
+			hq_gp_claim_btn.disabled = false
+			var sb_act := StyleBoxFlat.new()
+			sb_act.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+			sb_act.border_color = Color(1.0, 0.9, 0.4, 1.0)
+			sb_act.set_border_width_all(2)
+			sb_act.set_corner_radius_all(8)
+			hq_gp_claim_btn.add_theme_stylebox_override("normal", sb_act)
+			hq_gp_claim_btn.add_theme_stylebox_override("hover", sb_act)
+			hq_gp_claim_btn.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+		else:
+			hq_gp_claim_btn.text = "🔒 4 задания (%d/4)" % completed_count
+			hq_gp_claim_btn.disabled = true
+			var sb_dis := StyleBoxFlat.new()
+			sb_dis.bg_color = Color(0.10, 0.12, 0.18, 0.6)
+			sb_dis.border_color = Color(0.25, 0.30, 0.40, 0.4)
+			sb_dis.set_border_width_all(1)
+			sb_dis.set_corner_radius_all(8)
+			hq_gp_claim_btn.add_theme_stylebox_override("disabled", sb_dis)
+			hq_gp_claim_btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.60, 0.70))
+
+	# Перерисовка списка заданий
+	if not events_hq_tasks_vbox:
+		return
+
+	for c in events_hq_tasks_vbox.get_children():
+		c.queue_free()
+
+	var hq_tasks_data := [
+		{
+			"id": "visited_hq",
+			"icon": "🌆",
+			"title": "Уровень 1: «Неоновые крыши» (Пройти этап)",
+			"desc": "Преодолейте начальные неоновые крыши и достигните портала 1-го уровня."
+		},
+		{
+			"id": "drank_coffee",
+			"icon": "🪶",
+			"title": "Усиление: Разблокируйте «Двойной прыжок»",
+			"desc": "Найдите парящий кристалл и активируйте способность двойного прыжка."
+		},
+		{
+			"id": "checked_archive",
+			"icon": "🏛️",
+			"title": "Уровень 2: «Антигравитационный шпиль»",
+			"desc": "Используйте врата скорости, цепи батутов и осыпающиеся плиты Шпиля."
+		},
+		{
+			"id": "used_telescope",
+			"icon": "🌌",
+			"title": "Уровень 3: «Цитадель Памяти • Вершина»",
+			"desc": "Покорите вершину сквозь аврору и зажгите Алтарь Памяти."
+		}
+	]
+
+	for t in hq_tasks_data:
+		var t_id: String = t["id"]
+		var is_done := TeamConfig.is_hq_event_task_completed(t_id)
+		var is_claimed := TeamConfig.is_hq_event_task_claimed(t_id)
+
+		var row := PanelContainer.new()
+		row.custom_minimum_size = Vector2(0, 68)
+		var r_sb := StyleBoxFlat.new()
+		r_sb.bg_color = Color(0.08, 0.10, 0.16, 0.9)
+		r_sb.border_color = Color(0.20, 0.26, 0.38, 0.6)
+		r_sb.set_border_width_all(1)
+		r_sb.set_corner_radius_all(10)
+		r_sb.content_margin_left = 14
+		r_sb.content_margin_right = 14
+		r_sb.content_margin_top = 8
+		r_sb.content_margin_bottom = 8
+		row.add_theme_stylebox_override("panel", r_sb)
+
+		var row_hbox := HBoxContainer.new()
+		row_hbox.add_theme_constant_override("separation", 14)
+		row.add_child(row_hbox)
+
+		var t_icon := Label.new()
+		t_icon.text = t["icon"]
+		t_icon.add_theme_font_size_override("font_size", 24)
+		row_hbox.add_child(t_icon)
+
+		var info_vbox := VBoxContainer.new()
+		info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_vbox.add_theme_constant_override("separation", 2)
+		row_hbox.add_child(info_vbox)
+
+		var t_title := Label.new()
+		t_title.text = t["title"]
+		t_title.add_theme_font_size_override("font_size", 14)
+		t_title.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
+		info_vbox.add_child(t_title)
+
+		var t_desc := Label.new()
+		t_desc.text = t["desc"]
+		t_desc.add_theme_font_size_override("font_size", 11)
+		t_desc.add_theme_color_override("font_color", Color(0.65, 0.72, 0.82))
+		info_vbox.add_child(t_desc)
+
+		# Награда: 4 ✨ + 100 💰
+		var r_pill := PanelContainer.new()
+		var rp_sb := StyleBoxFlat.new()
+		rp_sb.bg_color = Color(0.12, 0.16, 0.24, 0.9)
+		rp_sb.border_color = Color(0.35, 0.70, 1.0, 0.7)
+		rp_sb.set_border_width_all(1)
+		rp_sb.set_corner_radius_all(8)
+		rp_sb.content_margin_left = 10
+		rp_sb.content_margin_right = 10
+		rp_sb.content_margin_top = 4
+		rp_sb.content_margin_bottom = 4
+		r_pill.add_theme_stylebox_override("panel", rp_sb)
+		row_hbox.add_child(r_pill)
+
+		var r_lbl := Label.new()
+		r_lbl.text = "✨ 4  💰 100"
+		r_lbl.add_theme_font_size_override("font_size", 13)
+		r_lbl.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
+		r_pill.add_child(r_lbl)
+
+		var btn_action := Button.new()
+		btn_action.custom_minimum_size = Vector2(140, 36)
+		btn_action.add_theme_font_size_override("font_size", 13)
+
+		if is_claimed:
+			btn_action.text = "✓ Получено"
+			btn_action.disabled = true
+			var sb_done := StyleBoxFlat.new()
+			sb_done.bg_color = Color(0.10, 0.14, 0.18, 0.7)
+			sb_done.set_corner_radius_all(8)
+			btn_action.add_theme_stylebox_override("disabled", sb_done)
+			btn_action.add_theme_color_override("font_disabled_color", Color(0.50, 0.55, 0.65))
+		elif is_done:
+			btn_action.text = "Забрать"
+			btn_action.disabled = false
+			var sb_get := StyleBoxFlat.new()
+			sb_get.bg_color = Color(0.85, 0.65, 0.15, 1.0)
+			sb_get.set_corner_radius_all(8)
+			btn_action.add_theme_stylebox_override("normal", sb_get)
+			btn_action.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+			btn_action.pressed.connect(func():
+				TeamConfig.claim_hq_event_task(t_id)
+				TeamConfig.save_game()
+				_update_coins_display()
+				_refresh_events_screen()
+			)
+		else:
+			btn_action.text = "🏃 В паркур"
+			btn_action.disabled = false
+			var sb_nav := StyleBoxFlat.new()
+			sb_nav.bg_color = Color(0.14, 0.20, 0.32, 0.9)
+			sb_nav.border_color = Color(0.35, 0.65, 0.95, 0.7)
+			sb_nav.set_border_width_all(1)
+			sb_nav.set_corner_radius_all(8)
+			btn_action.add_theme_stylebox_override("normal", sb_nav)
+			btn_action.pressed.connect(func():
+				if not TeamConfig.is_parkour_unlocked():
+					notification_label.text = "🔒 Событие «Паркур Памяти» откроется на 20-м уровне освоения! (Текущий: %d)" % TeamConfig.current_level_progress
+					return
+				get_tree().change_scene_to_file("res://scenes/parkour_event/parkour_game.tscn")
+			)
+
+		row_hbox.add_child(btn_action)
+		events_hq_tasks_vbox.add_child(row)
+
+func _show_hq_cone_picker_modal() -> void:
+	if not TeamConfig.can_claim_hq_grand_prize():
+		return
+
+	var overlay := ColorRect.new()
+	overlay.name = "HQConePickerOverlay"
+	overlay.color = Color(0, 0, 0, 0.88)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(800, 560)
+	var p_sb := StyleBoxFlat.new()
+	p_sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	p_sb.border_color = Color(1.0, 0.82, 0.30, 0.95)
+	p_sb.set_border_width_all(2)
+	p_sb.set_corner_radius_all(14)
+	p_sb.content_margin_left = 20
+	p_sb.content_margin_right = 20
+	p_sb.content_margin_top = 16
+	p_sb.content_margin_bottom = 16
+	panel.add_theme_stylebox_override("panel", p_sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "🎁 ВЫБОР 4★ СВЕТОВОГО КОНУСА"
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	vbox.add_child(title_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "Поздравляем с завершением экспедиции в Штаб! Выберите один 4★ Световой Конус в свою коллекцию:"
+	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub_lbl.add_theme_font_size_override("font_size", 13)
+	sub_lbl.add_theme_color_override("font_color", Color(0.70, 0.78, 0.90))
+	vbox.add_child(sub_lbl)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	scroll.add_child(grid)
+
+	# Собираем все 4* конусы из реестра
+	for cone in LightConeRegistry.LIST:
+		if int(cone.get("rarity", 3)) != 4:
+			continue
+
+		var cone_id: String = cone["id"]
+		var cone_name: String = cone["name"]
+		var cone_path: int = cone.get("path", CombatConstants.Path.DESTRUCTION)
+		var cone_desc: String = cone.get("desc", "")
+		var is_owned := cone_id in TeamConfig.unlocked_light_cones
+
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(360, 130)
+		var c_sb := StyleBoxFlat.new()
+		c_sb.bg_color = Color(0.12, 0.15, 0.24, 0.92)
+		c_sb.border_color = Color(0.70, 0.45, 0.95, 0.8) if not is_owned else Color(0.35, 0.45, 0.65, 0.6)
+		c_sb.set_border_width_all(1)
+		c_sb.set_corner_radius_all(10)
+		c_sb.content_margin_left = 12
+		c_sb.content_margin_right = 12
+		c_sb.content_margin_top = 10
+		c_sb.content_margin_bottom = 10
+		card.add_theme_stylebox_override("panel", c_sb)
+
+		var c_vbox := VBoxContainer.new()
+		c_vbox.add_theme_constant_override("separation", 6)
+		card.add_child(c_vbox)
+
+		var top_h := HBoxContainer.new()
+		top_h.add_theme_constant_override("separation", 8)
+		c_vbox.add_child(top_h)
+
+		var c_title := Label.new()
+		c_title.text = "%s 4★" % cone_name
+		c_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c_title.add_theme_font_size_override("font_size", 14)
+		c_title.add_theme_color_override("font_color", Color(0.85, 0.65, 1.0))
+		top_h.add_child(c_title)
+
+		var path_lbl := Label.new()
+		path_lbl.text = CharacterRegistry.get_path_full_label(cone_path)
+		path_lbl.add_theme_font_size_override("font_size", 11)
+		path_lbl.add_theme_color_override("font_color", Color(0.70, 0.80, 0.95))
+		top_h.add_child(path_lbl)
+
+		var c_desc := Label.new()
+		c_desc.text = cone_desc
+		c_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		c_desc.custom_minimum_size = Vector2(0, 42)
+		c_desc.add_theme_font_size_override("font_size", 11)
+		c_desc.add_theme_color_override("font_color", Color(0.65, 0.72, 0.82))
+		c_vbox.add_child(c_desc)
+
+		var btn_pick := Button.new()
+		btn_pick.text = "✓ В коллекции (Выбрать)" if is_owned else "★ Выбрать этот конус"
+		btn_pick.custom_minimum_size = Vector2(0, 34)
+		btn_pick.add_theme_font_size_override("font_size", 12)
+		var bp_sb := StyleBoxFlat.new()
+		bp_sb.bg_color = Color(0.35, 0.22, 0.52, 0.9)
+		bp_sb.border_color = Color(0.85, 0.55, 1.0, 0.8)
+		bp_sb.set_border_width_all(1)
+		bp_sb.set_corner_radius_all(6)
+		btn_pick.add_theme_stylebox_override("normal", bp_sb)
+		btn_pick.pressed.connect(func():
+			TeamConfig.claim_hq_grand_prize(cone_id)
+			TeamConfig.save_game()
+			overlay.queue_free()
+			_update_coins_display()
+			_refresh_events_screen()
+		)
+		c_vbox.add_child(btn_pick)
+
+		grid.add_child(card)
+
+	var btn_close := Button.new()
+	btn_close.text = "Отмена"
+	btn_close.custom_minimum_size = Vector2(160, 40)
+	btn_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_close.add_theme_font_size_override("font_size", 14)
+	btn_close.pressed.connect(func(): overlay.queue_free())
+	vbox.add_child(btn_close)

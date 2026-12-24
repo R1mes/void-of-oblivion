@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.7.2",
+  "latest_version": "1.8.0",
   "mandatory": false,
-  "changelog": "Void of Oblivion 1.7.2:\\n- Меню «Настройки» на главном экране и в хабе\\n- Регулировка общей громкости звука и музыки (ползунок 0..10, по умолчанию 7/10)\\n- Сохранение параметров громкости в профиль игрока\\n- Оптимизация анимации Сверхспособности",
+  "changelog": "Void of Oblivion 1.8.0:\\n- Новый 5★+ персонаж: Матвей • Права администратора (Ледяной, Память, Консоль/Хранители небес) и дух памяти Х.И.К.И.\\n- Новый 5★+ персонаж: Ленская • Права администратора (Огненный, Изобилие, Консоль/Хранители небес)\\n- Новый 4★ персонаж: Раймс • Права администратора (Мнимый, Память, Консоль) и «Резервная копия»\\n- Поддержка отрицательного ХП (красная полоса и текст), обновление автобоя и баланса\\n- Фикс баннеров 50/50 для Матвея ПА и Ленской ПА, добавление Раймса ПА в магазин (480)\\n- Фикс отображения эмодзи и символов в UI «Обсидиановый Атлас»",
   "patch": {
-    "version": "1.7.2",
-    "filename": "patch_v1.7.2.pck",
-    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.7.2/patch_v1.7.2.pck",
-    "size_bytes": 39637540,
-    "sha256": "362fe10edf76aef5ba742076371958ff901ad5845b56da01ad25e57e487f7eca",
-    "signature_base64": "NVWz1RXQReEUSHTqNaZlxBkgiBjVZBLkmA8YE1VWSzVskuuhmx+5bXiL4z/4id4lH2M7Vc2zG/s1fuGKdOlAXTS+RwE+vhAYppVbMJDfoY3Hs+/++1KCf/4GzvZN/YPriYSLy82mHFoUIFsZ8ajGojK0f5lfuObXcPF1XQxxLufFBExL7eTp4Ih4036Vc7C0N6rkxXs0hLCDqKzjkKqVIGfrB07eLrPGiWi7/Ez+S+Q0HVLHRwAagb74MEguQxhLKYMTnYd/Wu1isvcl9D5gJbLjNV4tzMbetly1GwN8zjrdo77VqvBEPlnKJCt7oxd4B29YO9wwz2OMnnz0KCjweg=="
+    "version": "1.8.0",
+    "filename": "patch_v1.8.0.pck",
+    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.0/patch_v1.8.0.pck",
+    "size_bytes": 239426620,
+    "sha256": "97cc7465897426a2735cceca2050d285e396417a38c9e90a3c5fdb4746597e9a",
+    "signature_base64": "F+Y2tjVgG0UBxwrs47Ej9kyCcbhkIFzVpjxPdOVEZwASWNT9AZt227K7lQDU8JHwzOqf1CKUavkUl5fB3fnMpsalEtpmyDsgYkeJfky/NJDS58iOs/8udvk4eoiysdQWUESv3qD6tDPmmDfeotUA2ZwuZr0u+UPqVFKPwnfhFJ6ICE9nVBiADvbVjoY2CMpmDKq295R6wHHEgdrz0EbZQXB+cwmKd433VPIbPgha7EGc3yJgX+gd58HF6SWF9qRwgg/LGsniXwvTwmBe5q/zPC37AOAA1EfgkiqqeTALg1TMbC1s7QGb+p8KPR9W1sTxfj7itxZymybHgFsABRxhNQ=="
   }
 }

@@ -42,9 +42,13 @@ func init_from_definition(owner_unit: CombatUnit, def: MemospriteDefinition) -> 
 	owner_id = owner_unit.id if owner_unit != null else ""
 	definition = def
 	
-	id = "%s_memosprite" % (def.id if not def.id.is_empty() else owner_id)
+	var base_id := def.id if not def.id.is_empty() else owner_id
+	if base_id.ends_with("_memosprite"):
+		id = base_id
+	else:
+		id = "%s_memosprite" % base_id
 	display_name = def.display_name
-	element = owner_unit.element if owner_unit != null else def.element
+	element = def.element if def != null else (owner_unit.element if owner_unit != null else CombatConstants.Element.ICE)
 	path = def.path
 	is_ally = true
 	is_elite = false
@@ -122,6 +126,15 @@ func apply_stat_inheritance(_mode: int = -1) -> void:
 		stats.max_hp = owner.stats.max_hp
 		stats.hp = minf(stats.hp, stats.max_hp)
 
+	# Копирование бонусов стихийного урона сфер реликвий от владельца
+	for elem_meta in [
+		"relic_phys_dmg_bonus", "relic_quantum_dmg_bonus", "relic_ice_dmg_bonus",
+		"relic_fire_dmg_bonus", "relic_wind_dmg_bonus", "relic_lightning_dmg_bonus",
+		"relic_imaginary_dmg_bonus", "relic_dmg_bonus", "relic_elemental_type"
+	]:
+		if owner.has_meta(elem_meta):
+			set_meta(elem_meta, owner.get_meta(elem_meta))
+
 func set_state(new_state: State) -> void:
 	if state == new_state:
 		return
@@ -163,11 +176,17 @@ func is_memosprite_alive() -> bool:
 	return is_alive()
 
 func is_alive() -> bool:
+	if state == State.ACTIVE and bool(get_meta("server_landlord_active", false)):
+		return true
 	return state == State.ACTIVE and stats.is_alive()
 
 func apply_damage(amount: float) -> float:
 	if not is_alive():
 		return 0.0
+	if bool(get_meta("server_landlord_active", false)):
+		stats.hp -= amount
+		hp_changed.emit(self)
+		return amount
 	var dealt := stats.take_damage(amount)
 	hp_changed.emit(self)
 	if not stats.is_alive():

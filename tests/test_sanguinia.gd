@@ -205,7 +205,7 @@ func test_6_ultimate_summons_creation() -> bool:
 			if s.action_value != 19.0: return false
 		elif s.id == "sanguinia_settlement":
 			pop_count += 1
-			if s.action_value != 20.0: return false
+			if s.action_value < 20.0 or s.action_value > 20.05: return false
 
 	if prep_count != 1: return false
 	if pop_count != 3: return false
@@ -302,7 +302,7 @@ func test_9_talent_waves_stacking_sync_with_lenskaya() -> bool:
 
 	return true
 
-# 10. Талант при 47 стаках: продвижение сильнейшего на 100%, +100% урона, принудительный Навык E без траты ОН, сброс до 0, След 3 (+1 SP)
+# 10. Талант при 47 стаках: продвижение сильнейшего на 100%, +40% урона, принудительный Навык E без траты ОН, сброс до 0, След 3 (+1 SP)
 func test_10_talent_47_stacks_threshold_and_reset() -> bool:
 	var bm := _setup_test_bm()
 	var sanguinia := SanguiniaAbilities.create_unit(0)

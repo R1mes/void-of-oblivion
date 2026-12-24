@@ -40,6 +40,7 @@ static func apply_bass_listen(jeff: CombatUnit, target: CombatUnit, bm: BattleMa
 		# СТРОКА С АКТИВАЦИЕЙ "jeff_bass_listen_skip_tick" ПОЛНОСТЬЮ УДАЛЕНА ОТСЮДА
 		
 		bm.log_message("🎶 На %s наложен статус «Бассы! Слушай!» (Шок) на %d х." % [target.display_name, turns])
+		bm.notify_debuff_applied(target, jeff)
 		bm.unit_updated.emit(target)
 		
 		# След 2: Хилл союзника с самым низким процентом ХП

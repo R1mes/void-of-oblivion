@@ -36,6 +36,9 @@ static func create_unit() -> CombatUnit:
 	unit.set_meta("turn_count", 0)
 	unit.set_meta("turn_p2_count", 0)
 	unit.set_meta("ice_res_bonus", 0.40)
+	unit.set_meta("self_dmg_60_done", false)
+	unit.set_meta("self_dmg_45_done", false)
+	unit.set_meta("self_dmg_5_done", false)
 	unit.set_meta("self_dmg_80_done", false)
 	unit.set_meta("self_dmg_50_done", false)
 	return unit
@@ -79,23 +82,30 @@ static func pick_target(allies: Array, prioritize_highest_atk: bool = false) -> 
 
 	return living[randi() % living.size()]
 
-# Проверка порогов ХП (80% и 50%) для самоповреждения на 7% макс. ХП
+# Проверка порогов ХП (синергия со Сломленным духом Катарины: 60%, 45% и 5%) для самоповреждения чистым уроном
 static func check_self_damage_thresholds(boss: CombatUnit, was_hp_ratio: float, new_hp_ratio: float, bm: BattleManager) -> void:
 	if not boss.is_alive():
 		return
 
-	# Рубеж 80%
-	if was_hp_ratio >= 0.80 and new_hp_ratio <= 0.80 and not bool(boss.get_meta("self_dmg_80_done", false)):
-		boss.set_meta("self_dmg_80_done", true)
+	# Рубеж 60% (верхняя граница Сломленного духа Катарины)
+	if was_hp_ratio >= 0.60 and new_hp_ratio <= 0.60 and not bool(boss.get_meta("self_dmg_60_done", false)):
+		boss.set_meta("self_dmg_60_done", true)
 		var self_dmg: float = boss.stats.max_hp * 0.07
-		bm.log_message("💥 «Нестабильность Антиматерии»: ХП Вельзевул опустилось до 80%%! Внутренний коллапс наносит боссу %d чист. урона (7%% макс. ХП)!" % [int(self_dmg)])
+		bm.log_message("💥 «Нестабильность Антиматерии»: ХП Вельзевул опустилось до 60%% (граница Сломленного духа)! Внутренний коллапс наносит боссу %d чист. урона (7%% макс. ХП)!" % [int(self_dmg)])
 		bm.deal_damage(boss, self_dmg, null, -1, false, "Нестабильность Антиматерии")
 
-	# Рубеж 50%
-	if was_hp_ratio >= 0.50 and new_hp_ratio <= 0.50 and not bool(boss.get_meta("self_dmg_50_done", false)):
-		boss.set_meta("self_dmg_50_done", true)
+	# Рубеж 45% (граница снятия Сломленного духа Катарины)
+	if was_hp_ratio >= 0.45 and new_hp_ratio <= 0.45 and not bool(boss.get_meta("self_dmg_45_done", false)):
+		boss.set_meta("self_dmg_45_done", true)
 		var self_dmg: float = boss.stats.max_hp * 0.07
-		bm.log_message("💥 «Нестабильность Антиматерии»: ХП Вельзевул опустилось до 50%%! Внутренний коллапс наносит боссу %d чист. урона (7%% макс. ХП)!" % [int(self_dmg)])
+		bm.log_message("💥 «Нестабильность Антиматерии»: ХП Вельзевул опустилось до 45%% (рубеж снятия Сломленного духа)! Внутренний коллапс наносит боссу %d чист. урона (7%% макс. ХП)!" % [int(self_dmg)])
+		bm.deal_damage(boss, self_dmg, null, -1, false, "Нестабильность Антиматерии")
+
+	# Рубеж 5% (нижний порог Сломленного духа Катарины)
+	if was_hp_ratio >= 0.05 and new_hp_ratio <= 0.05 and not bool(boss.get_meta("self_dmg_5_done", false)):
+		boss.set_meta("self_dmg_5_done", true)
+		var self_dmg: float = boss.stats.max_hp * 0.05
+		bm.log_message("💥 «Нестабильность Антиматерии»: ХП Вельзевул опустилось до 5%% (финальный порог Сломленного духа)! Внутренний коллапс наносит боссу %d чист. урона!" % [int(self_dmg)])
 		bm.deal_damage(boss, self_dmg, null, -1, false, "Нестабильность Антиматерии")
 
 # Проверка Панциря Антиматерии (-25% урона, если нет срезки физ. сопра)
@@ -115,10 +125,15 @@ static func _execute_phase_1(enemy: CombatUnit, allies: Array, bm: BattleManager
 	var turn: int = int(enemy.get_meta("turn_count", 0)) + 1
 	enemy.set_meta("turn_count", turn)
 
+	var was_delayed: bool = enemy.consume_heavy_cc_or_delay()
+
 	if is_antimatter_shell_active(enemy):
 		bm.log_message("🛡 «Панцирь Антиматерии» Вельзевул активен: входящий урон снижен на 25%% (снимается физ. срезкой Катарины)!")
 
-	if turn % 3 == 1:
+	if was_delayed:
+		bm.log_message("👑⚡ ВЕЛЬЗЕВУЛ ВЫХОДИТ ИЗ КОНТРОЛЯ! Владычица Мух обрушивает губительное «Дыхание Бездны»!")
+		_execute_abyss_breath(enemy, allies, bm)
+	elif turn % 3 == 1:
 		_execute_decay_seal(enemy, allies, bm)
 	elif turn % 3 == 2:
 		_execute_putrid_cleave(enemy, allies, bm)
@@ -130,7 +145,15 @@ static func _execute_phase_2(enemy: CombatUnit, allies: Array, bm: BattleManager
 	var turn: int = int(enemy.get_meta("turn_p2_count", 0)) + 1
 	enemy.set_meta("turn_p2_count", turn)
 
+	var was_delayed: bool = enemy.consume_heavy_cc_or_delay()
+
 	bm.log_message("👑 «Истинная Вельзевул — Владычица Мух» [Ход %d]: Ярость Бездны!" % turn)
+
+	if was_delayed:
+		bm.log_message("👑⚡ ВЕЛЬЗЕВУЛ ВЫХОДИТ ИЗ ЗАДЕРЖКИ! Немедленная атака: «Рой Антиматерии» и «Печать разложения»!")
+		_execute_antimatter_swarm(enemy, allies, bm)
+		_execute_decay_seal(enemy, allies, bm)
+		return
 
 	# Серия из двух действий за ход
 	if turn % 3 == 1:

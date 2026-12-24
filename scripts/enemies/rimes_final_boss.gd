@@ -33,6 +33,7 @@ static func create_unit() -> CombatUnit:
 	unit.set_meta("base_def_original", 1150.0)
 	unit.set_meta("base_spd_original", 110.0)
 	unit.set_meta("phase", 1)
+	unit.set_meta("max_phases", 3)
 	unit.set_meta("turn_count", 0)
 	unit.set_meta("turn_p2_count", 0)
 	unit.set_meta("turn_p3_count", 0)
@@ -40,6 +41,7 @@ static func create_unit() -> CombatUnit:
 	unit.set_meta("cannot_be_executed", true)
 	unit.set_meta("cannot_be_split", true)
 	unit.set_meta("imaginary_res_bonus", 0.40) # 40% сопротивления мнимому урону
+	unit.set_meta("all_res_20", true) # Базовые 20% сопротивления ко всем стихиям
 	unit.set_meta("rimes_conductor_charging", false)
 	return unit
 
@@ -96,6 +98,12 @@ static func execute_turn(enemy: CombatUnit, allies: Array, bm: BattleManager) ->
 static func _execute_phase_1(enemy: CombatUnit, allies: Array, bm: BattleManager) -> void:
 	var turn: int = int(enemy.get_meta("turn_count", 0)) + 1
 	enemy.set_meta("turn_count", turn)
+
+	var was_delayed: bool = enemy.consume_heavy_cc_or_delay()
+	if was_delayed:
+		bm.log_message("👑⚡ РАЙМС ВЫХОДИТ ИЗ ЗАДЕРЖКИ! Босс немедленно обрушивает «Сжатие антиматерии»!")
+		_skill_antimatter_compression(enemy, allies, bm)
+		return
 	
 	match turn % 3:
 		1:
@@ -109,6 +117,12 @@ static func _execute_phase_1(enemy: CombatUnit, allies: Array, bm: BattleManager
 static func _execute_phase_2(enemy: CombatUnit, allies: Array, bm: BattleManager) -> void:
 	var turn_p2: int = int(enemy.get_meta("turn_p2_count", 0)) + 1
 	enemy.set_meta("turn_p2_count", turn_p2)
+
+	var was_delayed: bool = enemy.consume_heavy_cc_or_delay()
+	if was_delayed:
+		bm.log_message("👑⚡ РАЙМС ВЫХОДИТ ИЗ ЗАДЕРЖКИ! Босс немедленно искажает пространство: «Сингулярность небытия»!")
+		_skill_singularity_of_oblivion(enemy, allies, bm)
+		return
 	
 	match turn_p2 % 3:
 		1:
@@ -303,6 +317,8 @@ static func _summon_void_paws(boss: CombatUnit, bm: BattleManager) -> void:
 			var paw: CombatUnit = VoidPawsScript.create_unit(slot)
 			paw.recalculate_action_value()
 			paw.action_value = paw.base_action_value
+			if boss.has_meta("anomaly_cycle_dmg_buff"):
+				paw.set_meta("anomaly_cycle_dmg_buff", boss.get_meta("anomaly_cycle_dmg_buff", 0.0))
 			bm.enemies.append(paw)
 			spawned += 1
 

@@ -64,8 +64,8 @@ static func execute_turn(enemy: CombatUnit, allies: Array, bm: BattleManager) ->
 	if target == null:
 		return
 
-	# Атака случайного союзника
-	var res := DamageCalculator.calc_damage(enemy, target, 0.75)
+	# Атака случайного союзника (урон удвоен с 0.75 до 1.50 СА)
+	var res := DamageCalculator.calc_damage(enemy, target, 1.50)
 	var dmg: float = float(res.get("damage", 0.0))
 	bm.deal_damage(target, dmg, enemy, CombatConstants.Element.QUANTUM, bool(res.get("crit", false)))
 	

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_runner_level24_level36"]
+
+[ext_resource type="Script" path="res://tests/test_level24_and_level36_fixes.gd" id="1_test"]
+
+[node name="TestLevel24Level36Runner" type="Node"]
+script = ExtResource("1_test")

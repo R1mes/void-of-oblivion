@@ -155,8 +155,7 @@ static func execute_ultimate(attacker: CombatUnit, bm: BattleManager) -> void:
 	if not in_spirit_form:
 		# --- ПЕРВОЕ ПРИМЕНЕНИЕ (12 УРОВНЕЙ): ВХОД В ФОРМУ ДУХА ---
 		attacker.set_meta("joan_spirit_form", true)
-		attacker.set_meta("joan_last_wish", 0)
-		attacker.energy = 0.0
+		attacker.energy = float(attacker.get_meta("joan_last_wish", 0))
 		
 		# НАЧИСЛЕНИЕ 4 СТАРТОВЫХ ЗАРЯДОВ СОЖАЛЕНИЯ:
 		add_regret(attacker, 4, bm)
@@ -171,10 +170,10 @@ static func execute_ultimate(attacker: CombatUnit, bm: BattleManager) -> void:
 		bm.log_message("🌟 СВЕРХСПОСОБНОСТЬ: Жоан переходит в «Форму духа»! Получено 4 стартовых заряда «Сожаления», все противники получили Мнимую уязвимость, а урон по Жоану снижен на 40%!")
 		bm.unit_updated.emit(attacker)
 	else:
-		# --- ПОСЛЕДУЮЩИЕ ПРИМЕНЕНИЯ (10 УРОВНЕЙ): АОЕ 480% СА + РАЗДЕЛЕНИЕ БОССА ---
+		# --- ПОСЛЕДУЮЩИЕ ПРИМЕНЕНИЯ (8 УРОВНЕЙ): АОЕ 480% СА + РАЗДЕЛЕНИЕ БОССА ---
+		# Списание 8 стаков уже произошло немедленно в queue_ultimate()
 		var cur_wish := int(attacker.get_meta("joan_last_wish", 0))
-		attacker.set_meta("joan_last_wish", maxi(0, cur_wish - 8)) # Списываем 8 вместо 10
-		attacker.energy = float(attacker.get_meta("joan_last_wish", 0))
+		attacker.energy = float(cur_wish)
 		
 		# ЭФФЕКТ: Бело-золотая вспышка и сотрясение экрана!
 		if bm.has_signal("screen_impact_requested"):

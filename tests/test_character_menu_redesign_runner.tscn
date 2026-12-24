@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://test_character_menu_redesign_runner_001"]
+
+[ext_resource type="Script" path="res://tests/test_character_menu_redesign.gd" id="1"]
+
+[node name="TestCharacterMenuRedesignRunner" type="Node"]
+script = ExtResource("1")

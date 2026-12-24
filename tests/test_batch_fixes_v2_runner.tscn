@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c8fixbatch2uid"]
+
+[ext_resource type="Script" path="res://tests/test_batch_fixes_v2.gd" id="1_runner"]
+
+[node name="TestBatchFixesV2Runner" type="Node"]
+script = ExtResource("1_runner")

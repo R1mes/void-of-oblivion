@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_runner_sky_guardians_dotseva_benchmark"]
+
+[ext_resource type="Script" path="res://tests/test_sky_guardians_dotseva_benchmark.gd" id="1_test"]
+
+[node name="TestSkyGuardiansDotsevaBenchmarkRunner" type="Node"]
+script = ExtResource("1_test")

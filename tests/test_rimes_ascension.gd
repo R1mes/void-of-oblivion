@@ -232,8 +232,8 @@ func test_7_skill_e_summon_heal_cleanse_and_charges() -> bool:
 	if paws.statuses.skip_next_turn or paws.statuses.break_status == "freeze": return false
 	if paws.get_charge() != 2.0: return false
 	
-	# При 2 зарядах макс. ХП должно увеличиться на +20% базового = base_max_hp * 1.20
-	var expected_max := base_max_hp * 1.20
+	# При 2 зарядах макс. ХП должно увеличиться на +15% базового = base_max_hp * 1.15
+	var expected_max := base_max_hp * 1.15
 	if absf(paws.stats.max_hp - expected_max) > 1.0: return false
 	return true
 

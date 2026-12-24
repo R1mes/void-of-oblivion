@@ -5,10 +5,10 @@ extends Control
 ## Отслеживает целевой элемент в реальном времени, адаптируясь к прокрутке,
 ## перерисовкам UI и изменению разрешения окна.
 
-# Цветовая палитра
-const COLOR_BORDER_GOLD := Color(1.0, 0.85, 0.25, 0.95)
-const COLOR_BORDER_GLOW := Color(1.0, 0.85, 0.25, 0.35)
-const COLOR_BG_PANEL := Color(0.07, 0.09, 0.15, 0.96)
+# Цветовая палитра (Яркий сапфирово-бирюзовый акцент, чтобы НЕ сливаться с обсидиановым меню!)
+const COLOR_BORDER_GOLD := Color(0.22, 0.92, 1.0, 1.0)
+const COLOR_BORDER_GLOW := Color(0.22, 0.92, 1.0, 0.48)
+const COLOR_BG_PANEL := Color(0.06, 0.14, 0.28, 0.98)
 
 # UI элементы
 var dialog_panel: PanelContainer
@@ -68,15 +68,15 @@ func _build_ui() -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = COLOR_BG_PANEL
 	sb.border_color = COLOR_BORDER_GOLD
-	sb.set_border_width_all(2)
+	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(14)
 	sb.content_margin_left = 18
 	sb.content_margin_right = 18
 	sb.content_margin_top = 16
 	sb.content_margin_bottom = 16
-	sb.shadow_color = Color(0, 0, 0, 0.75)
-	sb.shadow_size = 18
-	sb.shadow_offset = Vector2(0, 8)
+	sb.shadow_color = Color(0.18, 0.85, 1.0, 0.42)
+	sb.shadow_size = 24
+	sb.shadow_offset = Vector2(0, 6)
 	dialog_panel.add_theme_stylebox_override("panel", sb)
 	add_child(dialog_panel)
 
@@ -150,12 +150,14 @@ func _build_ui() -> void:
 	btn_next.custom_minimum_size = Vector2(160, 42)
 	btn_next.add_theme_font_size_override("font_size", 15)
 	var next_sb := StyleBoxFlat.new()
-	next_sb.bg_color = Color(0.12, 0.50, 0.88, 1.0)
+	next_sb.bg_color = Color(0.18, 0.86, 1.0, 1.0)
 	next_sb.set_corner_radius_all(8)
 	btn_next.add_theme_stylebox_override("normal", next_sb)
 	var next_sb_h := next_sb.duplicate() as StyleBoxFlat
-	next_sb_h.bg_color = Color(0.20, 0.60, 0.98, 1.0)
+	next_sb_h.bg_color = Color(0.45, 0.94, 1.0, 1.0)
 	btn_next.add_theme_stylebox_override("hover", next_sb_h)
+	btn_next.add_theme_color_override("font_color", Color(0.04, 0.10, 0.18))
+	btn_next.add_theme_color_override("font_hover_color", Color(0.04, 0.10, 0.18))
 	btn_next.pressed.connect(_on_next_pressed)
 	btn_hbox.add_child(btn_next)
 
@@ -263,17 +265,11 @@ func _update_target_visuals() -> void:
 
 	pointer_label.global_position = arrow_pos
 
-	# Адаптивно размещаем диалог, чтобы он не перекрывал цель
-	if rect.position.y > viewport_size.y * 0.50:
-		_place_dialog("top")
-	elif rect.position.y < viewport_size.y * 0.30:
-		_place_dialog("bottom")
-	elif rect.position.x > viewport_size.x * 0.55:
+	# Адаптивно размещаем диалог по краям экрана, чтобы он никогда не перекрывал шкалы ХП и стойкости врагов/босса по центру вверху
+	if rect.position.x > viewport_size.x * 0.50:
 		_place_dialog("left")
-	elif rect.position.x < viewport_size.x * 0.35:
-		_place_dialog("right")
 	else:
-		_place_dialog("top")
+		_place_dialog("right")
 
 func _on_draw_highlight() -> void:
 	if _target_ref == null:
@@ -308,29 +304,29 @@ func _place_dialog(side: String) -> void:
 		return
 	match side:
 		"left":
-			dialog_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+			dialog_panel.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 			dialog_panel.offset_left = 30
 			dialog_panel.offset_right = 450
-			dialog_panel.offset_bottom = -30
-			dialog_panel.offset_top = -290
-		"top":
-			dialog_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-			dialog_panel.offset_left = -210
-			dialog_panel.offset_right = 210
-			dialog_panel.offset_top = 30
-			dialog_panel.offset_bottom = 290
+			dialog_panel.offset_top = -140
+			dialog_panel.offset_bottom = 140
 		"bottom":
 			dialog_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-			dialog_panel.offset_left = -210
-			dialog_panel.offset_right = 210
+			dialog_panel.offset_left = -225
+			dialog_panel.offset_right = 225
 			dialog_panel.offset_bottom = -30
 			dialog_panel.offset_top = -290
+		"center":
+			dialog_panel.set_anchors_preset(Control.PRESET_CENTER)
+			dialog_panel.offset_left = -225
+			dialog_panel.offset_right = 225
+			dialog_panel.offset_top = -140
+			dialog_panel.offset_bottom = 140
 		_: # "right"
 			dialog_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 			dialog_panel.offset_left = -460
-			dialog_panel.offset_right = -30
-			dialog_panel.offset_top = -130
-			dialog_panel.offset_bottom = 130
+			dialog_panel.offset_right = -40
+			dialog_panel.offset_top = -140
+			dialog_panel.offset_bottom = 140
 
 func _on_next_pressed() -> void:
 	if _on_next_callable.is_valid():

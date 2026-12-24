@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://parkourgame001"]
+
+[ext_resource type="Script" path="res://scenes/parkour_event/parkour_game.gd" id="1_parkour"]
+
+[node name="ParkourGame" type="Node2D"]
+script = ExtResource("1_parkour")

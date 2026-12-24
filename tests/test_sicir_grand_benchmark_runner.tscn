@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b783w140ynfjp"]
+
+[ext_resource type="Script" uid="uid://knkuvqjqpqlh" path="res://tests/test_sicir_grand_benchmark.gd" id="1_test"]
+
+[node name="TestSicirGrandBenchmarkRunner" type="Node" unique_id=441106525]
+script = ExtResource("1_test")

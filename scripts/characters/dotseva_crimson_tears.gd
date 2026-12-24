@@ -34,7 +34,7 @@ static func create_unit(eidolon: int = 0) -> CombatUnit:
 	return unit
 
 static func apply_traces(unit: CombatUnit, bm: BattleManager) -> void:
-	# След 1: Во время активации зоны, макс. хп Доцевой повышается на 1% за каждую единицу скорости союзников свыше 100 (макс: +200%)
+	# След 1: Во время активации зоны, макс. хп Доцевой повышается на 0.6% за каждую единицу скорости союзников свыше 100 (макс: +200%)
 	unit.set_meta("doceva_tears_trace1_unlocked", true)
 
 	# След 2: Получаемый Доцевой урон уменьшается на 30%
@@ -59,7 +59,7 @@ static func update_trace1_hp_bonus(unit: CombatUnit, bm: BattleManager) -> void:
 			if spd_val > 100.0:
 				speed_excess_sum += (spd_val - 100.0)
 
-	var bonus_pct: float = clampf(speed_excess_sum * 0.01, 0.0, 2.00)
+	var bonus_pct: float = clampf(speed_excess_sum * 0.006, 0.0, 2.00)
 	if bonus_pct > 0.0:
 		var hp_gain: float = unit.stats.max_hp * bonus_pct
 		unit.stats.max_hp += hp_gain
@@ -124,11 +124,11 @@ static func execute_enhanced_skill_q(attacker: CombatUnit, target: CombatUnit, b
 	# Дебафф союзника триггерит талант Доцевой
 	add_close_your_eyes_stack(attacker, bm)
 
-	# Лечит себя на 25% СА + 200, и всех союзников на 7% СА + 80
+	# Лечит себя на 25% СА + 200, и всех союзников (включая Духов Памяти) на 7% СА + 80
 	var heal_self: float = attacker.stats.atk * 0.25 + 200.0
 	bm.heal_unit(attacker, heal_self)
 	var heal_allies: float = attacker.stats.atk * 0.07 + 80.0
-	for ally in bm.allies:
+	for ally in bm.get_all_allies_and_memosprites():
 		if ally.is_alive() and ally != attacker:
 			bm.heal_unit(ally, heal_allies)
 	bm.log_message("🩸 Улучшенный Навык Q: Доцева вылечила себя на %d ХП, а команду на %d ХП." % [int(heal_self), int(heal_allies)])
@@ -144,7 +144,7 @@ static func execute_enhanced_skill_q(attacker: CombatUnit, target: CombatUnit, b
 	# E6: Улучшенный Навык Q наносит поражённым врагам дополнительный чистый урон, равный 50% от общей СА отряда
 	if attacker.eidolon >= 6:
 		var total_team_atk: float = 0.0
-		for ally in bm.allies:
+		for ally in bm.get_all_allies_and_memosprites():
 			if ally.is_alive():
 				total_team_atk += ally.stats.atk
 		var extra_true_dmg: float = total_team_atk * 0.50
@@ -189,7 +189,7 @@ static func execute_skill_e(attacker: CombatUnit, target_ally: CombatUnit, bm: B
 	update_trace1_hp_bonus(attacker, bm)
 
 	# Статусы защиты для команды
-	for ally in bm.allies:
+	for ally in bm.get_all_allies_and_memosprites():
 		if ally.is_alive():
 			if ally == target_ally:
 				ally.set_meta("doceva_tears_guarded_immune", true)
@@ -209,11 +209,11 @@ static func execute_skill_e(attacker: CombatUnit, target_ally: CombatUnit, bm: B
 	# E4: Пока действует зона, макс. хп всех союзников повышается на 30%
 	if attacker.eidolon >= 4 and not bool(attacker.get_meta("doceva_tears_e4_active", false)):
 		attacker.set_meta("doceva_tears_e4_active", true)
-		for ally in bm.allies:
+		for ally in bm.get_all_allies_and_memosprites():
 			if ally.is_alive():
-				var old_max := ally.stats.max_hp
+				var old_max: float = float(ally.stats.max_hp)
 				ally.stats.max_hp *= 1.30
-				var gained_hp := ally.stats.max_hp - old_max
+				var gained_hp: float = float(ally.stats.max_hp) - old_max
 				ally.stats.hp += gained_hp
 		bm.log_message("🩸 Эйдолон 4 Доцевой: Макс. ХП всех союзников повышено на +30%% во время действия Зоны!")
 
@@ -259,7 +259,7 @@ static func add_close_your_eyes_stack(doceva_unit: CombatUnit, bm: BattleManager
 static func _apply_close_your_eyes_buff(doceva_unit: CombatUnit, bm: BattleManager) -> void:
 	var stacks: int = int(doceva_unit.get_meta("doceva_tears_talent_stacks", 0))
 	var atk_pct: float = stacks * 0.03
-	for ally in bm.allies:
+	for ally in bm.get_all_allies_and_memosprites():
 		if ally.is_alive():
 			ally.set_meta("doceva_tears_atk_buff_pct", atk_pct)
 
@@ -301,7 +301,7 @@ static func end_zone(doceva_unit: CombatUnit, bm: BattleManager) -> void:
 		bm.unit_updated.emit(doceva_unit)
 
 	# Очистка статусов защиты со всех союзников
-	for ally in bm.allies:
+	for ally in bm.get_all_allies_and_memosprites(false):
 		if ally.has_meta("doceva_tears_guarded_immune"):
 			ally.remove_meta("doceva_tears_guarded_immune")
 		if ally.has_meta("doceva_tears_ally_damage_reduced"):
@@ -311,7 +311,7 @@ static func end_zone(doceva_unit: CombatUnit, bm: BattleManager) -> void:
 	# Снятие E4 баффа на макс. ХП
 	if bool(doceva_unit.get_meta("doceva_tears_e4_active", false)):
 		doceva_unit.set_meta("doceva_tears_e4_active", false)
-		for ally in bm.allies:
+		for ally in bm.get_all_allies_and_memosprites():
 			if ally.is_alive():
 				ally.stats.max_hp /= 1.30
 				ally.stats.hp = minf(ally.stats.hp, ally.stats.max_hp)
@@ -333,7 +333,7 @@ static func check_e1_emergency_heal(doceva_unit: CombatUnit, bm: BattleManager) 
 
 	# Проверяем, стало ли ХП любого союзника ниже 25%
 	var need_heal := false
-	for ally in bm.allies:
+	for ally in bm.get_all_allies_and_memosprites():
 		if ally.is_alive() and (ally.stats.hp / ally.stats.max_hp) < 0.25:
 			need_heal = true
 			break
@@ -341,7 +341,7 @@ static func check_e1_emergency_heal(doceva_unit: CombatUnit, bm: BattleManager) 
 	if need_heal:
 		doceva_unit.set_meta("doceva_tears_e1_heal_cd", 4)
 		var heal_val: float = doceva_unit.stats.atk * 0.15
-		for ally in bm.allies:
+		for ally in bm.get_all_allies_and_memosprites():
 			if ally.is_alive():
 				bm.heal_unit(ally, heal_val)
 		bm.log_message("🚨 Эйдолон 1 Доцевой: ХП союзника опустилось ниже 25%%! Экстренное лечение команды на %d ХП (15%% СА Доцевой, откат 4 хода)!" % int(heal_val))

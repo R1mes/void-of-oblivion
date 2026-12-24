@@ -46,7 +46,9 @@ const SET_NAMES := {
 	"server_depths": "Сервер в глубинах реальности",
 	"inverted_depths": "Потайные глубины Изнанки",
 	"risen_krasnodar": "Восставший Краснодар",
-	"ruins_hq": "Замурованный под руинами штаб"
+	"ruins_hq": "Замурованный под руинами штаб",
+	"eternal_elysium": "Вечный Элизиум",
+	"haette_slums": "Трущобы Хаэттэ-Таун"
 }
 
 const SET_DESCRIPTIONS := {
@@ -78,7 +80,9 @@ const SET_DESCRIPTIONS := {
 	"server_depths": "2 части: Увеличивает скорость на 6%. При использовании Навыка E скорость повышается на 12% на 2 хода. Если этот Навык E наносит Бинарный урон, поражённые противники получают на 10% больше Бинарного урона на 2 хода (складывается только от разных источников).",
 	"inverted_depths": "2 части: Увеличивает силу атаки на 12%. Если владелец находится не в первом слоте (слот 0) и имеет общую фракцию с первым персонажем в отряде, увеличивает наносимый урон обоих персонажей на 10%.",
 	"risen_krasnodar": "2 части: +16% Крит. Урона. Если у владельца на поле боя есть призванные существа или Дух Памяти, Крит. урон владельца повышается ещё на 32%.",
-	"ruins_hq": "2 части: +16% Эффекта пробития. Если Скорость владельца >= 145, Эффект пробития повышается дополнительно на 20%."
+	"ruins_hq": "2 части: +16% Эффекта пробития. Если Скорость владельца >= 145, Эффект пробития повышается дополнительно на 20%.",
+	"eternal_elysium": "2 части: Повышает скорость владельца на 6%. Если скорость владельца выше или равна 135/180 ед., то исходящее исцеление владельца и его духа памяти повышается на 12%/20%.",
+	"haette_slums": "2 части: Повышает силу атаки владельца на 12%. Если в начале боя есть хотя бы один союзник (не считая духов памяти), идущий тем же Путём, что и владелец, крит. шанс владельца повышается на 12%."
 }
 
 const SET_2PC_DESCRIPTIONS := {
@@ -110,7 +114,9 @@ const SET_2PC_DESCRIPTIONS := {
 	"server_depths": "+6% Скорости. Навык E дает +12% Скорости на 2 хода и +10% Бинарной уязвимости врагам при Бинарном уроне",
 	"inverted_depths": "+12% Силы Атаки. Если не в 1-м слоте и фракция совпадает с первым союзником — урон обоих +10%",
 	"risen_krasnodar": "+16% Крит. Урона (+32% при наличии призванных существ или Духа Памяти)",
-	"ruins_hq": "+16% Эффекта пробития (+20% если Скорость >= 145)"
+	"ruins_hq": "+16% Эффекта пробития (+20% если Скорость >= 145)",
+	"eternal_elysium": "+6% Скорости (+12%/20% исходящего лечения при Скорости >= 135/180)",
+	"haette_slums": "+12% Силы Атаки (+12% КШ если в начале боя есть союзник того же Пути)"
 }
 
 const SET_4PC_DESCRIPTIONS := {
@@ -414,6 +420,13 @@ const PLANAR_DUNGEONS := [
 		"icon": "🏰",
 		"sets": ["risen_krasnodar", "ruins_hq"],
 		"desc": "Восставший Краснодар и Замурованный под руинами штаб"
+	},
+	{
+		"id": "planar_elysium_slums",
+		"name": "Вечный Элизиум и Трущобы",
+		"icon": "🏛",
+		"sets": ["eternal_elysium", "haette_slums"],
+		"desc": "Вечный Элизиум и Трущобы Хаэттэ-Таун"
 	}
 ]
 
@@ -875,6 +888,15 @@ static func get_dungeon_info(dungeon_id: String) -> Dictionary:
 				"enemies": "Кайл • Лидер восстания (Босс), Восставший (Элитный)",
 				"rewards": "Восставший Краснодар, Замурованный под руинами штаб"
 			}
+		"planar_elysium_slums":
+			return {
+				"name": "Вечный Элизиум и Трущобы",
+				"icon": "🏛",
+				"sets": ["eternal_elysium", "haette_slums"],
+				"anomaly": "«Благословение небес и низов»: Скорость всех союзников повышена на 10%. Исходящее исцеление отряда повышено на 20%, а когда союзники одного Пути наносят урон, их крит. урон увеличивается на 25%!",
+				"enemies": "Пожиратель эха (Босс), Призрак хранителя склепа (Элита)",
+				"rewards": "Вечный Элизиум, Трущобы Хаэттэ-Таун"
+			}
 		_:
 			return {
 				"name": "Подземелье",
@@ -972,3 +994,197 @@ static func generate_tutorial_drops() -> Array[Dictionary]:
 		drops.append(f_relic)
 
 	return drops
+
+## Извлекает количество надетых частей каждого сета из словаря реликвий
+static func get_set_counts_from_equipped(equipped: Dictionary) -> Dictionary:
+	var set_counts: Dictionary = {}
+	if equipped.is_empty():
+		return set_counts
+
+	# 1. Пещерные слоты
+	for c_s in CAVERN_SLOTS:
+		if equipped.has(c_s):
+			var r = equipped[c_s]
+			var s_id: String = ""
+			if r is Dictionary:
+				s_id = String(r.get("set_id", ""))
+			elif r is String or r is StringName:
+				s_id = String(r)
+			if not s_id.is_empty():
+				set_counts[s_id] = int(set_counts.get(s_id, 0)) + 1
+
+	# 2. Планарные слоты (sphere и rope)
+	if equipped.has("sphere") and equipped.has("rope"):
+		var sph_r = equipped["sphere"]
+		var rope_r = equipped["rope"]
+		var sph_s: String = String(sph_r.get("set_id", "")) if sph_r is Dictionary else String(sph_r)
+		var rope_s: String = String(rope_r.get("set_id", "")) if rope_r is Dictionary else String(rope_r)
+		if not sph_s.is_empty() and sph_s == rope_s:
+			set_counts[sph_s] = int(set_counts.get(sph_s, 0)) + 2
+
+	# 3. Поддержка пресетных ключей cavern_set_1, cavern_set_2, planar_set
+	if equipped.has("planar_set"):
+		var p_id: String = String(equipped["planar_set"])
+		if not p_id.is_empty() and not set_counts.has(p_id):
+			set_counts[p_id] = 2
+
+	if equipped.has("cavern_set_1"):
+		var s1 := String(equipped["cavern_set_1"])
+		var s2 := String(equipped.get("cavern_set_2", ""))
+		var r_type: int = int(equipped.get("type", 0))
+		if r_type == 1 and not s1.is_empty():
+			set_counts[s1] = 4
+		elif r_type == 2:
+			if not s1.is_empty(): set_counts[s1] = int(set_counts.get(s1, 0)) + 2
+			if not s2.is_empty(): set_counts[s2] = int(set_counts.get(s2, 0)) + 2
+		elif not s1.is_empty() and not set_counts.has(s1):
+			set_counts[s1] = 2
+
+	return set_counts
+
+## Рассчитывает и добавляет бонусы комплектов (2 части, 4 части, планарные) к характеристикам total_stats
+static func apply_set_bonuses_to_stats(set_counts: Dictionary, total_stats: Dictionary, base_spd: float = 100.0) -> Array[String]:
+	var active_set_descs: Array[String] = []
+	for set_id in set_counts:
+		var cnt: int = int(set_counts[set_id])
+		if cnt >= 2:
+			match set_id:
+				"lost_self":
+					total_stats["atk_pct"] = float(total_stats.get("atk_pct", 0.0)) + 0.15
+					active_set_descs.append("[2ч] Потерянное в вечности «Я» (+15% СА)")
+				"dying_planet":
+					total_stats["def_pct"] = float(total_stats.get("def_pct", 0.0)) + 0.15
+					active_set_descs.append("[2ч] Оборона умирающей планеты (+15% ЗАЩ)")
+				"biology_doctor":
+					total_stats["heal"] = float(total_stats.get("heal", 0.0)) + 0.10
+					active_set_descs.append("[2ч] Доктор биологических наук (+10% Исцеление)")
+				"galilean":
+					active_set_descs.append("[2ч] Галилеянин изолированного мира (+20% Урон Бонус-атак)")
+				"silhouette":
+					total_stats["crit_dmg"] = float(total_stats.get("crit_dmg", 0.0)) + 0.16
+					active_set_descs.append("[2ч] Прячущийся во тьме силуэт (+16% КУ)")
+				"accepted_sin":
+					total_stats["hp_pct"] = float(total_stats.get("hp_pct", 0.0)) + 0.12
+					active_set_descs.append("[2ч] Принявший грех глава (+12% Макс. ХП)")
+				"bereft_future":
+					total_stats["speed"] = float(total_stats.get("speed", 0.0)) + (base_spd * 0.06)
+					active_set_descs.append("[2ч] Исследователь отнятого будущего (+6% СКОР)")
+				"damaged_strings":
+					active_set_descs.append("[2ч] След из повреждённых строк (+15% Бинарный урон)")
+				"symbiosis":
+					active_set_descs.append("[2ч] Жертва долгого симбиоза (+10% Ледяной урон)")
+				"chaos":
+					active_set_descs.append("[2ч] Истинный родоначальник хаоса (+10% Квантовый урон)")
+				"mortal_world":
+					active_set_descs.append("[2ч] Отпор бренного мира (+10% Физ. урон)")
+				"lava_fighter":
+					active_set_descs.append("[2ч] Боец огня и лавы (+10% Огненный урон)")
+				"light_gift":
+					active_set_descs.append("[2ч] Принявший дар света (+10% Электро урон)")
+				"hope_beam":
+					active_set_descs.append("[2ч] Дающий луч надежды путник (+10% Мнимый урон)")
+				"rapid_response":
+					active_set_descs.append("[2ч] Отряд быстрого реагирования (+10% Ветряной урон)")
+				"dying_stars_child":
+					total_stats["crit_rate"] = float(total_stats.get("crit_rate", 0.0)) + 0.08
+					active_set_descs.append("[2ч] Дитя умирающих звёзд (+8% КШ)")
+				"dark_side_defector":
+					total_stats["break_effect"] = float(total_stats.get("break_effect", 0.0)) + 0.16
+					active_set_descs.append("[2ч] Перебежчик тёмной стороны (+16% ЭП)")
+				"bloom_defender":
+					total_stats["atk_pct"] = float(total_stats.get("atk_pct", 0.0)) + 0.12
+					active_set_descs.append("[2ч] Защитница цветущей земли (+12% СА)")
+				# Планарные сеты
+				"detroit":
+					total_stats["atk_pct"] = float(total_stats.get("atk_pct", 0.0)) + 0.12
+					active_set_descs.append("[2ч] Сияющий Детройт (+12% СА)")
+				"lost_edge":
+					total_stats["hp_pct"] = float(total_stats.get("hp_pct", 0.0)) + 0.12
+					active_set_descs.append("[2ч] Лаборатория сгинувшего края (+12% ХП)")
+				"japan_island":
+					total_stats["def_pct"] = float(total_stats.get("def_pct", 0.0)) + 0.15
+					active_set_descs.append("[2ч] Свободный остров Япония (+15% ЗАЩ)")
+				"krasnodar":
+					total_stats["crit_rate"] = float(total_stats.get("crit_rate", 0.0)) + 0.08
+					active_set_descs.append("[2ч] Краснодар – сердце апокалипсиса (+8% КШ)")
+				"other_side_universe":
+					total_stats["crit_rate"] = float(total_stats.get("crit_rate", 0.0)) + 0.12
+					active_set_descs.append("[2ч] Другая сторона вселенной (+12% КШ)")
+				"irkutsk":
+					active_set_descs.append("[2ч] Погрязший в руинах Иркутск (+5-25% Бонус-атаки, +25% КУ)")
+				"server_depths":
+					total_stats["speed"] = float(total_stats.get("speed", 0.0)) + (base_spd * 0.06)
+					active_set_descs.append("[2ч] Сервер в глубинах реальности (+6% СКОР)")
+				"inverted_depths":
+					total_stats["atk_pct"] = float(total_stats.get("atk_pct", 0.0)) + 0.12
+					active_set_descs.append("[2ч] Потайные глубины Изнанки (+12% СА)")
+				"risen_krasnodar":
+					total_stats["crit_dmg"] = float(total_stats.get("crit_dmg", 0.0)) + 0.16
+					active_set_descs.append("[2ч] Восставший Краснодар (+16% КУ)")
+				"ruins_hq":
+					total_stats["break_effect"] = float(total_stats.get("break_effect", 0.0)) + 0.16
+					active_set_descs.append("[2ч] Замурованный под руинами штаб (+16% ЭП)")
+				"eternal_elysium":
+					total_stats["speed"] = float(total_stats.get("speed", 0.0)) + (base_spd * 0.06)
+					active_set_descs.append("[2ч] Вечный Элизиум (+6% СКОР)")
+				"haette_slums":
+					total_stats["atk_pct"] = float(total_stats.get("atk_pct", 0.0)) + 0.12
+					active_set_descs.append("[2ч] Трущобы Хаэттэ-Таун (+12% СА)")
+
+		if cnt >= 4:
+			match set_id:
+				"galilean":
+					active_set_descs.append("[4ч] Галилеянин изолированного мира (+6% СА за стаки бонус-атак)")
+				"symbiosis":
+					total_stats["ehr"] = float(total_stats.get("ehr", 0.0)) + 0.12
+					active_set_descs.append("[4ч] Жертва долгого симбиоза (+12% ШПЭ и +15% урона)")
+				"chaos":
+					active_set_descs.append("[4ч] Истинный родоначальник хаоса (Игнор 10-20% ЗАЩ)")
+				"mortal_world":
+					active_set_descs.append("[4ч] Отпор бренного мира (+15% эфф. пробития и +25% СА)")
+				"lava_fighter":
+					active_set_descs.append("[4ч] Боец огня и лавы (+12% КШ и +12% огненного урона после ульты)")
+				"light_gift":
+					active_set_descs.append("[4ч] Принявший дар света (+20% СА при использовании Навыка)")
+				"hope_beam":
+					active_set_descs.append("[4ч] Дающий луч надежды путник (+10% КШ по врагам с дебаффами)")
+				"rapid_response":
+					active_set_descs.append("[4ч] Отряд быстрого реагирования (+25% продвижение после ульты)")
+				"biology_doctor":
+					active_set_descs.append("[4ч] Доктор биологических наук (+1 очко навыков в начале боя)")
+				"dying_planet":
+					active_set_descs.append("[4ч] Оборона умирающей планеты (+20% прочности щитов)")
+				"lost_self":
+					total_stats["speed"] = float(total_stats.get("speed", 0.0)) + (base_spd * 0.06)
+					active_set_descs.append("[4ч] Потерянное в вечности «Я» (+6% СКОР и +15% Базовых атак)")
+				"silhouette":
+					active_set_descs.append("[4ч] Прячущийся во тьме силуэт (Дебафф Маски Силуэта при критах)")
+				"accepted_sin":
+					active_set_descs.append("[4ч] Принявший грех глава (+8-16% КШ при изменении ХП)")
+				"bereft_future":
+					active_set_descs.append("[4ч] Исследователь отнятого будущего (+10% КУ союзникам)")
+				"damaged_strings":
+					active_set_descs.append("[4ч] След из повреждённых строк (Игнор 20% ЗАЩ бинарным уроном)")
+				"dying_stars_child":
+					active_set_descs.append("[4ч] Дитя умирающих звёзд (+5 Зеро, +15% урона)")
+				"dark_side_defector":
+					active_set_descs.append("[4ч] Перебежчик тёмной стороны (Игнор 10-15% ЗАЩ пробитием)")
+				"bloom_defender":
+					active_set_descs.append("[4ч] Защитница цветущей земли (+30% КУ при атаке Духа Памяти)")
+
+	# Проверяем условные эффекты планарных сетов при выполнении порогов характеристик
+	for set_id in set_counts:
+		var cnt: int = int(set_counts[set_id])
+		if cnt >= 2:
+			match set_id:
+				"detroit":
+					if (base_spd + float(total_stats.get("speed", 0.0))) >= 120.0:
+						total_stats["atk_pct"] = float(total_stats.get("atk_pct", 0.0)) + 0.12
+				"japan_island":
+					if float(total_stats.get("ehr", 0.0)) >= 0.50:
+						total_stats["def_pct"] = float(total_stats.get("def_pct", 0.0)) + 0.15
+				"ruins_hq":
+					if (base_spd + float(total_stats.get("speed", 0.0))) >= 145.0:
+						total_stats["break_effect"] = float(total_stats.get("break_effect", 0.0)) + 0.20
+
+	return active_set_descs

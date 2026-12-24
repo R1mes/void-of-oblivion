@@ -1,6 +1,10 @@
 class_name SaraAdminAbilities
 extends RefCounted
 
+const MatveyAdminAbilities = preload("res://scripts/characters/matvey_admin.gd")
+const LenskayaAdminAbilities = preload("res://scripts/characters/lenskaya_admin.gd")
+const RimesAdminAbilities = preload("res://scripts/characters/rimes_admin.gd")
+
 const ID: String = "sara_admin"
 const MAX_ENERGY: float = 180.0
 
@@ -127,8 +131,12 @@ static func execute_ultimate(attacker: CombatUnit, bm: BattleManager) -> void:
 		attacker.remove_meta("is_casting_ultimate")
 	bm.set_meta("current_action_key", "skill_e")
 	
+	var _deferred_rimes_u: CombatUnit = null
 	for ally in bm.allies:
 		if ally.is_alive() and ally.id in FactionSystem.FACTIONS["console"].members:
+			if ally.id == "rimes_admin":
+				_deferred_rimes_u = ally
+				continue
 			bm.log_message("💻 Протокол Сверхспособности: %s активирует Навык E (учитывается 30 Векторов)!" % ally.display_name)
 			if ally.id == "sara_admin":
 				execute_skill_e(ally, bm, 30)
@@ -148,6 +156,18 @@ static func execute_ultimate(attacker: CombatUnit, bm: BattleManager) -> void:
 				DashaAdminAbilities.execute_skill_e(ally, bm)
 			elif ally.id == "shoji_swan":
 				ShojiSwanAbilities.execute_skill_e(ally, bm)
+			elif ally.id == "matvey_admin":
+				MatveyAdminAbilities.execute_skill_e(ally, bm)
+			elif ally.id == "lenskaya_admin":
+				LenskayaAdminAbilities.execute_skill_e(ally, bm)
+
+	# Навык E Раймса ПА всегда выполняется ПОСЛЕДНИМ в очереди
+	if _deferred_rimes_u != null and _deferred_rimes_u.is_alive():
+		bm.log_message("💻 Протокол Сверхспособности: %s активирует Навык E последним в очереди!" % _deferred_rimes_u.display_name)
+		if RimesAdminAbilities.is_backup_copy_alive(bm) or TeamConfig.is_test_mode_battle:
+			RimesAdminAbilities.execute_skill_e(_deferred_rimes_u, null, bm)
+		else:
+			bm.sara_rimes_copy_requested.emit(_deferred_rimes_u)
 					
 	bm.unit_updated.emit(attacker)
 

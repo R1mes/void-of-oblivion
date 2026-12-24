@@ -74,6 +74,11 @@ static func on_ally_fua(attacker: CombatUnit, target: CombatUnit, bm: BattleMana
 		attacker.set_meta("lenskaya_trace3_turns", 2)
 		bm.log_message("След 3 Ленской: Длительность СА баффа на %s обновлена до 2 ходов." % attacker.display_name)
 		
+	# Эйдолон 2: Бонус-атаки всех союзников откладывают действие поражённых целей на 2%
+	if lenskaya.eidolon >= 2 and attacker != lenskaya and target != null and target.is_alive():
+		target.delay_action(2.0)
+		bm.log_message("Эйдолон 2 Ленской: Бонус-атака %s задержала действие %s на 2%%." % [attacker.display_name, target.display_name])
+
 	bm.unit_updated.emit(attacker)
 	
 # БАЗОВАЯ АТАКА (Обычная / Улучшенная в Жале)
@@ -156,8 +161,8 @@ static func execute_skill_e(attacker: CombatUnit, target: CombatUnit, bm: Battle
 	if attacker.eidolon >= 6:
 		tag = "Бонус-атака"
 		
-	var central_mult: float = float(26 * manipulation) / 100.0
-	var adj_mult: float = float(7 * manipulation) / 100.0
+	var central_mult: float = float(22 * manipulation) / 100.0
+	var adj_mult: float = float(6 * manipulation) / 100.0
 	
 	bm.log_message("%s поглощает %d зарядов Манипуляции!" % [attacker.display_name, manipulation])
 	
@@ -276,6 +281,6 @@ static func _apply_fua_damage(lenskaya: CombatUnit, target: CombatUnit, mult: fl
 		ToughnessSystem.apply_weakness_hit(lenskaya, target, bm, 0.5)
 		
 	if lenskaya.eidolon >= 2:
-		# Е2: Откладывает действия пораженных целей на 7%
-		target.delay_action(7.0)
-		bm.log_message("Эйдолон 2 Ленской: действие %s задержано на 7%%." % target.display_name)
+		# Е2: Откладывает действия пораженных целей на 2%
+		target.delay_action(2.0)
+		bm.log_message("Эйдолон 2 Ленской: действие %s задержано на 2%%." % target.display_name)
