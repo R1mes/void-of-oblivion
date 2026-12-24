@@ -14,6 +14,7 @@ const ROTATION_CHAR_REPLACEMENTS: Dictionary = {}
 # Гарантированные персонажи в конкретной ротации: { rot_idx: ["char_id", ...] }
 const ROTATION_GUARANTEED_CHARS: Dictionary = {
 	166467: ["dyad"],
+	166494: ["matvey_admin", "lenskaya_admin"],
 }
 
 # Полный список 17 ивентовых 5★ персонажей

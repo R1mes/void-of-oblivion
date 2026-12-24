@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.8.0",
+  "latest_version": "1.8.1",
   "mandatory": false,
-  "changelog": "Void of Oblivion 1.8.0:\\n- Новый 5★+ персонаж: Матвей • Права администратора (Ледяной, Память, Консоль/Хранители небес) и дух памяти Х.И.К.И.\\n- Новый 5★+ персонаж: Ленская • Права администратора (Огненный, Изобилие, Консоль/Хранители небес)\\n- Новый 4★ персонаж: Раймс • Права администратора (Мнимый, Память, Консоль) и «Резервная копия»\\n- Поддержка отрицательного ХП (красная полоса и текст), обновление автобоя и баланса\\n- Фикс баннеров 50/50 для Матвея ПА и Ленской ПА, добавление Раймса ПА в магазин (480)\\n- Фикс отображения эмодзи и символов в UI «Обсидиановый Атлас»",
+  "changelog": "Void of Oblivion 1.8.1:\\n- В текущую ротацию баннеров (166494) добавлены Матвей • Права администратора и Ленская • Права администратора",
   "patch": {
-    "version": "1.8.0",
-    "filename": "patch_v1.8.0.pck",
-    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.0/patch_v1.8.0.pck",
-    "size_bytes": 239426620,
-    "sha256": "97cc7465897426a2735cceca2050d285e396417a38c9e90a3c5fdb4746597e9a",
-    "signature_base64": "F+Y2tjVgG0UBxwrs47Ej9kyCcbhkIFzVpjxPdOVEZwASWNT9AZt227K7lQDU8JHwzOqf1CKUavkUl5fB3fnMpsalEtpmyDsgYkeJfky/NJDS58iOs/8udvk4eoiysdQWUESv3qD6tDPmmDfeotUA2ZwuZr0u+UPqVFKPwnfhFJ6ICE9nVBiADvbVjoY2CMpmDKq295R6wHHEgdrz0EbZQXB+cwmKd433VPIbPgha7EGc3yJgX+gd58HF6SWF9qRwgg/LGsniXwvTwmBe5q/zPC37AOAA1EfgkiqqeTALg1TMbC1s7QGb+p8KPR9W1sTxfj7itxZymybHgFsABRxhNQ=="
+    "version": "1.8.1",
+    "filename": "patch_v1.8.1.pck",
+    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.1/patch_v1.8.1.pck",
+    "size_bytes": 239426956,
+    "sha256": "75e15fd4f3666e8c2573f669e5786ac622fcdb4e3a2c226b0a9f9b843914809e",
+    "signature_base64": "comgNvAu75kgVVBUvHbvTyLPKLijSUsygcsJy9S3WNDNwvf+ds7leWt2JVv/2H/Ah6/w/wFGUfAzZ5iq5DrdimQlUCoHGdJF6AJp9G2FQFWn02JY4R6YP7ZkCvu2XQoxSXD3+vmHKldJd/ZseVa4zmkV0LHzknSwE9Ag1oO5fJqQrPfOfWeXOev6eiyV9B9oUbJSFX5Rwu4ojVkQQubXoeZqI63ocx0L6JGoSHbXuU7e/X7zgMWZ25f4fPbBlb0hftn4a6+bT4xTM9rcA7Ar02J08LUfoS6lOzXSjr9Efx5JdfMf8B+mi7PFwWUIdLmPTe3E1yq54KLJuQh9n+ckNQ=="
   }
 }
