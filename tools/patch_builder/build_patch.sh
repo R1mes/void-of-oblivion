@@ -28,7 +28,17 @@ echo "Выходной файл: $PCK_PATH"
 echo "=================================================="
 
 # Экспорт пакета ресурсов
-"$GODOT_BIN" --headless --export-pack "Windows Desktop" "$PCK_PATH"
+FULL_PCK_PATH="${OUTPUT_DIR}/.full_patch_v${VERSION}.pck"
+BASE_PCK="patches/patch_v1.8.0.pck"
+"$GODOT_BIN" --headless --export-pack "Windows Desktop" "$FULL_PCK_PATH"
+
+if [ -f "$BASE_PCK" ]; then
+    echo "Создание компактного дельта-патча относительно ${BASE_PCK}..."
+    python3 tools/patch_builder/extract_delta_pck.py "$BASE_PCK" "$FULL_PCK_PATH" "$PCK_PATH"
+    rm -f "$FULL_PCK_PATH"
+else
+    mv "$FULL_PCK_PATH" "$PCK_PATH"
+fi
 
 CHANGELOG=${2:-"Void of Oblivion 1.7.2:\n- Меню «Настройки» на главном экране и в хабе\n- Регулировка общей громкости звука и музыки (ползунок 0..10, по умолчанию 7/10)\n- Сохранение параметров громкости в профиль игрока\n- Оптимизация анимации Сверхспособности"}
 

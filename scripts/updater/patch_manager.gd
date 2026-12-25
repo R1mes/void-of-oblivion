@@ -11,7 +11,7 @@ signal download_progress(downloaded_bytes: int, total_bytes: int, percent: float
 signal update_installed(version: String)
 signal update_failed(error_message: String)
 
-const BASE_BUILD_VERSION: String = "1.8.0"
+const BASE_BUILD_VERSION: String = "1.8.3"
 
 var CURRENT_VERSION: String = BASE_BUILD_VERSION
 var current_version: String = BASE_BUILD_VERSION
@@ -20,6 +20,8 @@ var temp_patch_path: String = "user://patch_temp.pck"
 var installed_manifest_path: String = "user://installed_patches.json"
 
 var is_downloading: bool = false
+var _active_http: HTTPRequest = null
+var _last_reported_bytes: int = -1
 var latest_patch_info: Dictionary = {}
 
 static func compare_versions(v1: String, v2: String) -> int:
@@ -165,12 +167,15 @@ func download_and_install_patch(patch_info: Dictionary) -> void:
 
 	var http := HTTPRequest.new()
 	http.download_file = temp_patch_path
+	http.use_threads = true
+	http.download_chunk_size = 1024 * 1024 # 1 MB chunks for fast downloads
+	http.max_redirects = 8
 	add_child(http)
-
-	# Отслеживание прогресса скачивания в _process
-	var timer := get_tree().create_timer(0.1)
+	_active_http = http
+	_last_reported_bytes = -1
 
 	http.request_completed.connect(func(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray):
+		_active_http = null
 		http.queue_free()
 		is_downloading = false
 
@@ -225,3 +230,13 @@ func download_and_install_patch(patch_info: Dictionary) -> void:
 	)
 
 	http.request(download_url)
+
+func _process(_delta: float) -> void:
+	if not is_downloading or _active_http == null:
+		return
+	var got: int = _active_http.get_downloaded_bytes()
+	var total: int = _active_http.get_body_size()
+	if got != _last_reported_bytes:
+		_last_reported_bytes = got
+		var pct: float = (float(got) / float(total) * 100.0) if total > 0 else 0.0
+		download_progress.emit(got, total, pct)
