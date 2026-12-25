@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.8.5",
+  "latest_version": "1.8.6",
   "mandatory": false,
-  "changelog": "Void of Oblivion 1.8.5:\\n- Исправлен порядок монтирования патчей (PatchManager загружается первым до main_menu.tscn)\\n- Сокращён межстрочный интервал у названий наборов реликвий в списке данжей\\n- В редакторе Godot / дебаге больше не появляется окно обновления",
+  "changelog": "Void of Oblivion 1.8.6:\\n- Исправлен механизм применения обновлений: автоперезапуск EXE после скачивания патча, глобальный путь монтирования (globalize_path), честная проверка _patches_mounted",
   "patch": {
-    "version": "1.8.5",
-    "filename": "patch_v1.8.5.pck",
-    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.5/patch_v1.8.5.pck",
-    "size_bytes": 1364520,
-    "sha256": "b578b16bb334eb52d4c4a22047773cb72f54fe170de590cc5d9e835a5c202cc9",
-    "signature_base64": "f8CCNxr46qLhM7aAdzT/I06K54kEHfivqZkONMbfu0X7lZz6zUbHRy01OwuGKJ2EKyiw1P8qmmDPs3Pd2NyxL2LPhj/+Gvt3aE6QHsL6EUv6tYKLpdpglBNzFNyG6wSM7Wm5jHq23K9PIx/9N4ECMD9PDaXMZyPE27sN/93MI8ZdSdf7D6mbOk1oDYk5PTEtRwll+5kGwR7xVnHicRIFksup33wsLL48E6CqSGgXnac6PQZBYv4XeVx/Sq7cRI28okFTScmo28xB3VWnw2OyxqpLheUYSBAslL69xKAMonOgC9HyYcYkiwcwxGMkYvZlXpXj+TL1QoryqereMhlOwA=="
+    "version": "1.8.6",
+    "filename": "patch_v1.8.6.pck",
+    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.6/patch_v1.8.6.pck",
+    "size_bytes": 1366712,
+    "sha256": "3e5309b4a1397bfe0c1f06ccabe6f549f08b06928081d66791c82a1469ccec10",
+    "signature_base64": "LTkmAyli6ecNzK/x6/Ze2QvaF8s9GB7lXxn+N7d4LqlZigRb3hhZlof72yB5k5O8uHpfUYMGGVUQ6GPGuDn5NigS3xnP4sVEX79Ehw4S1ILolV9AcH1zH3AqtmxpQllQtoyR/L8jya6d3wE7T4A5fvL5fSsoXYEqlrytqj0QE4LF3EYrtiSSvumFqw+CzhmZLM5xE7e68l4KdponbP7bC5el8+l9fZ2TAFTZIFqI03jdveOqpOv3ZRBjHl0hLYunq5LsfWbZ3C+lwxEHBxmKmi/AlQUd0AHvJw5lODAAsmhA3U6H1iyy6qyo2WWbfl1uHg30W/Eq8TFUl5WE8nFPbg=="
   }
 }

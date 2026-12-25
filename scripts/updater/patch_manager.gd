@@ -11,7 +11,7 @@ signal download_progress(downloaded_bytes: int, total_bytes: int, percent: float
 signal update_installed(version: String)
 signal update_failed(error_message: String)
 
-const BASE_BUILD_VERSION: String = "1.8.5"
+const BASE_BUILD_VERSION: String = "1.8.6"
 
 var CURRENT_VERSION: String = BASE_BUILD_VERSION
 var current_version: String = BASE_BUILD_VERSION
@@ -89,7 +89,7 @@ func load_existing_patches(force: bool = false) -> void:
 			CURRENT_VERSION = BASE_BUILD_VERSION
 			return
 
-		if not force and OS.has_feature("editor"):
+		if not force and OS.has_feature("editor") and OS.get_environment("FORCE_MOUNT_PATCH") != "1":
 			print("[PatchManager] Skipping patch PCK mounting in editor/development mode.")
 			return
 
@@ -97,14 +97,17 @@ func load_existing_patches(force: bool = false) -> void:
 			var pck_file: String = str(parsed["installed_pck"])
 			var full_path := patches_dir + pck_file
 			if FileAccess.file_exists(full_path):
-				var success := ProjectSettings.load_resource_pack(full_path, true)
+				var global_path := ProjectSettings.globalize_path(full_path)
+				var success := ProjectSettings.load_resource_pack(global_path, true)
+				if not success:
+					success = ProjectSettings.load_resource_pack(full_path, true)
 				if success:
 					_patches_mounted = true
 					current_version = patch_ver
 					CURRENT_VERSION = patch_ver
-					print("[PatchManager] Mounted existing patch PCK: %s (Success: true, CurrentVersion: %s)" % [full_path, current_version])
+					print("[PatchManager] Mounted existing patch PCK: %s (Success: true, CurrentVersion: %s)" % [global_path, current_version])
 				else:
-					printerr("[PatchManager] Failed to mount patch PCK: %s" % full_path)
+					printerr("[PatchManager] Failed to mount patch PCK: %s" % global_path)
 
 func is_version_already_installed(ver: String) -> bool:
 	if ver.is_empty():
@@ -113,7 +116,7 @@ func is_version_already_installed(ver: String) -> bool:
 		return true
 	if compare_versions(ver, current_version) <= 0:
 		return true
-	if FileAccess.file_exists(installed_manifest_path):
+	if _patches_mounted and FileAccess.file_exists(installed_manifest_path):
 		var f := FileAccess.open(installed_manifest_path, FileAccess.READ)
 		if f:
 			var parsed = JSON.parse_string(f.get_as_text())
@@ -233,10 +236,17 @@ func download_and_install_patch(patch_info: Dictionary) -> void:
 			f.store_string(JSON.stringify(installed_record, "\t"))
 			f.close()
 
-		# ДИНАМИЧЕСКОЕ МОНТИРОВАНИЕ В СИСТЕМУ RES:// БЕЗ ПЕРЕЗАПУСКА EXE
-		var mount_ok := ProjectSettings.load_resource_pack(final_pck_path, true)
-		print("[PatchManager] Patch %s mounted successfully: %s" % [final_pck_path, mount_ok])
+		# ДИНАМИЧЕСКОЕ МОНТИРОВАНИЕ В СИСТЕМУ RES:// (полное применение всех скриптов произойдёт при перезапуске EXE)
+		var global_final := ProjectSettings.globalize_path(final_pck_path)
+		var mount_ok := ProjectSettings.load_resource_pack(global_final, true)
+		if not mount_ok:
+			mount_ok = ProjectSettings.load_resource_pack(final_pck_path, true)
+		print("[PatchManager] Patch %s mounted successfully: %s" % [global_final, mount_ok])
+		if not mount_ok:
+			update_failed.emit("Не удалось смонтировать файл патча %s." % filename)
+			return
 
+		_patches_mounted = true
 		current_version = target_version
 		CURRENT_VERSION = target_version
 		update_installed.emit(target_version)

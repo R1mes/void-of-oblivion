@@ -14916,15 +14916,21 @@ func _show_update_available_dialog(update_info: Dictionary) -> void:
 	)
 
 func _on_patch_installed(version: String) -> void:
-	notification_label.text = "✅ Патч v%s успешно применён! Перезапуск интерфейса..." % version
+	notification_label.text = "✅ Патч v%s установлен! Перезапуск игры..." % version
 	var reg_layer = get_node_or_null("RegistrationCanvasLayer")
 	if reg_layer:
 		reg_layer.queue_free()
 	var upd_layer = get_node_or_null("UpdateCanvasLayer")
 	if upd_layer:
 		upd_layer.queue_free()
-	_show_info_dialog("Обновление установлено", "Патч v%s успешно проверен и смонтирован! Перезапуск меню..." % version)
-	get_tree().create_timer(1.2).timeout.connect(func():
+	_show_info_dialog("Обновление установлено", "Патч v%s проверен и установлен! Игра автоматически перезапустится для применения всех изменений..." % version)
+	get_tree().create_timer(1.4).timeout.connect(func():
+		if not OS.has_feature("editor"):
+			var exe_path := OS.get_executable_path()
+			if not exe_path.is_empty():
+				OS.create_process(exe_path, [])
+				get_tree().quit()
+				return
 		get_tree().reload_current_scene()
 	)
 
