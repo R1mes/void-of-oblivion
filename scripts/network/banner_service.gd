@@ -59,7 +59,9 @@ const DEFAULT_BANNERS: Array[Dictionary] = [
 	{"id": "synthesis_of_sins", "type": "weapon", "title": "🌪 Синтез грехов (Конус)"},
 	{"id": "she_who_loves_love", "type": "weapon", "title": "💖 Та, кто любит любовь (Конус)"},
 	{"id": "communication_i_believed_in", "type": "weapon", "title": "⚡ Общение, в которое я верила (Конус)"},
-	{"id": "doomed_recipient", "type": "weapon", "title": "🩸 Обречённый реципиент (Конус)"}
+	{"id": "doomed_recipient", "type": "weapon", "title": "🩸 Обречённый реципиент (Конус)"},
+	{"id": "world_where_happy", "type": "weapon", "title": "💻 Мир, в котором ты счастлива (Конус)"},
+	{"id": "thus_fell_past_me", "type": "weapon", "title": "🔥 И так пала прошлая \"Я\" (Конус)"}
 ]
 
 func _ready() -> void:

@@ -215,6 +215,13 @@ func finish_attack_action() -> void:
 				a.remove_meta("mikhail_e2_energy_proc")
 		if has_meta("flow_of_blood_credited_this_fua"):
 			remove_meta("flow_of_blood_credited_this_fua")
+		if has_meta("sql_injection_pending_clear_unit"):
+			var sql_u: CombatUnit = get_meta("sql_injection_pending_clear_unit")
+			if sql_u != null:
+				sql_u.remove_meta("sql_injection_turns")
+				sql_u.remove_meta("sql_injection_skip_tick")
+				unit_updated.emit(sql_u)
+			remove_meta("sql_injection_pending_clear_unit")
 		if MatveySkyGuardianAbilities.is_olymp_zone_active(self):
 			for e in action_hit_enemies:
 				if e != null and e.is_alive():
@@ -2079,6 +2086,20 @@ func _init_light_cone_effects(unit: CombatUnit) -> void:
 		"doomed_recipient":
 			unit.set_meta("sepsis_stacks", 0)
 			log_message("🩸 Световой конус «Обречённый реципиент»: Экипирован на %s." % unit.display_name)
+		"written_on_godot":
+			unit.set_meta("relic_hp_pct", float(unit.get_meta("relic_hp_pct", 0.0)) + 0.20)
+			recalculate_unit_max_hp(unit)
+			unit.set_meta("written_on_godot_used_this_turn", false)
+			log_message("💻 Световой конус «Написано на Godot!»: Макс. ХП %s повышено на +20%%." % unit.display_name)
+		"world_where_happy":
+			unit.set_meta("relic_hp_pct", float(unit.get_meta("relic_hp_pct", 0.0)) + 0.36)
+			recalculate_unit_max_hp(unit)
+			log_message("💻 Световой конус «Мир, в котором ты счастлива»: Макс. ХП %s повышено на +36%%." % unit.display_name)
+		"thus_fell_past_me":
+			unit.set_meta("relic_hp_pct", float(unit.get_meta("relic_hp_pct", 0.0)) + 0.36)
+			recalculate_unit_max_hp(unit)
+			unit.set_meta("past_me_emergency_cd", 0)
+			log_message("🔥 Световой конус «И так пала прошлая \"Я\"»: Макс. ХП %s повышено на +36%%." % unit.display_name)
 			
 		"carefree_days":
 			unit.add_speed_modifier(0.18, 0.0)
@@ -2800,6 +2821,32 @@ func _process_turn_start_statuses(unit: CombatUnit) -> void:
 		# Конус «Ужин в одного»: сброс срабатывания за ход владельца
 		if unit.get_meta("light_cone_id", "") == "solo_dinner":
 			unit.set_meta("solo_dinner_used_this_turn", false)
+		# Конус «Написано на Godot!»: сброс срабатывания за ход владельца
+		if unit.get_meta("light_cone_id", "") == "written_on_godot":
+			unit.set_meta("written_on_godot_used_this_turn", false)
+		# Конус «И так пала прошлая "Я"»: тик перезарядки экстренного восстановления
+		if int(unit.get_meta("past_me_emergency_cd", 0)) > 0:
+			unit.set_meta("past_me_emergency_cd", int(unit.get_meta("past_me_emergency_cd", 0)) - 1)
+		# Конус «Мир, в котором ты счастлива»: тик статуса «SQL-инъекция»
+		if unit.has_meta("sql_injection_turns") and int(unit.get_meta("sql_injection_turns", 0)) > 0:
+			if unit.get_meta("sql_injection_skip_tick", false):
+				unit.set_meta("sql_injection_skip_tick", false)
+			else:
+				var sql_t := int(unit.get_meta("sql_injection_turns", 0)) - 1
+				unit.set_meta("sql_injection_turns", sql_t)
+				if sql_t <= 0:
+					unit.remove_meta("sql_injection_turns")
+					unit_updated.emit(unit)
+		# Конус «И так пала прошлая "Я"»: тик баффа Бинарного урона +35%
+		if unit.has_meta("past_me_binary_dmg_turns") and int(unit.get_meta("past_me_binary_dmg_turns", 0)) > 0:
+			if unit.get_meta("past_me_binary_dmg_skip_tick", false):
+				unit.set_meta("past_me_binary_dmg_skip_tick", false)
+			else:
+				var pm_t := int(unit.get_meta("past_me_binary_dmg_turns", 0)) - 1
+				unit.set_meta("past_me_binary_dmg_turns", pm_t)
+				if pm_t <= 0:
+					unit.remove_meta("past_me_binary_dmg_turns")
+					unit_updated.emit(unit)
 		if unit.get_meta("light_cone_id", "") == "synthesis_of_sins":
 			add_xaeroh(10)
 			log_message("🌪 Конус «Синтез грехов»: В начале хода %s восстановлено +10 Зеро!" % unit.display_name)
@@ -4064,6 +4111,7 @@ func get_unit_debuff_count(unit: CombatUnit) -> int:
 	if int(unit.get_meta("sara_cast_aside_past_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("binary_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("arseniy_binary_vuln_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("sql_injection_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("arseniy_trace3_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("isaac_crit_dmg_taken_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("isaac_dmg_reduce_turns", 0)) > 0: count += 1
@@ -4805,7 +4853,15 @@ func deal_damage(target: CombatUnit, amount: float, attacker: CombatUnit = null,
 
 	# --- ОБЩИЕ ПОСТ-ТРИГГЕРЫ УРОНА (РАБОТАЮТ ДЛЯ ВСЕХ ВИДОВ УРОНА) ---
 	if dealt > 0.0:
-		trigger_accepted_sin_hp_loss(target)
+		var actual_loss: float = maxf(0.0, (was_hp_ratio * target.stats.max_hp) - target.stats.hp) if was_alive else dealt
+		trigger_accepted_sin_hp_loss(target, actual_loss)
+		# Конус «Мир, в котором ты счастлива»: статус «SQL-инъекция» накладывает уязвимость к Бинарному урону (+42%)
+		if attacker != null and attacker.is_ally and not target.is_ally and int(attacker.get_meta("sql_injection_turns", 0)) > 0:
+			target.set_meta("sql_injection_vuln_turns", 2)
+			target.set_meta("sql_injection_vuln_skip_tick", true)
+			set_meta("sql_injection_pending_clear_unit", attacker)
+			log_message("💻 Конус «Мир, в котором ты счастлива»: SQL-инъекция повышает получаемый %s Бинарный урон на +42%% (2 х.)!" % target.display_name)
+			unit_updated.emit(target)
 		if target.is_ally and was_alive and attacker != null and not attacker.is_ally:
 			if not has_meta("matvey_charge_credited_this_action"):
 				set_meta("matvey_charge_credited_this_action", true)
@@ -6475,6 +6531,13 @@ func _end_turn(unit: CombatUnit) -> void:
 			remove_meta("mirror_illusion_credited_this_fua")
 		if has_meta("flow_of_blood_credited_this_fua"):
 			remove_meta("flow_of_blood_credited_this_fua")
+		if has_meta("sql_injection_pending_clear_unit"):
+			var sql_u: CombatUnit = get_meta("sql_injection_pending_clear_unit")
+			if sql_u != null:
+				sql_u.remove_meta("sql_injection_turns")
+				sql_u.remove_meta("sql_injection_skip_tick")
+				unit_updated.emit(sql_u)
+			remove_meta("sql_injection_pending_clear_unit")
 			
 		# Списание бонуса Палящего взора после использования Навыка Е
 		if String(get_meta("current_attack_type", "")) == "skill_e" and unit.has_meta("scorching_gaze_next_e_buff"):
@@ -6949,6 +7012,15 @@ func _end_turn(unit: CombatUnit) -> void:
 			else:
 				var v_t := int(unit.get_meta("binary_vuln_turns", 0)) - 1
 				unit.set_meta("binary_vuln_turns", v_t)
+		if unit.has_meta("sql_injection_vuln_turns") and int(unit.get_meta("sql_injection_vuln_turns", 0)) > 0:
+			if unit.get_meta("sql_injection_vuln_skip_tick", false):
+				unit.set_meta("sql_injection_vuln_skip_tick", false)
+			else:
+				var sv_t := int(unit.get_meta("sql_injection_vuln_turns", 0)) - 1
+				unit.set_meta("sql_injection_vuln_turns", sv_t)
+				if sv_t <= 0:
+					unit.remove_meta("sql_injection_vuln_turns")
+					unit_updated.emit(unit)
 				
 		if unit.has_meta("jeff_trace3_heal_turns") and int(unit.get_meta("jeff_trace3_heal_turns", 0)) > 0:
 			if unit.get_meta("jeff_trace3_heal_skip_tick", false):
@@ -11041,6 +11113,9 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 		
 		# 1b. Талант и След 2 Матвея • Права администратора
 		binary_boost += MatveyAdminAbilities.get_binary_dmg_bonus(attacker, self)
+		# 1c. Конус «И так пала прошлая "Я"»: +35% Бинарного урона союзнику
+		if attacker != null and int(attacker.get_meta("past_me_binary_dmg_turns", 0)) > 0:
+			binary_boost += 0.35
 		
 		# 2. Зона Сары («Среда разработки»)
 		if sara_admin_ref and sara_admin_ref.is_alive() and int(sara_admin_ref.get_meta("sara_dev_env_turns", 0)) > 0:
@@ -11704,6 +11779,9 @@ func calc_dmg(attacker: CombatUnit, target: CombatUnit, mult: float, element_bon
 	# Е4: Слабость к Бинарному урону +20%
 	if is_binary and target.has_meta("binary_vuln_turns") and int(target.get_meta("binary_vuln_turns", 0)) > 0:
 		vulnerability_sum += 0.20
+	# Конус «Мир, в котором ты счастлива» (SQL-инъекция): +42% получаемого Бинарного урона
+	if is_binary and target.has_meta("sql_injection_vuln_turns") and int(target.get_meta("sql_injection_vuln_turns", 0)) > 0:
+		vulnerability_sum += 0.42
 
 	# Сет: Сервер в глубинах реальности (получаемый Бинарный урон +10% за каждый уникальный источник)
 	if is_binary and target != null and target.has_meta("server_depths_vuln_sources"):
@@ -13246,6 +13324,17 @@ func trigger_dungeon_slums_hp_change(unit: CombatUnit) -> void:
 	unit.set_meta("dungeon_slums_skip_tick", true)
 	log_message("🏚 Аномалия «Принятие Греха»: %s меняет ХП! Крит. шанс +%d%%, Урон +%d%% (%d/2 стака на 2 хода)." % [unit.display_name, stacks * 15, stacks * 30, stacks])
 
+func on_owner_consumed_ally_hp(owner_unit: CombatUnit, target_unit: CombatUnit, consumed: float) -> void:
+	if owner_unit == null or target_unit == null or consumed <= 0.0:
+		return
+	if owner_unit.get_meta("light_cone_id", "") == "thus_fell_past_me":
+		var heal_back: float = consumed * 0.20
+		heal_unit(target_unit, heal_back)
+		target_unit.set_meta("past_me_binary_dmg_turns", 2)
+		target_unit.set_meta("past_me_binary_dmg_skip_tick", true)
+		log_message("🔥 Конус «И так пала прошлая \"Я\"»: %s восстанавливает %s %d ХП (20%% расхода) и повышает Бинарный урон на +35%% (2 х.)." % [owner_unit.display_name, target_unit.display_name, int(heal_back)])
+		unit_updated.emit(target_unit)
+
 func trigger_accepted_sin_hp_loss(unit: CombatUnit, hp_loss: float = 0.0) -> void:
 	if unit == null:
 		return
@@ -13257,6 +13346,28 @@ func trigger_accepted_sin_hp_loss(unit: CombatUnit, hp_loss: float = 0.0) -> voi
 		var r_asc := get_rimes_ascension_unit()
 		if r_asc and r_asc.is_alive():
 			RimesAscensionAbilities.on_ally_hp_lost(r_asc, unit, hp_loss, self)
+		# Конус «Написано на Godot!»: +5 энергии при уменьшении ХП (1 раз за ход владельца)
+		if unit.get_meta("light_cone_id", "") == "written_on_godot" and not bool(unit.get_meta("written_on_godot_used_this_turn", false)):
+			unit.set_meta("written_on_godot_used_this_turn", true)
+			gain_energy_with_err(unit, 5.0)
+			log_message("💻 Конус «Написано на Godot!»: %s теряет ХП и восстанавливает 5 ед. энергии (1/1 за ход)." % unit.display_name)
+		# Конус «И так пала прошлая "Я"»: при ХП < 2% макс. ХП — хил 40% макс. ХП и +15 энергии (1 раз в 3 хода)
+		if unit.is_alive() and unit.get_meta("light_cone_id", "") == "thus_fell_past_me" and unit.stats.max_hp > 0.0 and unit.stats.hp < unit.stats.max_hp * 0.02:
+			if int(unit.get_meta("past_me_emergency_cd", 0)) <= 0:
+				unit.set_meta("past_me_emergency_cd", 3)
+				var emerg_heal: float = unit.stats.max_hp * 0.40
+				heal_unit(unit, emerg_heal)
+				gain_energy_with_err(unit, 15.0)
+				log_message("🔥 Конус «И так пала прошлая \"Я\"»: ХП %s ниже 2%%! Восстановлено 40%% макс. ХП (%d) и 15 ед. энергии (КД: 3 хода)." % [unit.display_name, int(emerg_heal)])
+		# Конус «Мир, в котором ты счастлива»: если союзник теряет > 80% макс. ХП за раз
+		if unit.stats.max_hp > 0.0 and hp_loss > unit.stats.max_hp * 0.80:
+			for ally in allies:
+				if ally != null and ally.is_alive() and ally.get_meta("light_cone_id", "") == "world_where_happy":
+					ally.set_meta("sql_injection_turns", 1)
+					ally.set_meta("sql_injection_skip_tick", true)
+					ally.gain_energy(20.0)
+					log_message("💻 Конус «Мир, в котором ты счастлива»: %s потерял >80%% макс. ХП! %s получает «SQL-инъекцию» на 1 ход и фикс. +20 энергии!" % [unit.display_name, ally.display_name])
+					unit_updated.emit(ally)
 	if unit.is_alive() and unit.has_meta("set_accepted_sin_4"):
 		var s_stacks: int = int(unit.get_meta("relic_sin_stacks", 0))
 		if s_stacks < 6:

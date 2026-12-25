@@ -39,8 +39,8 @@ const EVENT_CHARACTERS: Array[Dictionary] = [
 	{"id": "kaori_sky_guardian", "name": "Каори • Хранитель небес", "title": "🔥 Каори • Хранитель небес • Память", "cone_id": "unfading_star"},
 	{"id": "dyad", "name": "Диада", "title": "🌪 Диада • Память", "cone_id": "tango_of_world_saviors"},
 	{"id": "matvey_sky_guardian", "name": "Матвей • Хранитель небес", "title": "🛡 Матвей • Хранитель небес • Память", "cone_id": "my_favorite_candy"},
-	{"id": "matvey_admin", "name": "Матвей • Права администратора", "title": "❄ Матвей • Права администратора • Память", "cone_id": ""},
-	{"id": "lenskaya_admin", "name": "Ленская • Права администратора", "title": "🔥 Ленская • Права администратора • Изобилие", "cone_id": ""},
+	{"id": "matvey_admin", "name": "Матвей • Права администратора", "title": "❄ Матвей • Права администратора • Память", "cone_id": "world_where_happy"},
+	{"id": "lenskaya_admin", "name": "Ленская • Права администратора", "title": "🔥 Ленская • Права администратора • Изобилие", "cone_id": "thus_fell_past_me"},
 	{"id": "sara_harbinger", "name": "Сара • Предвестница войны", "title": "⚡ Сара • Предвестница войны • Небытие", "cone_id": "doomed_recipient"},
 	{"id": "satomi", "name": "Сатоми", "title": "⚡ Сатоми • Эрудиция", "cone_id": "communication_i_believed_in"},
 	{"id": "musienko_light_devourer", "name": "Мусиенко • Пожиратель света", "title": "🌪 Мусиенко • Пожиратель света • Разрушение", "cone_id": "synthesis_of_sins"},
@@ -70,7 +70,9 @@ const CONE_BANNERS: Dictionary = {
 	"synthesis_of_sins": {"id": "synthesis_of_sins", "type": "weapon", "title": "🌪 Синтез грехов (Конус)"},
 	"she_who_loves_love": {"id": "she_who_loves_love", "type": "weapon", "title": "💖 Та, кто любит любовь (Конус)"},
 	"communication_i_believed_in": {"id": "communication_i_believed_in", "type": "weapon", "title": "⚡ Общение, в которое я верила (Конус)"},
-	"doomed_recipient": {"id": "doomed_recipient", "type": "weapon", "title": "🩸 Обречённый реципиент (Конус)"}
+	"doomed_recipient": {"id": "doomed_recipient", "type": "weapon", "title": "🩸 Обречённый реципиент (Конус)"},
+	"world_where_happy": {"id": "world_where_happy", "type": "weapon", "title": "💻 Мир, в котором ты счастлива (Конус)"},
+	"thus_fell_past_me": {"id": "thus_fell_past_me", "type": "weapon", "title": "🔥 И так пала прошлая \"Я\" (Конус)"}
 }
 
 static func get_now_unix() -> int:

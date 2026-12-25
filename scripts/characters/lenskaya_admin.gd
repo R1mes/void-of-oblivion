@@ -177,7 +177,7 @@ static func _deal_hp_or_heal_scaled_damage(
 	return bm.deal_damage(target, dmg, attacker, CombatConstants.Element.FIRE, is_crit, tag)
 
 # Вспомогательный расход ХП (без летала для обычных союзников, с отрицательным для Арендодателя Серверов)
-static func _consume_hp(target: CombatUnit, raw_amount: float, bm: BattleManager, allow_negative: bool = false, floor_to_one: bool = true) -> float:
+static func _consume_hp(target: CombatUnit, raw_amount: float, bm: BattleManager, allow_negative: bool = false, floor_to_one: bool = true, consumer: CombatUnit = null) -> float:
 	if target == null or not target.is_alive() or raw_amount <= 0.0:
 		return 0.0
 	var is_landlord: bool = bool(target.get_meta("server_landlord_active", false))
@@ -201,6 +201,9 @@ static func _consume_hp(target: CombatUnit, raw_amount: float, bm: BattleManager
 		if bm != null:
 			bm.combat_text_spawned.emit(target, "-%d" % int(consumed), Color(1.0, 0.45, 0.25), "", false)
 			bm.unit_updated.emit(target)
+			bm.trigger_accepted_sin_hp_loss(target, consumed)
+			if consumer != null:
+				bm.on_owner_consumed_ally_hp(consumer, target, consumed)
 	return consumed
 
 # -----------------------------------------------------------------------------
@@ -227,7 +230,7 @@ static func execute_skill_q(attacker: CombatUnit, bm: BattleManager) -> void:
 	attacker.set_meta("lenskaya_talent_energy_this_action", 0.0)
 	var all_allies := bm.get_all_allies_and_memosprites(true)
 	for u in all_allies:
-		_consume_hp(u, u.stats.max_hp * 0.05, bm, false, true)
+		_consume_hp(u, u.stats.max_hp * 0.05, bm, false, true, attacker)
 
 	var aoe_heal: float = attacker.stats.max_hp * 0.10 + 180.0
 	var lowest_unit: CombatUnit = null
@@ -285,7 +288,7 @@ static func execute_ultimate(attacker: CombatUnit, bm: BattleManager) -> void:
 	# E1: тратит 40% макс. ХП (может уйти в минус), моментально возвращает и даёт +15 ЭН
 	if attacker.eidolon >= 1:
 		var e1_cost: float = attacker.stats.max_hp * 0.40
-		var spent: float = _consume_hp(attacker, e1_cost, bm, true, false)
+		var spent: float = _consume_hp(attacker, e1_cost, bm, true, false, attacker)
 		if spent > 0.0:
 			heal_by_lenskaya(attacker, attacker, spent, bm)
 		attacker.gain_energy(15.0)
@@ -342,7 +345,7 @@ static func on_other_ally_hp_lost(target: CombatUnit, lost_amount: float, bm: Ba
 	if int(l.get_meta("white_hacker_turns", 0)) <= 0:
 		return
 	bm.set_meta("lenskaya_wh_guard", true)
-	_consume_hp(l, l.stats.max_hp * 0.025, bm, false, true)
+	_consume_hp(l, l.stats.max_hp * 0.025, bm, false, true, l)
 	heal_by_lenskaya(l, target, lost_amount * 0.40, bm)
 	bm.remove_meta("lenskaya_wh_guard")
 

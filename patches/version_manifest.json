@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.8.1",
+  "latest_version": "1.8.2",
   "mandatory": false,
-  "changelog": "Void of Oblivion 1.8.1:\\n- В текущую ротацию баннеров (166494) добавлены Матвей • Права администратора и Ленская • Права администратора",
+  "changelog": "Void of Oblivion 1.8.2:\\n- Обновлены описания всех 30 комплектов реликвий и планарных украшений\\n- Добавлены 3 новых световых конуса: «Написано на Godot!» (4★), «Мир, в котором ты счастлива» (5★+ Матвей ПА), «И так пала прошлая \"Я\"» (5★+ Ленская ПА)\\n- Привязаны сигнатурные конусы Матвея ПА и Ленской ПА к баннерам",
   "patch": {
-    "version": "1.8.1",
-    "filename": "patch_v1.8.1.pck",
-    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.1/patch_v1.8.1.pck",
-    "size_bytes": 239426956,
-    "sha256": "75e15fd4f3666e8c2573f669e5786ac622fcdb4e3a2c226b0a9f9b843914809e",
-    "signature_base64": "comgNvAu75kgVVBUvHbvTyLPKLijSUsygcsJy9S3WNDNwvf+ds7leWt2JVv/2H/Ah6/w/wFGUfAzZ5iq5DrdimQlUCoHGdJF6AJp9G2FQFWn02JY4R6YP7ZkCvu2XQoxSXD3+vmHKldJd/ZseVa4zmkV0LHzknSwE9Ag1oO5fJqQrPfOfWeXOev6eiyV9B9oUbJSFX5Rwu4ojVkQQubXoeZqI63ocx0L6JGoSHbXuU7e/X7zgMWZ25f4fPbBlb0hftn4a6+bT4xTM9rcA7Ar02J08LUfoS6lOzXSjr9Efx5JdfMf8B+mi7PFwWUIdLmPTe3E1yq54KLJuQh9n+ckNQ=="
+    "version": "1.8.2",
+    "filename": "patch_v1.8.2.pck",
+    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.2/patch_v1.8.2.pck",
+    "size_bytes": 239437284,
+    "sha256": "664443f4d2478d05bba49960cbc38e1bbcbc3d5233c3d5b7b0d014912b3391cb",
+    "signature_base64": "Dqb3LpTaG7hm+I7X+hGl2+QL53sIAv7r73Y/ndeITlhJxSlGHzbN3caA70AeMiwCSoQzA0Wty/T7n04W1QBebN0wQo/ZFwc+Z0P26fvHk4L7cuS3PJ9JEjCiH0JIvLLFrz4RIagCobeUnnu05OTt+98nrt+2LOcCdYySGcbav+J9VzxeaMNZuCrIcWjM2nLd4qdQM3BHNQdFRM+/yhFpQ+7vYZAPXf763wr9H8+Q+T9eGz5yXamrFiFMhaExTqB9QGNiMFUDZQMmsTbiW+oQ9vigm1gKrQi4lEKD1txdC/eAGhsg0+ZcR3otDFJZCQGsuJzVhOT4dEnQKa76tLQAng=="
   }
 }

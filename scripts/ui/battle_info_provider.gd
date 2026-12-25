@@ -783,6 +783,12 @@ static func get_statuses_text(unit: CombatUnit, allies: Array = []) -> String:
 		buffs.append("• E6 Раймса ПА (%d х.): Бинарный урон +10%%." % int(unit.get_meta("rimes_admin_e6_binary_turns", 0)))
 	if int(unit.get_meta("lenskaya_e2_buff_turns", 0)) > 0:
 		buffs.append("• E2 Ленской (%d х.): пробитие всех сопр. +20%%, Бинарный урон +40%%." % int(unit.get_meta("lenskaya_e2_buff_turns", 0)))
+	if int(unit.get_meta("sql_injection_turns", 0)) > 0:
+		buffs.append("• SQL-инъекция (%d х.): следующая атака повысит получаемый атакованными целями Бинарный урон на +42%%." % int(unit.get_meta("sql_injection_turns", 0)))
+	if int(unit.get_meta("past_me_binary_dmg_turns", 0)) > 0:
+		buffs.append("• Прошлая «Я» (%d х.): наносимый Бинарный урон повышен на +35%%." % int(unit.get_meta("past_me_binary_dmg_turns", 0)))
+	if unit.get_meta("light_cone_id", "") == "thus_fell_past_me" and int(unit.get_meta("past_me_emergency_cd", 0)) > 0:
+		buffs.append("• Перезарядка «И так пала прошлая \"Я\"»: %d х." % int(unit.get_meta("past_me_emergency_cd", 0)))
 
 	if unit.has_meta("bloom_defender_crit_turns") and int(unit.get_meta("bloom_defender_crit_turns", 0)) > 0:
 		buffs.append("• Защитница цветущей земли (%d х.): Крит. урон повышен на +30%%." % int(unit.get_meta("bloom_defender_crit_turns", 0)))
@@ -2271,6 +2277,8 @@ static func get_statuses_text(unit: CombatUnit, allies: Array = []) -> String:
 		
 	if unit.has_meta("binary_vuln_turns") and int(unit.get_meta("binary_vuln_turns", 0)) > 0:
 		debuffs.append("• Уязвимость к Бинарному урону (Е4 Айзек) (%d х.): получаемый Бинарный урон увеличен на +20%%." % int(unit.get_meta("binary_vuln_turns", 0)))
+	if unit.has_meta("sql_injection_vuln_turns") and int(unit.get_meta("sql_injection_vuln_turns", 0)) > 0:
+		debuffs.append("• SQL-инъекция (%d х.): получаемый Бинарный урон увеличен на +42%%." % int(unit.get_meta("sql_injection_vuln_turns", 0)))
 		
 	# В блоке дебаффов:
 	if unit.has_meta("jeff_bass_listen_turns") and int(unit.get_meta("jeff_bass_listen_turns", 0)) > 0:
@@ -3578,6 +3586,7 @@ static func _count_enemy_debuffs(unit: CombatUnit) -> int:
 	if int(unit.get_meta("naama_dot_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("naama_intox_stacks", 0)) > 0: count += 1
 	if int(unit.get_meta("valramors_talent_turns", 0)) > 0: count += 1
+	if int(unit.get_meta("sql_injection_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("valramors_ult_vuln_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("joan_dont_miss_turns", 0)) > 0: count += 1
 	if int(unit.get_meta("velzebul_seal_turns", 0)) > 0: count += 1

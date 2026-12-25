@@ -640,13 +640,13 @@ static func get_recommendation(char_id: String, type: String) -> String:
 		"matvey_admin":
 			match type:
 				"allies": return "• [color=gold]Ленская • Права администратора[/color] (Лучший союзник), [color=gold]Сара • Права администратора[/color], [color=cyan]Раймс • Права администратора[/color] (4★)"
-				"cones": return "• [color=cyan]Сгоревшая страница[/color] (Лучший)"
+				"cones": return "• [color=cyan]Мир, в котором ты счастлива[/color] (Сигнатурный), [color=cyan]Сгоревшая страница[/color]"
 				"relics": return "• [color=lightgreen]След из повреждённых строк[/color] / [color=lightgreen]Принявший грех глава[/color] + [color=lightgreen]Восставший краснодар[/color]"
 				"tip": return "💡 [i]Применяйте Сверхспособность в Ленскую • Права администратора, расходуйте ХП команды Навыком Q (без ОН) и копите запись Х.И.К.И. для сокрушительной ДДоС-атаки на 120 Векторах![/i]"
 		"lenskaya_admin":
 			match type:
 				"allies": return "• [color=gold]Матвей • Права администратора[/color] (Лучший союзник), [color=gold]Сара • Права администратора[/color], [color=cyan]Раймс • Права администратора[/color] (4★)"
-				"cones": return "• [color=cyan]Запах из медкабинета[/color] (Лучший)"
+				"cones": return "• [color=cyan]И так пала прошлая Я[/color] (Сигнатурный), [color=cyan]Запах из медкабинета[/color], [color=cyan]Распространение[/color]"
 				"relics": return "• [color=lightgreen]Доктор биологических наук[/color] + [color=lightgreen]Лаборатория сгинувшего края[/color]"
 				"tip": return "💡 [i]Идеальный «Арендодатель Серверов» для Матвея ПА: держит команду на ХП через Навык Q без траты ОН, долечивает потери в «Белом хакере» и усиливает Бинарный урон при ≤50 Векторах![/i]"
 		"rimes_admin":

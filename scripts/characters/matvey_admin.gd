@@ -253,6 +253,7 @@ static func consume_ally_hp(target: CombatUnit, raw_amount: float, bm: BattleMan
 		if bm != null:
 			bm.combat_text_spawned.emit(target, "-%d" % int(consumed), Color(0.75, 0.35, 0.85), "", false)
 			bm.unit_updated.emit(target)
+			bm.trigger_accepted_sin_hp_loss(target, consumed)
 	return consumed
 
 # Вспомогательный расчёт урона от произвольной базы (например, max_hp или записанного урона) через BattleManager
