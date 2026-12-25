@@ -11,7 +11,7 @@ signal download_progress(downloaded_bytes: int, total_bytes: int, percent: float
 signal update_installed(version: String)
 signal update_failed(error_message: String)
 
-const BASE_BUILD_VERSION: String = "1.8.3"
+const BASE_BUILD_VERSION: String = "1.8.5"
 
 var CURRENT_VERSION: String = BASE_BUILD_VERSION
 var current_version: String = BASE_BUILD_VERSION
@@ -20,6 +20,7 @@ var temp_patch_path: String = "user://patch_temp.pck"
 var installed_manifest_path: String = "user://installed_patches.json"
 
 var is_downloading: bool = false
+var _patches_mounted: bool = false
 var _active_http: HTTPRequest = null
 var _last_reported_bytes: int = -1
 var latest_patch_info: Dictionary = {}
@@ -39,16 +40,23 @@ static func compare_versions(v1: String, v2: String) -> int:
 			return -1
 	return 0
 
+func _init() -> void:
+	# Монтируем патч как можно раньше — до загрузки TeamConfig, NetworkManager и main_menu.tscn
+	_ensure_patch_paths()
+	load_existing_patches()
+
 func _ready() -> void:
-	# Проверяем доступность user:// для создания каталогов
+	_ensure_patch_paths()
+	if not _patches_mounted:
+		load_existing_patches()
+
+func _ensure_patch_paths() -> void:
 	var test_dir := DirAccess.open("user://")
-	if test_dir == null or test_dir.make_dir("patches") != OK and not test_dir.dir_exists("patches"):
+	if test_dir == null or (test_dir.make_dir("patches") != OK and not test_dir.dir_exists("patches")):
 		patches_dir = "res://user_data/patches/"
 		temp_patch_path = "res://user_data/patch_temp.pck"
 		installed_manifest_path = "res://user_data/installed_patches.json"
-
 	_ensure_patches_directory()
-	load_existing_patches()
 
 func _ensure_patches_directory() -> void:
 	if not DirAccess.dir_exists_absolute(patches_dir):
@@ -91,6 +99,7 @@ func load_existing_patches(force: bool = false) -> void:
 			if FileAccess.file_exists(full_path):
 				var success := ProjectSettings.load_resource_pack(full_path, true)
 				if success:
+					_patches_mounted = true
 					current_version = patch_ver
 					CURRENT_VERSION = patch_ver
 					print("[PatchManager] Mounted existing patch PCK: %s (Success: true, CurrentVersion: %s)" % [full_path, current_version])
@@ -117,6 +126,10 @@ func is_version_already_installed(ver: String) -> bool:
 
 ## Проверка наличия новой версии по URL манифеста
 func check_for_updates(manifest_url: String = FirebaseConfig.DEFAULT_MANIFEST_URL) -> void:
+	# В редакторе Godot / дебаге не предлагаем скачивать обновления поверх исходников
+	if OS.has_feature("editor"):
+		update_check_finished.emit(false, {})
+		return
 	var http := HTTPRequest.new()
 	add_child(http)
 

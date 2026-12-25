@@ -248,7 +248,7 @@ func _rebuild_list(dungeons: Array) -> void:
 		var did := str(d.get("id", ""))
 		var is_sel := (did == _selected_id)
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 78)
+		btn.custom_minimum_size = Vector2(0, 70)
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var sb := StyleBoxFlat.new()
 		sb.skew = Vector2(0.05, 0.0)
@@ -300,6 +300,7 @@ func _rebuild_list(dungeons: Array) -> void:
 		var sl := Label.new()
 		sl.text = "  •  ".join(set_names) if not set_names.is_empty() else str(d.get("desc", ""))
 		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.add_theme_constant_override("line_spacing", -3)
 		sl.add_theme_font_override("font", fb)
 		sl.add_theme_font_size_override("font_size", 13)
 		sl.add_theme_color_override("font_color", accent if is_sel else Color(0.95, 0.96, 1.0))

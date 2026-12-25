@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.8.4",
+  "latest_version": "1.8.5",
   "mandatory": false,
-  "changelog": "Void of Oblivion 1.8.4:\\n- Увеличен шрифт и выделены названия наборов реликвий в окне «Добыча реликвий» (в списке данжей и в карточке подробностей)",
+  "changelog": "Void of Oblivion 1.8.5:\\n- Исправлен порядок монтирования патчей (PatchManager загружается первым до main_menu.tscn)\\n- Сокращён межстрочный интервал у названий наборов реликвий в списке данжей\\n- В редакторе Godot / дебаге больше не появляется окно обновления",
   "patch": {
-    "version": "1.8.4",
-    "filename": "patch_v1.8.4.pck",
-    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.4/patch_v1.8.4.pck",
-    "size_bytes": 1363248,
-    "sha256": "75b7a8786a390b7f10fb8284f71ea527ced128cb98644d3c6bed7c21287f227e",
-    "signature_base64": "XiHO1fYZcrHdUzpH4NTUG6RQq7K/iOV4auIlORLoHEAnihHgat8182fL6CfjAQcSH8+gTGnK+NFbcx7H37bQPozFRYzgGy7xxsyyR5RXkrG2ykNAGIg0N5bWLcizUUX+CT/1f+3da7TUroPQ3dnLcvcEfR1wD7Z41Qf2XPVKbohLxPaunGn0DxkqIIMppzSFJ6aJNUfS5Z1mY0hID3vAdCqA2TjwpPgKW0qnTFM2SiDjJudnzTDTucLAtWWuQeEv4KTZVRBW4JXYgh+AdJ5sBuH/sqP1ZVSt9pltfFAPJNtmv+5dqsCpUDSr4Dm9KmorRUXCjMS2gily/4cC6YcmQg=="
+    "version": "1.8.5",
+    "filename": "patch_v1.8.5.pck",
+    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.5/patch_v1.8.5.pck",
+    "size_bytes": 1364520,
+    "sha256": "b578b16bb334eb52d4c4a22047773cb72f54fe170de590cc5d9e835a5c202cc9",
+    "signature_base64": "f8CCNxr46qLhM7aAdzT/I06K54kEHfivqZkONMbfu0X7lZz6zUbHRy01OwuGKJ2EKyiw1P8qmmDPs3Pd2NyxL2LPhj/+Gvt3aE6QHsL6EUv6tYKLpdpglBNzFNyG6wSM7Wm5jHq23K9PIx/9N4ECMD9PDaXMZyPE27sN/93MI8ZdSdf7D6mbOk1oDYk5PTEtRwll+5kGwR7xVnHicRIFksup33wsLL48E6CqSGgXnac6PQZBYv4XeVx/Sq7cRI28okFTScmo28xB3VWnw2OyxqpLheUYSBAslL69xKAMonOgC9HyYcYkiwcwxGMkYvZlXpXj+TL1QoryqereMhlOwA=="
   }
 }

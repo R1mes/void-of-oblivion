@@ -17,8 +17,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-TeamConfig="*res://scripts/autoload/team_config.gd"
 PatchManager="*res://scripts/updater/patch_manager.gd"
+TeamConfig="*res://scripts/autoload/team_config.gd"
 NetworkManager="*res://scripts/network/network_manager.gd"
 
 [debug]
