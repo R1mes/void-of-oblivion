@@ -1765,6 +1765,15 @@ func _build_ui() -> void:
 		if is_menu_tutorial and (menu_tut_step == 10 or menu_tut_step == 12):
 			_run_menu_tut_step(11)
 	)
+	_oa_db_view.character_card_clicked.connect(func(char_id: String):
+		_db_return_to_gacha_banner_id = ""
+		if SHOP_PRICES.has(char_id):
+			_show_screen("shop")
+			if _oa_shop_view and _oa_shop_view.has_method("focus_character_card"):
+				_oa_shop_view.focus_character_card(char_id)
+		else:
+			_show_screen("gacha")
+	)
 	add_child(_oa_db_view)
 
 func _create_hub_card(btn_id: String, icon_text: String, title_text: String, subtitle_text: String, parent: Control, min_size: Vector2 = Vector2(376, 50)) -> Button:

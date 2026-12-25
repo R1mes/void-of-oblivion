@@ -25,6 +25,7 @@ var _glamour_grid: GridContainer = null
 var _chars_scroll: ScrollContainer = null
 var _mnema_scroll: ScrollContainer = null
 var _glamour_scroll: ScrollContainer = null
+var _char_cards: Dictionary = {}
 var btn_back: Button = null
 var buy_buttons: Dictionary = {}
 var _built: bool = false
@@ -32,6 +33,47 @@ var _built: bool = false
 
 func setup_prices(prices: Dictionary) -> void:
 	_prices = prices
+
+
+func focus_character_card(char_id: String) -> void:
+	_tab = "characters"
+	refresh()
+	if not _char_cards.has(char_id):
+		return
+	var card: Control = _char_cards[char_id]
+	if card == null or not is_instance_valid(card):
+		return
+	# Прокручиваем ScrollContainer к карточке после пересчёта layout
+	call_deferred("_scroll_and_highlight_char_card", card)
+
+
+func _scroll_and_highlight_char_card(card: Control) -> void:
+	if card == null or not is_instance_valid(card):
+		return
+	if _chars_scroll != null and is_instance_valid(_chars_scroll):
+		_chars_scroll.scroll_vertical = int(maxf(0.0, card.position.y - 24.0))
+	var old_hl := card.get_node_or_null("ShopHighlightOverlay")
+	if old_hl != null:
+		old_hl.queue_free()
+	var hl := Panel.new()
+	hl.name = "ShopHighlightOverlay"
+	hl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 0.85, 0.28, 0.14)
+	sb.border_color = Color(1.0, 0.85, 0.28, 1.0)
+	sb.set_border_width_all(4)
+	sb.set_corner_radius_all(14)
+	hl.add_theme_stylebox_override("panel", sb)
+	card.add_child(hl)
+	var tw := create_tween()
+	tw.set_loops(3)
+	tw.tween_property(hl, "modulate:a", 0.25, 0.38)
+	tw.tween_property(hl, "modulate:a", 1.0, 0.38)
+	get_tree().create_timer(2.4).timeout.connect(func():
+		if is_instance_valid(hl):
+			hl.queue_free()
+	)
 
 
 func _ready() -> void:
@@ -202,6 +244,7 @@ func _make_pill(icon: String, val: String, col: Color, parent: Control, fb: Font
 
 func _refresh_chars() -> void:
 	buy_buttons.clear()
+	_char_cards.clear()
 	for ch in _chars_grid.get_children():
 		_chars_grid.remove_child(ch)
 		ch.queue_free()
@@ -223,6 +266,7 @@ func _refresh_chars() -> void:
 
 		var card := PanelContainer.new()
 		card.custom_minimum_size = Vector2(276, 336)
+		_char_cards[str(char_id)] = card
 		card.add_theme_stylebox_override("panel", ThemeOA.make_panel_style(Color(0.056, 0.064, 0.096, 0.92), Color(col.r, col.g, col.b, 0.45), 14, 1, 12, 12))
 		var vb := VBoxContainer.new()
 		vb.add_theme_constant_override("separation", 8)

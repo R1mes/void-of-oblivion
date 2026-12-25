@@ -10,6 +10,7 @@ extends Control
 const ThemeOA = preload("res://scripts/ui/obsidian_atlas_theme.gd")
 
 signal back_requested
+signal character_card_clicked(char_id: String)
 
 var _skills_provider: Callable = Callable()
 var _rec_provider: Callable = Callable()
@@ -423,10 +424,7 @@ func _show_detail() -> void:
 		_add_rich_block("ЭФФЕКТ КОНУСА", str(lc.get("desc", "")), col, fb, fr)
 		var suitable := CharacterRegistry.get_suitable_characters_for_cone(_selected_id)
 		if not suitable.is_empty():
-			var names: Array[String] = []
-			for cid in suitable:
-				names.append(str(CharacterRegistry.get_character(cid).get("name", cid)))
-			_add_rich_block("КОМУ ПОДХОДИТ", ", ".join(names), ThemeOA.ICE, fb, fr)
+			_add_suitable_characters_block(suitable, fb, fr)
 
 	else:
 		var sname := str(RelicSystem.SET_NAMES.get(_selected_id, _selected_id))
@@ -453,10 +451,7 @@ func _show_detail() -> void:
 		_add_rich_block("БОНУСЫ НАБОРА", desc, col, fb, fr)
 		var suitable := CharacterRegistry.get_suitable_characters_for_relic_set(_selected_id)
 		if not suitable.is_empty():
-			var names: Array[String] = []
-			for cid in suitable:
-				names.append(str(CharacterRegistry.get_character(cid).get("name", cid)))
-			_add_rich_block("КОМУ ПОДХОДИТ", ", ".join(names), ThemeOA.ICE, fb, fr)
+			_add_suitable_characters_block(suitable, fb, fr)
 
 
 func _fill_art(splash_path: String, sym: String, col: Color) -> void:
@@ -522,4 +517,137 @@ func _add_rich_block(title: String, bbcode_body: String, col: Color, fb: Font, f
 	rtl.add_theme_font_size_override("normal_font_size", 13)
 	rtl.add_theme_color_override("default_color", ThemeOA.TEXT_LIGHT)
 	vb.add_child(rtl)
+	_det_blocks.add_child(pc)
+
+
+func _add_suitable_characters_block(char_ids: Array, fb: Font, fr: Font) -> void:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", ThemeOA.make_panel_style(Color(0.080, 0.090, 0.132, 0.88), Color(ThemeOA.ICE.r, ThemeOA.ICE.g, ThemeOA.ICE.b, 0.40), 10, 1, 18, 14))
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	pc.add_child(vb)
+
+	var tl := Label.new()
+	tl.text = "КОМУ ПОДХОДИТ"
+	tl.add_theme_font_override("font", fb)
+	tl.add_theme_font_size_override("font_size", 11)
+	tl.add_theme_color_override("font_color", ThemeOA.ICE)
+	vb.add_child(tl)
+
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 12)
+	flow.add_theme_constant_override("v_separation", 12)
+	vb.add_child(flow)
+
+	for cid_raw in char_ids:
+		var cid := str(cid_raw)
+		var c := CharacterRegistry.get_character(cid)
+		if c.is_empty():
+			continue
+		var elem := int(c.get("element", 0))
+		var col := CombatConstants.get_element_color(elem)
+		var sym := CombatConstants.get_element_symbol(elem)
+		var rar := int(c.get("rarity", 4))
+		var is_plus := bool(c.get("is_five_star_plus", false))
+		var rar_txt := "5★+" if is_plus else ("%d★" % rar)
+		var rar_col := ThemeOA.GOLD if rar >= 5 else ThemeOA.VIOLET
+		var sp := CharacterRegistry.get_character_splash_path(cid)
+
+		# Прямоугольная карточка строго 1:2 (96x192)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(96, 192)
+		btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.clip_contents = true
+		var sb_n := ThemeOA.make_panel_style(Color(0.05, 0.06, 0.09, 0.95), Color(col.r, col.g, col.b, 0.55), 10, 1, 0, 0)
+		var sb_h := ThemeOA.make_panel_style(Color(0.08, 0.09, 0.14, 0.98), ThemeOA.GOLD, 10, 2, 0, 0)
+		btn.add_theme_stylebox_override("normal", sb_n)
+		btn.add_theme_stylebox_override("hover", sb_h)
+		btn.add_theme_stylebox_override("pressed", sb_h)
+		btn.add_theme_stylebox_override("focus", sb_n)
+
+		var mask := Panel.new()
+		mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var msb := StyleBoxFlat.new()
+		msb.bg_color = Color(1, 1, 1, 1)
+		msb.set_corner_radius_all(9)
+		mask.add_theme_stylebox_override("panel", msb)
+		btn.add_child(mask)
+
+		var bg := ColorRect.new()
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg.color = Color(col.r * 0.18 + 0.04, col.g * 0.18 + 0.04, col.b * 0.20 + 0.06, 1.0)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mask.add_child(bg)
+
+		if sp != "" and ResourceLoader.exists(sp):
+			var tr := TextureRect.new()
+			tr.texture = load(sp) as Texture2D
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mask.add_child(tr)
+		else:
+			var sl := Label.new()
+			sl.text = sym
+			sl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			sl.offset_bottom = -46
+			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			sl.add_theme_font_override("font", fb)
+			sl.add_theme_font_size_override("font_size", 38)
+			sl.add_theme_color_override("font_color", col)
+			sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mask.add_child(sl)
+
+		# Бейдж редкости сверху
+		var r_lbl := Label.new()
+		r_lbl.text = rar_txt
+		r_lbl.position = Vector2(6, 4)
+		r_lbl.add_theme_font_override("font", fb)
+		r_lbl.add_theme_font_size_override("font_size", 10)
+		r_lbl.add_theme_color_override("font_color", rar_col)
+		r_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		r_lbl.add_theme_constant_override("outline_size", 3)
+		r_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mask.add_child(r_lbl)
+
+		# Нижняя плашка с именем
+		var scrim := ColorRect.new()
+		scrim.anchor_left = 0.0
+		scrim.anchor_right = 1.0
+		scrim.anchor_top = 1.0
+		scrim.anchor_bottom = 1.0
+		scrim.offset_top = -48
+		scrim.offset_bottom = 0
+		scrim.color = Color(0.03, 0.04, 0.07, 0.86)
+		scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mask.add_child(scrim)
+
+		var nm := Label.new()
+		nm.text = str(c.get("name", cid))
+		nm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		nm.offset_left = 4
+		nm.offset_right = -4
+		nm.offset_top = 2
+		nm.offset_bottom = -2
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nm.clip_text = true
+		nm.add_theme_constant_override("line_spacing", -3)
+		nm.add_theme_font_override("font", fb)
+		nm.add_theme_font_size_override("font_size", 10)
+		nm.add_theme_color_override("font_color", ThemeOA.TEXT_LIGHT)
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		scrim.add_child(nm)
+
+		var cid_copy := cid
+		btn.pressed.connect(func(): character_card_clicked.emit(cid_copy))
+		flow.add_child(btn)
+
 	_det_blocks.add_child(pc)

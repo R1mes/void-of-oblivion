@@ -248,7 +248,8 @@ func _rebuild_list(dungeons: Array) -> void:
 		var did := str(d.get("id", ""))
 		var is_sel := (did == _selected_id)
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 70)
+		btn.custom_minimum_size = Vector2(0, 76)
+		btn.clip_contents = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var sb := StyleBoxFlat.new()
 		sb.skew = Vector2(0.05, 0.0)
@@ -264,8 +265,10 @@ func _rebuild_list(dungeons: Array) -> void:
 
 		var mc := MarginContainer.new()
 		mc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		mc.add_theme_constant_override("margin_left", 16)
-		mc.add_theme_constant_override("margin_right", 14)
+		mc.add_theme_constant_override("margin_left", 14)
+		mc.add_theme_constant_override("margin_right", 12)
+		mc.add_theme_constant_override("margin_top", 6)
+		mc.add_theme_constant_override("margin_bottom", 6)
 		mc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(mc)
 
@@ -297,14 +300,17 @@ func _rebuild_list(dungeons: Array) -> void:
 		for sid_raw in d.get("sets", []):
 			var sid := str(sid_raw)
 			set_names.append(str(RelicSystem.SET_NAMES.get(sid, sid)))
-		var sl := Label.new()
-		sl.text = "  •  ".join(set_names) if not set_names.is_empty() else str(d.get("desc", ""))
-		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		sl.add_theme_constant_override("line_spacing", -3)
-		sl.add_theme_font_override("font", fb)
-		sl.add_theme_font_size_override("font_size", 13)
-		sl.add_theme_color_override("font_color", accent if is_sel else Color(0.95, 0.96, 1.0))
-		tvb.add_child(sl)
+		if set_names.is_empty():
+			set_names.append(str(d.get("desc", "")))
+		for s_name in set_names:
+			var sl := Label.new()
+			sl.text = "• " + s_name
+			sl.clip_text = true
+			sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			sl.add_theme_font_override("font", fb)
+			sl.add_theme_font_size_override("font_size", 12)
+			sl.add_theme_color_override("font_color", accent if is_sel else Color(0.95, 0.96, 1.0))
+			tvb.add_child(sl)
 
 		var id_copy := did
 		btn.pressed.connect(func():
