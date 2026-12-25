@@ -520,6 +520,34 @@ func _add_rich_block(title: String, bbcode_body: String, col: Color, fb: Font, f
 	_det_blocks.add_child(pc)
 
 
+func _resolve_character_id(id_or_name: String) -> String:
+	var raw := id_or_name.strip_edges()
+	if raw.is_empty():
+		return ""
+	if not CharacterRegistry.get_character(raw).is_empty():
+		return raw
+	var needle := raw.to_lower()
+	var chars := CharacterRegistry.get_available_characters()
+	for info in chars:
+		var cid := str(info.get("id", ""))
+		var nm := str(info.get("name", "")).to_lower().strip_edges()
+		if nm == needle:
+			return cid
+	# Нормализованное сравнение (на случай отличий точек/пробелов/скобок)
+	var norm_needle := needle.replace("•", " ").replace("·", " ").replace("-", " ").replace("—", " ").replace("–", " ").replace("  ", " ").strip_edges()
+	for info in chars:
+		var cid := str(info.get("id", ""))
+		var nm := str(info.get("name", "")).to_lower().replace("•", " ").replace("·", " ").replace("-", " ").replace("—", " ").replace("–", " ").replace("  ", " ").strip_edges()
+		if nm == norm_needle:
+			return cid
+	# Частые алиасы из старых таблиц рекомендаций
+	if needle.begins_with("жоан"):
+		return "joan_spirit"
+	if needle == "доцева":
+		return "dotseva"
+	return ""
+
+
 func _add_suitable_characters_block(char_ids: Array, fb: Font, fr: Font) -> void:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", ThemeOA.make_panel_style(Color(0.080, 0.090, 0.132, 0.88), Color(ThemeOA.ICE.r, ThemeOA.ICE.g, ThemeOA.ICE.b, 0.40), 10, 1, 18, 14))
@@ -539,8 +567,12 @@ func _add_suitable_characters_block(char_ids: Array, fb: Font, fr: Font) -> void
 	flow.add_theme_constant_override("v_separation", 12)
 	vb.add_child(flow)
 
+	var seen: Dictionary = {}
 	for cid_raw in char_ids:
-		var cid := str(cid_raw)
+		var cid := _resolve_character_id(str(cid_raw))
+		if cid.is_empty() or seen.has(cid):
+			continue
+		seen[cid] = true
 		var c := CharacterRegistry.get_character(cid)
 		if c.is_empty():
 			continue

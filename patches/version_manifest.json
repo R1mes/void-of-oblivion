@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.8.7",
+  "latest_version": "1.8.8",
   "mandatory": false,
-  "changelog": "Void of Oblivion 1.8.7:\\n- В окне «Добыча реликвий» каждый сет выведен отдельной строкой без переполнения\\n- В Базе данных (Конусы и Реликвии) в блоке «Кому подходит» добавлены карточки персонажей 1:2 со сплеш-артами\\n- Клик по карточке ведёт в Магазин (с подсветкой карточки на ~2.4с для 4★/5★ стандартных) или в Гачу (для 5★+ лимитированных)",
+  "changelog": "Void of Oblivion 1.8.8:\\n- Исправлено отображение карточек персонажей в разделе «Кому подходит» (сопоставление имён персонажей с ID + алиасы Жоан и Доцевой)",
   "patch": {
-    "version": "1.8.7",
-    "filename": "patch_v1.8.7.pck",
-    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.7/patch_v1.8.7.pck",
-    "size_bytes": 1399796,
-    "sha256": "486cca1463cea935b454af96cc9934a68001db3d50b29729bb701e14fc41e70d",
-    "signature_base64": "S4mpbzRQSX572GIzR0qpS+vP/Hf9M9s7sd9gxHeOmVfRwRMYEw9TLE3tpXAQqqamoSIbhYRhZJ/ZyA2biST7nTHuykp/+eiFszauB5dTiGjqoPO+NUy6FHOIE+WP4YYWUvLleIzcl3VeQII0sWHwveFVC+XkIFZLmGumTH/x+hD2T1YHYh9axyeqCNjVbc38cK0XlKeLv/ECH0oxGe8xsUY+5HDts3a9puqjLrBnLExJcgHbO7tt52hdJGoHR3FSNz+s6imkQyd3OfGTOOG7gYEy3k4kb53Ckl7Zc1n1MJUIMG9i+TK9gIp0G9hVZoLdSHtrhsfOop+klr+zBKV74g=="
+    "version": "1.8.8",
+    "filename": "patch_v1.8.8.pck",
+    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.8/patch_v1.8.8.pck",
+    "size_bytes": 1401396,
+    "sha256": "1f4092ee30ce08ba42a38a8aa2d2933ae6e1f256853390bbc0887ed5835f43ef",
+    "signature_base64": "OryZfhzWUCwflJG/renx/SqIhd/MXJ6ludR1+wdLQphJ5HIS66SNlpOxZX8RIFV4mQ5c0a8+4UDbrZy1Tof1Lj2B7/JJpRnWonvWnKeBnT9p1rC0LEeXX9tBf6Lrgm7MUffmFjhxxgelWJYcGj0yc3sqfE2hVo8uq46HX4lm1kWCdkTbgyFPcDTmlpqsVwYVBvw46KfGEq3/06hgh7N3bHlGK3TFD1Kt7t2Df3oT9MQwAXDUkggc9bnH7r2ceJJ2m7z9oxN6/K3nGukL9EDTYFLuOu2zA7P3PEy+E3gM1EiyBAEtCkWm/3AoqBBe2ederYznj54OxYBTAStwZBOmKg=="
   }
 }
