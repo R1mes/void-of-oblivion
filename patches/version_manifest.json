@@ -1,13 +1,13 @@
 {
-  "latest_version": "1.8.3",
+  "latest_version": "1.8.4",
   "mandatory": false,
-  "changelog": "Void of Oblivion 1.8.3:\\n- Новый быстрый загрузчик обновлений (многопоточная загрузка, чанки 1 МБ)\\n- Переход на компактные дельта-патчи (~1.3 МБ вместо 228 МБ)\\n- Обновлены описания всех 30 комплектов реликвий и планарных украшений\\n- Добавлены 3 новых световых конуса: «Написано на Godot!» (4★), «Мир, в котором ты счастлива» (5★+ Матвей ПА), «И так пала прошлая \"Я\"» (5★+ Ленская ПА)",
+  "changelog": "Void of Oblivion 1.8.4:\\n- Увеличен шрифт и выделены названия наборов реликвий в окне «Добыча реликвий» (в списке данжей и в карточке подробностей)",
   "patch": {
-    "version": "1.8.3",
-    "filename": "patch_v1.8.3.pck",
-    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.3/patch_v1.8.3.pck",
-    "size_bytes": 1352196,
-    "sha256": "289b855e8d8a9414f9dcdd7ae81860d433986cc10da57624f53b12316cac14f4",
-    "signature_base64": "P+AmhmDRaanDGLGgdEVAMGHwRb29HoI5q4repS5YwzizVovyd37ZRefMChMYWI4JNOLCTFpvVnuqSW3e+8dJnVBLt3yNYdOSLQWSSMmvt4bEPSE/79eLRyjmVcGJZHqs/pK6SwFHHZRNxankpzgQvFEbtYCXklZE4yRXcbnJ6jF5oWsUkY3sHP8MUC3gS2e8h89j5nBu5XAGLdSSNp/aLfe0h0vd65RBLJTopsDsjeF/EmY4tp9ArS44RDVsWZsAJgocImzIj3qdI6Nx3oo1Kx8VVFlvQCswWWpP06wfvwG4f8vRden2ONQoMzIntS2IdBMk7DfG/GdJVr9FBC/usQ=="
+    "version": "1.8.4",
+    "filename": "patch_v1.8.4.pck",
+    "download_url": "https://github.com/R1mes/void-of-oblivion/releases/download/v1.8.4/patch_v1.8.4.pck",
+    "size_bytes": 1363248,
+    "sha256": "75b7a8786a390b7f10fb8284f71ea527ced128cb98644d3c6bed7c21287f227e",
+    "signature_base64": "XiHO1fYZcrHdUzpH4NTUG6RQq7K/iOV4auIlORLoHEAnihHgat8182fL6CfjAQcSH8+gTGnK+NFbcx7H37bQPozFRYzgGy7xxsyyR5RXkrG2ykNAGIg0N5bWLcizUUX+CT/1f+3da7TUroPQ3dnLcvcEfR1wD7Z41Qf2XPVKbohLxPaunGn0DxkqIIMppzSFJ6aJNUfS5Z1mY0hID3vAdCqA2TjwpPgKW0qnTFM2SiDjJudnzTDTucLAtWWuQeEv4KTZVRBW4JXYgh+AdJ5sBuH/sqP1ZVSt9pltfFAPJNtmv+5dqsCpUDSr4Dm9KmorRUXCjMS2gily/4cC6YcmQg=="
   }
 }

@@ -248,7 +248,7 @@ func _rebuild_list(dungeons: Array) -> void:
 		var did := str(d.get("id", ""))
 		var is_sel := (did == _selected_id)
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 62)
+		btn.custom_minimum_size = Vector2(0, 78)
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var sb := StyleBoxFlat.new()
 		sb.skew = Vector2(0.05, 0.0)
@@ -288,17 +288,21 @@ func _rebuild_list(dungeons: Array) -> void:
 
 		var tl := Label.new()
 		tl.text = str(d.get("name", did))
-		tl.add_theme_font_override("font", fb)
-		tl.add_theme_font_size_override("font_size", 14)
-		tl.add_theme_color_override("font_color", ThemeOA.TEXT_LIGHT)
+		tl.add_theme_font_override("font", fr)
+		tl.add_theme_font_size_override("font_size", 11)
+		tl.add_theme_color_override("font_color", ThemeOA.TEXT_MUTED)
 		tvb.add_child(tl)
 
+		var set_names: Array[String] = []
+		for sid_raw in d.get("sets", []):
+			var sid := str(sid_raw)
+			set_names.append(str(RelicSystem.SET_NAMES.get(sid, sid)))
 		var sl := Label.new()
-		sl.text = str(d.get("desc", ""))
-		sl.clip_text = true
-		sl.add_theme_font_override("font", fr)
-		sl.add_theme_font_size_override("font_size", 10)
-		sl.add_theme_color_override("font_color", accent if is_sel else ThemeOA.TEXT_MUTED)
+		sl.text = "  •  ".join(set_names) if not set_names.is_empty() else str(d.get("desc", ""))
+		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.add_theme_font_override("font", fb)
+		sl.add_theme_font_size_override("font_size", 13)
+		sl.add_theme_color_override("font_color", accent if is_sel else Color(0.95, 0.96, 1.0))
 		tvb.add_child(sl)
 
 		var id_copy := did
@@ -335,17 +339,25 @@ func _refresh_detail(dungeons: Array) -> void:
 	for sid_raw in sel.get("sets", []):
 		var sid := str(sid_raw)
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", ThemeOA.make_panel_style(Color(0.080, 0.090, 0.132, 0.90), Color(accent.r, accent.g, accent.b, 0.45), 12, 1, 22, 16))
+		card.add_theme_stylebox_override("panel", ThemeOA.make_panel_style(Color(accent.r * 0.14 + 0.06, accent.g * 0.14 + 0.07, accent.b * 0.14 + 0.10, 0.94), Color(accent.r, accent.g, accent.b, 0.72), 12, 2, 22, 16))
 		var vb := VBoxContainer.new()
 		vb.add_theme_constant_override("separation", 6)
 		card.add_child(vb)
 
+		var title_hb := HBoxContainer.new()
+		title_hb.add_theme_constant_override("separation", 10)
+		vb.add_child(title_hb)
+		var bar := ColorRect.new()
+		bar.custom_minimum_size = Vector2(4, 24)
+		bar.color = accent
+		title_hb.add_child(bar)
+
 		var tl := Label.new()
 		tl.text = str(RelicSystem.SET_NAMES.get(sid, sid))
 		tl.add_theme_font_override("font", fb)
-		tl.add_theme_font_size_override("font_size", 18)
+		tl.add_theme_font_size_override("font_size", 22)
 		tl.add_theme_color_override("font_color", accent)
-		vb.add_child(tl)
+		title_hb.add_child(tl)
 
 		var dl := Label.new()
 		dl.text = str(RelicSystem.SET_DESCRIPTIONS.get(sid, ""))
